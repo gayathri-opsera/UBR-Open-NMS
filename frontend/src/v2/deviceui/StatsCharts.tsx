@@ -121,11 +121,11 @@ export default function StatsCharts({ config, group, fetcher, liveFetcher }: { c
   const row = config?.row ?? '';
   const [ranges, setRanges] = useState<Record<string, string>>({});
   // the universal choice: 'live-5' / 'live-10' (live stream at that frequency) or a history range ('1h' … '6m'); a chart's own buttons override it
-  const [universal, setUniversal] = useState(`live-${DEFAULT_LIVE_FREQ}`);
+  const [universal, setUniversal] = useState('');   // off by default: no live stream until a view is chosen; each graph shows its own 1 Day history
   // the last live frequency chosen: a graph switched to Live while the universal choice is a history range still uses it
   const [liveFreq, setLiveFreq] = useState(DEFAULT_LIVE_FREQ);
   const globalFreq = liveFreq;
-  const universalRange = universal.startsWith('live-') ? 'live' : universal;
+  const universalRange = universal === '' ? '1d' : universal.startsWith('live-') ? 'live' : universal;
   const [buffers, setBuffers] = useState<Record<string, LiveBuffer>>({});
   const [liveError, setLiveError] = useState(false);
   const rangeOf = (id: string) => ranges[id] ?? (liveFetcher ? universalRange : '1d');
@@ -183,6 +183,7 @@ export default function StatsCharts({ config, group, fetcher, liveFetcher }: { c
         <div className="dv-charts-bar">
           <label>View (all graphs){' '}
             <select aria-label="Universal live frequency" value={universal} onChange={(e) => { setUniversal(e.target.value); if (e.target.value.startsWith('live-')) setLiveFreq(Number(e.target.value.slice(5))); setRanges({}); }}>
+              <option value="">Not selected</option>
               {LIVE_FREQUENCIES.map((f) => <option key={f} value={`live-${f}`}>Live · {freqLabel(f)}</option>)}
               {RANGE_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
             </select>
