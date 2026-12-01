@@ -203,6 +203,10 @@ describe('pickSummaryGroups (background poll scope)', () => {
     ]);
     expect([...set].sort()).toEqual(['__header', 'if', 'link', 'qs']);
   });
+  it('takes the Home (Summary) page but not the Quick Start tabs, which are read when opened', () => {
+    const set = pickSummaryGroups([g('sum', 'Home', 1, 'Summary', 'Summary'), g('qs', 'Quick Start', 2, 'Quick Start', 'System'), g('mon', 'Monitor', 3)]);
+    expect([...set].sort()).toEqual(['__header', 'mon', 'sum']);
+  });
   it('accepts a page named Summary instead of Quick Start', () => {
     const set = pickSummaryGroups([g('sys', 'Summary', 2), g('stat', 'Monitor', 1), g('cfg', 'Wireless', 4)]);
     expect([...set].sort()).toEqual(['__header', 'stat', 'sys']);
@@ -213,7 +217,7 @@ describe('pickSummaryGroups (background poll scope)', () => {
     expect([...set].sort()).toEqual(['__header', 'ls', 'sys', 'ws']);
   });
   it('several pages without Quick Start / Monitor: the first page + Statistics', () => {
-    const set = pickSummaryGroups([g('a', 'Home', 1), g('b', 'Home', 2), g('c', 'Radio', 3), g('d', 'Radio Statistics', 4)]);
+    const set = pickSummaryGroups([g('a', 'Overview', 1), g('b', 'Overview', 2), g('c', 'Radio', 3), g('d', 'Radio Statistics', 4)]);
     expect([...set].sort()).toEqual(['__header', 'a', 'b', 'd']);
   });
   it('returns null when the wireframe has no page information (poll everything)', () => {

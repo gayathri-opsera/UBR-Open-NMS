@@ -15,8 +15,8 @@
       "pollInterval": 30,
       "liveRefreshSeconds": 0,
       "writeMode": "read-only",
-      "uiPage": "Quick Start",
-      "uiParent": "Quick Start",
+      "uiPage": "Summary",
+      "uiParent": "Summary",
       "uiTab": "Summary",
       "uiTitle": "Summary",
       "uiLayout": "card",
@@ -196,8 +196,8 @@
       "pollInterval": 30,
       "liveRefreshSeconds": 0,
       "writeMode": "read-only",
-      "uiPage": "Quick Start",
-      "uiParent": "Quick Start",
+      "uiPage": "Summary",
+      "uiParent": "Summary",
       "uiTab": "Summary",
       "uiTitle": "Summary",
       "uiLayout": "card",
@@ -264,8 +264,8 @@
       "pollInterval": 30,
       "liveRefreshSeconds": 0,
       "writeMode": "read-only",
-      "uiPage": "Quick Start",
-      "uiParent": "Quick Start",
+      "uiPage": "Summary",
+      "uiParent": "Summary",
       "uiTab": "Summary",
       "uiTitle": "Summary",
       "uiLayout": "card",
@@ -348,8 +348,8 @@
       "pollInterval": 30,
       "liveRefreshSeconds": 0,
       "writeMode": "read-only",
-      "uiPage": "Quick Start",
-      "uiParent": "Quick Start",
+      "uiPage": "Summary",
+      "uiParent": "Summary",
       "uiTab": "Summary",
       "uiTitle": "Summary",
       "uiLayout": "card",
@@ -432,8 +432,8 @@
       "pollInterval": 30,
       "liveRefreshSeconds": 0,
       "writeMode": "read-only",
-      "uiPage": "Quick Start",
-      "uiParent": "Quick Start",
+      "uiPage": "Summary",
+      "uiParent": "Summary",
       "uiTab": "Summary",
       "uiTitle": "Summary",
       "uiLayout": "matrix",
@@ -502,8 +502,8 @@
       "pollInterval": 30,
       "liveRefreshSeconds": 0,
       "writeMode": "read-only",
-      "uiPage": "Quick Start",
-      "uiParent": "Quick Start",
+      "uiPage": "Summary",
+      "uiParent": "Summary",
       "uiTab": "Summary",
       "uiTitle": "Summary",
       "uiLayout": "matrix",
@@ -564,8 +564,8 @@
       "pollInterval": 30,
       "liveRefreshSeconds": 0,
       "writeMode": "read-only",
-      "uiPage": "Quick Start",
-      "uiParent": "Quick Start",
+      "uiPage": "Summary",
+      "uiParent": "Summary",
       "uiTab": "Summary",
       "uiTitle": "Summary",
       "uiLayout": "matrix",
@@ -852,30 +852,29 @@
       "_id": "6afcd342ecbd963a4d2481ff"
     },
     {
-      "sectionId": "s_6fd6c8f7",
+      "sectionId": "s_15e88183",
       "title": "System",
       "columns": 2,
       "fullWidth": false,
       "pollInterval": 30,
       "liveRefreshSeconds": 0,
-      "writeMode": "read-only",
+      "writeMode": "apply-button",
       "uiPage": "Quick Start",
       "uiParent": "Quick Start",
       "uiTab": "System",
-      "uiTitle": "System",
-      "uiLayout": "card",
-      "uiColumn": "left",
+      "uiTitle": "Quick Start",
+      "uiLayout": "form",
       "fields": [
         {
-          "fieldId": "f_579be3eb",
+          "fieldId": "f_15971181",
           "elementType": "field-label",
           "label": "Address Type",
           "labelLevel": "field",
           "mibObject": "networkAddressType",
           "oid": ".1.3.6.1.4.1.14125.123.1.1.2.1",
           "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Text value",
+          "access": "read-write",
+          "widget": "Dropdown",
           "pollInterval": 30,
           "confirmWrite": false,
           "enumMap": {
@@ -886,13 +885,10 @@
           "order": 0
         },
         {
-          "fieldId": "f_074b8641",
-          "elementType": "field-label",
-          "label": "IP Address",
+          "fieldId": "f_100cdc39",
+          "elementType": "sub-heading",
+          "label": "IPv4",
           "labelLevel": "field",
-          "mibObject": "networkIPAddress",
-          "oid": ".1.3.6.1.4.1.14125.123.1.1.2.2",
-          "syntax": "IPADDRESS",
           "access": "read-only",
           "widget": "Text value",
           "pollInterval": 30,
@@ -900,35 +896,60 @@
           "order": 1
         },
         {
-          "fieldId": "f_ccd94946",
+          "fieldId": "f_82824303",
+          "elementType": "field-label",
+          "label": "IP Address",
+          "labelLevel": "field",
+          "mibObject": "networkIPAddress",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.2.2",
+          "syntax": "IPADDRESS",
+          "access": "read-write",
+          "widget": "Text input",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 2
+        },
+        {
+          "fieldId": "f_e21ded73",
           "elementType": "field-label",
           "label": "Subnet Mask",
           "labelLevel": "field",
           "mibObject": "networkNetMask",
           "oid": ".1.3.6.1.4.1.14125.123.1.1.2.3",
           "syntax": "IPADDRESS",
-          "access": "read-only",
-          "widget": "Text value",
+          "access": "read-write",
+          "widget": "Text input",
           "pollInterval": 30,
           "confirmWrite": false,
-          "order": 2
+          "order": 3
         },
         {
-          "fieldId": "f_18dc7772",
+          "fieldId": "f_744d315b",
           "elementType": "field-label",
           "label": "Gateway",
           "labelLevel": "field",
           "mibObject": "networkGateway",
           "oid": ".1.3.6.1.4.1.14125.123.1.1.2.4",
           "syntax": "IPADDRESS",
+          "access": "read-write",
+          "widget": "Text input",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 4
+        },
+        {
+          "fieldId": "f_b84385ca",
+          "elementType": "heading",
+          "label": "Full Duplex",
+          "labelLevel": "field",
           "access": "read-only",
           "widget": "Text value",
           "pollInterval": 30,
           "confirmWrite": false,
-          "order": 3
+          "order": 5
         },
         {
-          "fieldId": "f_6bf233cf",
+          "fieldId": "f_370beadd",
           "elementType": "field-label",
           "label": "Full Duplex",
           "labelLevel": "field",
@@ -938,152 +959,12 @@
           "confirmWrite": false,
           "valueSource": "static",
           "staticValue": "",
-          "order": 4
+          "order": 6
         },
         {
-          "fieldId": "f_e9c05f1d",
+          "fieldId": "f_5162f81c",
           "elementType": "field-label",
           "label": "Transmitter",
-          "labelLevel": "field",
-          "access": "read-only",
-          "widget": "Text value",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "valueSource": "static",
-          "staticValue": "",
-          "order": 5
-        },
-        {
-          "fieldId": "f_ab67e8b1",
-          "elementType": "field-label",
-          "label": "Receiver",
-          "labelLevel": "field",
-          "access": "read-only",
-          "widget": "Text value",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "valueSource": "static",
-          "staticValue": "",
-          "order": 6
-        }
-      ],
-      "order": 7
-    },
-    {
-      "sectionId": "s_128e3406",
-      "title": "Location",
-      "columns": 2,
-      "fullWidth": false,
-      "pollInterval": 30,
-      "liveRefreshSeconds": 0,
-      "writeMode": "read-only",
-      "uiPage": "Quick Start",
-      "uiParent": "Quick Start",
-      "uiTab": "Location",
-      "uiTitle": "Location",
-      "uiLayout": "card",
-      "uiColumn": "left",
-      "fields": [
-        {
-          "fieldId": "f_63beab8f",
-          "elementType": "field-label",
-          "label": "CPE ID",
-          "labelLevel": "field",
-          "access": "read-only",
-          "widget": "Text value",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "valueSource": "static",
-          "staticValue": "",
-          "order": 0
-        },
-        {
-          "fieldId": "f_13b40784",
-          "elementType": "field-label",
-          "label": "Site ID",
-          "labelLevel": "field",
-          "mibObject": "sysInfoLocation",
-          "oid": ".1.3.6.1.4.1.14125.123.1.2.2.2",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Text value",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "order": 1
-        },
-        {
-          "fieldId": "f_4ae9be77",
-          "elementType": "field-label",
-          "label": "Email",
-          "labelLevel": "field",
-          "mibObject": "sysInfoEmail",
-          "oid": ".1.3.6.1.4.1.14125.123.1.2.2.8",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Text value",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "order": 2
-        },
-        {
-          "fieldId": "f_b471d48d",
-          "elementType": "field-label",
-          "label": "Phone Number",
-          "labelLevel": "field",
-          "mibObject": "sysInfoContact",
-          "oid": ".1.3.6.1.4.1.14125.123.1.2.2.3",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Text value",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "order": 3
-        },
-        {
-          "fieldId": "f_59eb5350",
-          "elementType": "field-label",
-          "label": "Prioritize actual GPS pulse",
-          "labelLevel": "field",
-          "access": "read-only",
-          "widget": "Text value",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "valueSource": "static",
-          "staticValue": "",
-          "order": 4
-        },
-        {
-          "fieldId": "f_c87ec38f",
-          "elementType": "field-label",
-          "label": "Latitude",
-          "labelLevel": "field",
-          "mibObject": "sysInfoGeolat",
-          "oid": ".1.3.6.1.4.1.14125.123.1.2.2.5",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Text value",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "order": 5
-        },
-        {
-          "fieldId": "f_9a716d0f",
-          "elementType": "field-label",
-          "label": "Longitude",
-          "labelLevel": "field",
-          "mibObject": "sysInfoGeolong",
-          "oid": ".1.3.6.1.4.1.14125.123.1.2.2.6",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Text value",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "order": 6
-        },
-        {
-          "fieldId": "f_1ef2aca1",
-          "elementType": "field-label",
-          "label": "Altitude",
           "labelLevel": "field",
           "access": "read-only",
           "widget": "Text value",
@@ -1094,9 +975,9 @@
           "order": 7
         },
         {
-          "fieldId": "f_cbac8614",
+          "fieldId": "f_fcc9d2dc",
           "elementType": "field-label",
-          "label": "Distance Units",
+          "label": "Receiver",
           "labelLevel": "field",
           "access": "read-only",
           "widget": "Text value",
@@ -1107,33 +988,188 @@
           "order": 8
         }
       ],
+      "uiNote": "1. When Full Duplex is enabled with Radio 1 as Transmitter and Radio 2 as Receiver, ensure that the remote link partner device is configured in the reverse direction.",
+      "order": 7
+    },
+    {
+      "sectionId": "s_6fdd414c",
+      "title": "Location",
+      "columns": 2,
+      "fullWidth": false,
+      "pollInterval": 30,
+      "liveRefreshSeconds": 0,
+      "writeMode": "apply-button",
+      "uiPage": "Quick Start",
+      "uiParent": "Quick Start",
+      "uiTab": "Location",
+      "uiTitle": "Quick Start",
+      "uiLayout": "form",
+      "fields": [
+        {
+          "fieldId": "f_a378b3ba",
+          "elementType": "field-label",
+          "label": "CPE ID",
+          "labelLevel": "field",
+          "mibObject": "wirelessCustomerName",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.14.1",
+          "syntax": "STRING",
+          "access": "read-write",
+          "widget": "Text input",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 0,
+          "helpText": "(1-32) characters"
+        },
+        {
+          "fieldId": "f_53b777d1",
+          "elementType": "field-label",
+          "label": "Site ID",
+          "labelLevel": "field",
+          "mibObject": "sysInfoLocation",
+          "oid": ".1.3.6.1.4.1.14125.123.1.2.2.2",
+          "syntax": "STRING",
+          "access": "read-write",
+          "widget": "Text input",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 1,
+          "helpText": "(1-32) characters"
+        },
+        {
+          "fieldId": "f_cc1c88f8",
+          "elementType": "field-label",
+          "label": "Email",
+          "labelLevel": "field",
+          "mibObject": "sysInfoEmail",
+          "oid": ".1.3.6.1.4.1.14125.123.1.2.2.8",
+          "syntax": "STRING",
+          "access": "read-write",
+          "widget": "Text input",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 2,
+          "helpText": "(1-255) characters"
+        },
+        {
+          "fieldId": "f_61acd22e",
+          "elementType": "field-label",
+          "label": "Phone Number",
+          "labelLevel": "field",
+          "mibObject": "sysInfoContact",
+          "oid": ".1.3.6.1.4.1.14125.123.1.2.2.3",
+          "syntax": "STRING",
+          "access": "read-write",
+          "widget": "Text input",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 3,
+          "helpText": "(1-15) characters"
+        },
+        {
+          "fieldId": "f_85bdcf07",
+          "elementType": "sub-heading",
+          "label": "GPS",
+          "labelLevel": "field",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 4
+        },
+        {
+          "fieldId": "f_eb9facb0",
+          "elementType": "field-label",
+          "label": "Prioritize actual GPS pulse",
+          "labelLevel": "field",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "valueSource": "static",
+          "staticValue": "",
+          "order": 5
+        },
+        {
+          "fieldId": "f_0df90efc",
+          "elementType": "field-label",
+          "label": "Latitude",
+          "labelLevel": "field",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "valueSource": "static",
+          "staticValue": "",
+          "order": 6
+        },
+        {
+          "fieldId": "f_60238a97",
+          "elementType": "field-label",
+          "label": "Longitude",
+          "labelLevel": "field",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "valueSource": "static",
+          "staticValue": "",
+          "order": 7
+        },
+        {
+          "fieldId": "f_c0cb1b23",
+          "elementType": "field-label",
+          "label": "Altitude",
+          "labelLevel": "field",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "valueSource": "static",
+          "staticValue": "",
+          "helpText": "meters",
+          "order": 8
+        },
+        {
+          "fieldId": "f_5b33286b",
+          "elementType": "field-label",
+          "label": "Distance Units",
+          "labelLevel": "field",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "valueSource": "static",
+          "staticValue": "",
+          "order": 9
+        }
+      ],
+      "uiNote": "Note:\n1. Special characters (single/double quotes and space) are not allowed for configuration.\n2. Latitude should range between -90 to +90. Ex: 17.431604 N\n3. Longitude should range between -180 to +180. Ex: 78.382536 E\n4. Altitude should be a positive value with three decimal places in meters. Ex: 578.000",
       "order": 8
     },
     {
-      "sectionId": "s_e43d8762",
+      "sectionId": "s_c2cc83b8",
       "title": "Radio 1",
       "columns": 2,
       "fullWidth": false,
       "pollInterval": 30,
       "liveRefreshSeconds": 0,
-      "writeMode": "read-only",
+      "writeMode": "apply-button",
       "uiPage": "Quick Start",
       "uiParent": "Quick Start",
       "uiTab": "Radio 1",
-      "uiTitle": "Radio 1",
-      "uiLayout": "card",
-      "uiColumn": "left",
+      "uiTitle": "Quick Start",
+      "uiLayout": "form",
       "fields": [
         {
-          "fieldId": "f_8ce9e963",
+          "fieldId": "f_2a1301b0",
           "elementType": "field-label",
           "label": "Link Type",
           "labelLevel": "field",
           "mibObject": "wirelessLinktype",
           "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.35.2",
           "syntax": "ENUM",
-          "access": "read-only",
-          "widget": "Text value",
+          "access": "read-write",
+          "widget": "Dropdown",
           "pollInterval": 30,
           "confirmWrite": false,
           "enumMap": {
@@ -1143,40 +1179,156 @@
           "order": 0
         },
         {
-          "fieldId": "f_553cab59",
+          "fieldId": "f_d476d4fb",
           "elementType": "field-label",
           "label": "Radio Mode",
           "labelLevel": "field",
           "mibObject": "wirelessRadioMode",
           "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.2.2",
           "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Text value",
+          "access": "read-write",
+          "widget": "Dropdown",
           "pollInterval": 30,
           "confirmWrite": false,
           "enumMap": {
             "ap": "BTS",
             "sta": "CPE"
           },
+          "optionsBy": {
+            "dependsOn": [
+              "f_2a1301b0"
+            ],
+            "table": {
+              "0": "ap:AP,sta:STA",
+              "1": "ap:BTS,sta:CPE",
+              "3": "ap:BTS,sta:CPE"
+            }
+          },
           "order": 1
         },
         {
-          "fieldId": "f_65a1b21b",
+          "fieldId": "f_16edf693",
           "elementType": "field-label",
           "label": "SSID",
           "labelLevel": "field",
           "mibObject": "wirelessSSID",
           "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.3.2",
           "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Text value",
+          "access": "read-write",
+          "widget": "Text input",
           "pollInterval": 30,
           "helpText": "(1-32) characters",
           "confirmWrite": false,
           "order": 2
         },
         {
-          "fieldId": "f_733812fa",
+          "fieldId": "f_c2df577f",
+          "elementType": "field-label",
+          "label": "Bandwidth",
+          "labelLevel": "field",
+          "mibObject": "wirelessBandwidth",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.7.2",
+          "syntax": "STRING",
+          "access": "read-write",
+          "widget": "Dropdown",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "enumMap": {
+            "HT20": "HT20",
+            "HT40+": "HT40+",
+            "HT80": "HT80",
+            "HT160": "HT160"
+          },
+          "uiShowWhen": [
+            {
+              "field": "f_d476d4fb",
+              "in": [
+                "ap"
+              ]
+            }
+          ],
+          "optionsFrom": "f_7d7b3f3c",
+          "optionsBy": {
+            "dependsOn": [
+              "f_52ac70a1"
+            ],
+            "defaults": {
+              "f_52ac70a1": "356"
+            },
+            "table": {
+              "124": "HT20:HT20,HT40+:HT40+,HT80:HT80",
+              "276": "HT20:HT20,HT40+:HT40+,HT80:HT80,HT160:HT160",
+              "356": "HT20:HT20,HT40+:HT40+,HT80:HT80,HT160:HT160",
+              "5011": "HT20:HT20,HT40+:HT40+,HT80:HT80",
+              "5012": "HT20:HT20,HT40+:HT40+,HT80:HT80,HT160:HT160",
+              "5019": "HT20:HT20,HT40+:HT40+,HT80:HT80,HT160:HT160"
+            }
+          },
+          "order": 3
+        },
+        {
+          "fieldId": "f_f510234e",
+          "elementType": "field-label",
+          "label": "Configured Channel",
+          "labelLevel": "field",
+          "mibObject": "wirelessChannel",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.9.2",
+          "syntax": "STRING",
+          "access": "read-write",
+          "widget": "Dropdown",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "enumMap": {
+            "auto": "Auto"
+          },
+          "uiShowWhen": [
+            {
+              "field": "f_d476d4fb",
+              "in": [
+                "ap"
+              ]
+            }
+          ],
+          "optionsFrom": "f_cefc0bea",
+          "optionsBy": {
+            "dependsOn": [
+              "f_52ac70a1",
+              "f_c2df577f"
+            ],
+            "defaults": {
+              "f_52ac70a1": "356"
+            },
+            "resetOnChange": true,
+            "resetTo": "auto",
+            "table": {
+              "356|HT160": "46( 5230 MHz ),47( 5235 MHz ),48( 5240 MHz ),49( 5245 MHz ),50( 5250 MHz ),51( 5255 MHz ),52( 5260 MHz ),53( 5265 MHz ),54( 5270 MHz ),55( 5275 MHz ),56( 5280 MHz ),57( 5285 MHz ),58( 5290 MHz ),59( 5295 MHz ),60( 5300 MHz ),61( 5305 MHz ),62( 5310 MHz ),63( 5315 MHz ),64( 5320 MHz ),65( 5325 MHz ),66( 5330 MHz ),67( 5335 MHz ),68( 5340 MHz ),69( 5345 MHz ),70( 5350 MHz ),94( 5470 MHz ),95( 5475 MHz ),96( 5480 MHz ),97( 5485 MHz ),98( 5490 MHz ),99( 5495 MHz ),100( 5500 MHz ),101( 5505 MHz ),102( 5510 MHz ),103( 5515 MHz ),104( 5520 MHz ),105( 5525 MHz ),106( 5530 MHz ),107( 5535 MHz ),108( 5540 MHz ),109( 5545 MHz ),110( 5550 MHz ),111( 5555 MHz ),112( 5560 MHz ),113( 5565 MHz ),114( 5570 MHz ),115( 5575 MHz ),116( 5580 MHz ),117( 5585 MHz ),118( 5590 MHz ),119( 5595 MHz ),120( 5600 MHz ),121( 5605 MHz ),122( 5610 MHz ),123( 5615 MHz ),124( 5620 MHz ),125( 5625 MHz ),126( 5630 MHz ),127( 5635 MHz ),128( 5640 MHz ),129( 5645 MHz ),130( 5650 MHz ),131( 5655 MHz ),132( 5660 MHz ),133( 5665 MHz ),134( 5670 MHz ),135( 5675 MHz ),136( 5680 MHz ),137( 5685 MHz ),138( 5690 MHz ),139( 5695 MHz ),140( 5700 MHz ),141( 5705 MHz ),142( 5710 MHz ),143( 5715 MHz ),144( 5720 MHz ),145( 5725 MHz ),146( 5730 MHz ),147( 5735 MHz ),148( 5740 MHz ),149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz )",
+              "356|HT20": "32( 5160 MHz ),33( 5165 MHz ),34( 5170 MHz ),35( 5175 MHz ),36( 5180 MHz ),37( 5185 MHz ),38( 5190 MHz ),39( 5195 MHz ),40( 5200 MHz ),41( 5205 MHz ),42( 5210 MHz ),43( 5215 MHz ),44( 5220 MHz ),45( 5225 MHz ),46( 5230 MHz ),47( 5235 MHz ),48( 5240 MHz ),49( 5245 MHz ),50( 5250 MHz ),51( 5255 MHz ),52( 5260 MHz ),53( 5265 MHz ),54( 5270 MHz ),55( 5275 MHz ),56( 5280 MHz ),57( 5285 MHz ),58( 5290 MHz ),59( 5295 MHz ),60( 5300 MHz ),61( 5305 MHz ),62( 5310 MHz ),63( 5315 MHz ),64( 5320 MHz ),65( 5325 MHz ),66( 5330 MHz ),67( 5335 MHz ),68( 5340 MHz ),69( 5345 MHz ),70( 5350 MHz ),94( 5470 MHz ),95( 5475 MHz ),96( 5480 MHz ),97( 5485 MHz ),98( 5490 MHz ),99( 5495 MHz ),100( 5500 MHz ),101( 5505 MHz ),102( 5510 MHz ),103( 5515 MHz ),104( 5520 MHz ),105( 5525 MHz ),106( 5530 MHz ),107( 5535 MHz ),108( 5540 MHz ),109( 5545 MHz ),110( 5550 MHz ),111( 5555 MHz ),112( 5560 MHz ),113( 5565 MHz ),114( 5570 MHz ),115( 5575 MHz ),116( 5580 MHz ),117( 5585 MHz ),118( 5590 MHz ),119( 5595 MHz ),120( 5600 MHz ),121( 5605 MHz ),122( 5610 MHz ),123( 5615 MHz ),124( 5620 MHz ),125( 5625 MHz ),126( 5630 MHz ),127( 5635 MHz ),128( 5640 MHz ),129( 5645 MHz ),130( 5650 MHz ),131( 5655 MHz ),132( 5660 MHz ),133( 5665 MHz ),134( 5670 MHz ),135( 5675 MHz ),136( 5680 MHz ),137( 5685 MHz ),138( 5690 MHz ),139( 5695 MHz ),140( 5700 MHz ),141( 5705 MHz ),142( 5710 MHz ),143( 5715 MHz ),144( 5720 MHz ),145( 5725 MHz ),146( 5730 MHz ),147( 5735 MHz ),148( 5740 MHz ),149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz ),160( 5800 MHz ),161( 5805 MHz ),162( 5810 MHz ),163( 5815 MHz ),164( 5820 MHz ),165( 5825 MHz ),166( 5830 MHz ),167( 5835 MHz ),168( 5840 MHz ),169( 5845 MHz ),170( 5850 MHz ),171( 5855 MHz ),172( 5860 MHz ),173( 5865 MHz )",
+              "356|HT40+": "34( 5170 MHz ),35( 5175 MHz ),36( 5180 MHz ),37( 5185 MHz ),38( 5190 MHz ),39( 5195 MHz ),40( 5200 MHz ),41( 5205 MHz ),42( 5210 MHz ),43( 5215 MHz ),44( 5220 MHz ),45( 5225 MHz ),46( 5230 MHz ),47( 5235 MHz ),48( 5240 MHz ),49( 5245 MHz ),50( 5250 MHz ),51( 5255 MHz ),52( 5260 MHz ),53( 5265 MHz ),54( 5270 MHz ),55( 5275 MHz ),56( 5280 MHz ),57( 5285 MHz ),58( 5290 MHz ),59( 5295 MHz ),60( 5300 MHz ),61( 5305 MHz ),62( 5310 MHz ),63( 5315 MHz ),64( 5320 MHz ),65( 5325 MHz ),66( 5330 MHz ),67( 5335 MHz ),68( 5340 MHz ),69( 5345 MHz ),70( 5350 MHz ),94( 5470 MHz ),95( 5475 MHz ),96( 5480 MHz ),97( 5485 MHz ),98( 5490 MHz ),99( 5495 MHz ),100( 5500 MHz ),101( 5505 MHz ),102( 5510 MHz ),103( 5515 MHz ),104( 5520 MHz ),105( 5525 MHz ),106( 5530 MHz ),107( 5535 MHz ),108( 5540 MHz ),109( 5545 MHz ),110( 5550 MHz ),111( 5555 MHz ),112( 5560 MHz ),113( 5565 MHz ),114( 5570 MHz ),115( 5575 MHz ),116( 5580 MHz ),117( 5585 MHz ),118( 5590 MHz ),119( 5595 MHz ),120( 5600 MHz ),121( 5605 MHz ),122( 5610 MHz ),123( 5615 MHz ),124( 5620 MHz ),125( 5625 MHz ),126( 5630 MHz ),127( 5635 MHz ),128( 5640 MHz ),129( 5645 MHz ),130( 5650 MHz ),131( 5655 MHz ),132( 5660 MHz ),133( 5665 MHz ),134( 5670 MHz ),135( 5675 MHz ),136( 5680 MHz ),137( 5685 MHz ),138( 5690 MHz ),139( 5695 MHz ),140( 5700 MHz ),141( 5705 MHz ),142( 5710 MHz ),143( 5715 MHz ),144( 5720 MHz ),145( 5725 MHz ),146( 5730 MHz ),147( 5735 MHz ),148( 5740 MHz ),149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz ),160( 5800 MHz ),161( 5805 MHz ),162( 5810 MHz ),163( 5815 MHz ),164( 5820 MHz ),165( 5825 MHz ),166( 5830 MHz ),167( 5835 MHz ),168( 5840 MHz ),169( 5845 MHz ),170( 5850 MHz ),171( 5855 MHz )",
+              "356|HT80": "38( 5190 MHz ),39( 5195 MHz ),40( 5200 MHz ),41( 5205 MHz ),42( 5210 MHz ),43( 5215 MHz ),44( 5220 MHz ),45( 5225 MHz ),46( 5230 MHz ),47( 5235 MHz ),48( 5240 MHz ),49( 5245 MHz ),50( 5250 MHz ),51( 5255 MHz ),52( 5260 MHz ),53( 5265 MHz ),54( 5270 MHz ),55( 5275 MHz ),56( 5280 MHz ),57( 5285 MHz ),58( 5290 MHz ),59( 5295 MHz ),60( 5300 MHz ),61( 5305 MHz ),62( 5310 MHz ),63( 5315 MHz ),64( 5320 MHz ),65( 5325 MHz ),66( 5330 MHz ),67( 5335 MHz ),68( 5340 MHz ),69( 5345 MHz ),70( 5350 MHz ),94( 5470 MHz ),95( 5475 MHz ),96( 5480 MHz ),97( 5485 MHz ),98( 5490 MHz ),99( 5495 MHz ),100( 5500 MHz ),101( 5505 MHz ),102( 5510 MHz ),103( 5515 MHz ),104( 5520 MHz ),105( 5525 MHz ),106( 5530 MHz ),107( 5535 MHz ),108( 5540 MHz ),109( 5545 MHz ),110( 5550 MHz ),111( 5555 MHz ),112( 5560 MHz ),113( 5565 MHz ),114( 5570 MHz ),115( 5575 MHz ),116( 5580 MHz ),117( 5585 MHz ),118( 5590 MHz ),119( 5595 MHz ),120( 5600 MHz ),121( 5605 MHz ),122( 5610 MHz ),123( 5615 MHz ),124( 5620 MHz ),125( 5625 MHz ),126( 5630 MHz ),127( 5635 MHz ),128( 5640 MHz ),129( 5645 MHz ),130( 5650 MHz ),131( 5655 MHz ),132( 5660 MHz ),133( 5665 MHz ),134( 5670 MHz ),135( 5675 MHz ),136( 5680 MHz ),137( 5685 MHz ),138( 5690 MHz ),139( 5695 MHz ),140( 5700 MHz ),141( 5705 MHz ),142( 5710 MHz ),143( 5715 MHz ),144( 5720 MHz ),145( 5725 MHz ),146( 5730 MHz ),147( 5735 MHz ),148( 5740 MHz ),149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz ),160( 5800 MHz ),161( 5805 MHz ),162( 5810 MHz ),163( 5815 MHz ),164( 5820 MHz ),165( 5825 MHz ),166( 5830 MHz ),167( 5835 MHz )",
+              "5019|HT160": "36( 5180 MHz ),37( 5185 MHz ),38( 5190 MHz ),39( 5195 MHz ),40( 5200 MHz ),41( 5205 MHz ),42( 5210 MHz ),43( 5215 MHz ),44( 5220 MHz ),45( 5225 MHz ),46( 5230 MHz ),47( 5235 MHz ),48( 5240 MHz ),52( 5260 MHz ),53( 5265 MHz ),54( 5270 MHz ),55( 5275 MHz ),56( 5280 MHz ),57( 5285 MHz ),58( 5290 MHz ),59( 5295 MHz ),60( 5300 MHz ),61( 5305 MHz ),62( 5310 MHz ),63( 5315 MHz ),64( 5320 MHz ),100( 5500 MHz ),101( 5505 MHz ),102( 5510 MHz ),103( 5515 MHz ),104( 5520 MHz ),105( 5525 MHz ),106( 5530 MHz ),107( 5535 MHz ),108( 5540 MHz ),109( 5545 MHz ),110( 5550 MHz ),111( 5555 MHz ),112( 5560 MHz ),113( 5565 MHz ),114( 5570 MHz ),115( 5575 MHz ),116( 5580 MHz ),117( 5585 MHz ),118( 5590 MHz ),119( 5595 MHz ),120( 5600 MHz ),121( 5605 MHz ),122( 5610 MHz ),123( 5615 MHz ),124( 5620 MHz ),125( 5625 MHz ),126( 5630 MHz ),127( 5635 MHz ),128( 5640 MHz ),129( 5645 MHz ),130( 5650 MHz ),131( 5655 MHz ),132( 5660 MHz ),133( 5665 MHz ),134( 5670 MHz ),135( 5675 MHz ),136( 5680 MHz ),137( 5685 MHz ),138( 5690 MHz ),139( 5695 MHz ),140( 5700 MHz ),141( 5705 MHz ),142( 5710 MHz ),143( 5715 MHz ),144( 5720 MHz ),149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz ),160( 5800 MHz ),161( 5805 MHz ),162( 5810 MHz ),163( 5815 MHz ),164( 5820 MHz ),165( 5825 MHz ),166( 5830 MHz ),167( 5835 MHz ),168( 5840 MHz ),169( 5845 MHz ),170( 5850 MHz ),171( 5855 MHz ),172( 5860 MHz ),173( 5865 MHz ),174( 5870 MHz ),175( 5875 MHz ),176( 5880 MHz ),177( 5885 MHz )",
+              "5019|HT20": "36( 5180 MHz ),37( 5185 MHz ),38( 5190 MHz ),39( 5195 MHz ),40( 5200 MHz ),41( 5205 MHz ),42( 5210 MHz ),43( 5215 MHz ),44( 5220 MHz ),45( 5225 MHz ),46( 5230 MHz ),47( 5235 MHz ),48( 5240 MHz ),52( 5260 MHz ),53( 5265 MHz ),54( 5270 MHz ),55( 5275 MHz ),56( 5280 MHz ),57( 5285 MHz ),58( 5290 MHz ),59( 5295 MHz ),60( 5300 MHz ),61( 5305 MHz ),62( 5310 MHz ),63( 5315 MHz ),64( 5320 MHz ),100( 5500 MHz ),101( 5505 MHz ),102( 5510 MHz ),103( 5515 MHz ),104( 5520 MHz ),105( 5525 MHz ),106( 5530 MHz ),107( 5535 MHz ),108( 5540 MHz ),109( 5545 MHz ),110( 5550 MHz ),111( 5555 MHz ),112( 5560 MHz ),113( 5565 MHz ),114( 5570 MHz ),115( 5575 MHz ),116( 5580 MHz ),117( 5585 MHz ),118( 5590 MHz ),119( 5595 MHz ),120( 5600 MHz ),121( 5605 MHz ),122( 5610 MHz ),123( 5615 MHz ),124( 5620 MHz ),125( 5625 MHz ),126( 5630 MHz ),127( 5635 MHz ),128( 5640 MHz ),129( 5645 MHz ),130( 5650 MHz ),131( 5655 MHz ),132( 5660 MHz ),133( 5665 MHz ),134( 5670 MHz ),135( 5675 MHz ),136( 5680 MHz ),137( 5685 MHz ),138( 5690 MHz ),139( 5695 MHz ),140( 5700 MHz ),141( 5705 MHz ),142( 5710 MHz ),143( 5715 MHz ),144( 5720 MHz ),149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz ),160( 5800 MHz ),161( 5805 MHz ),162( 5810 MHz ),163( 5815 MHz ),164( 5820 MHz ),165( 5825 MHz ),166( 5830 MHz ),167( 5835 MHz ),168( 5840 MHz ),169( 5845 MHz ),170( 5850 MHz ),171( 5855 MHz ),172( 5860 MHz ),173( 5865 MHz ),174( 5870 MHz ),175( 5875 MHz ),176( 5880 MHz ),177( 5885 MHz )",
+              "5019|HT40+": "36( 5180 MHz ),37( 5185 MHz ),38( 5190 MHz ),39( 5195 MHz ),40( 5200 MHz ),41( 5205 MHz ),42( 5210 MHz ),43( 5215 MHz ),44( 5220 MHz ),45( 5225 MHz ),46( 5230 MHz ),47( 5235 MHz ),48( 5240 MHz ),52( 5260 MHz ),53( 5265 MHz ),54( 5270 MHz ),55( 5275 MHz ),56( 5280 MHz ),57( 5285 MHz ),58( 5290 MHz ),59( 5295 MHz ),60( 5300 MHz ),61( 5305 MHz ),62( 5310 MHz ),63( 5315 MHz ),64( 5320 MHz ),100( 5500 MHz ),101( 5505 MHz ),102( 5510 MHz ),103( 5515 MHz ),104( 5520 MHz ),105( 5525 MHz ),106( 5530 MHz ),107( 5535 MHz ),108( 5540 MHz ),109( 5545 MHz ),110( 5550 MHz ),111( 5555 MHz ),112( 5560 MHz ),113( 5565 MHz ),114( 5570 MHz ),115( 5575 MHz ),116( 5580 MHz ),117( 5585 MHz ),118( 5590 MHz ),119( 5595 MHz ),120( 5600 MHz ),121( 5605 MHz ),122( 5610 MHz ),123( 5615 MHz ),124( 5620 MHz ),125( 5625 MHz ),126( 5630 MHz ),127( 5635 MHz ),128( 5640 MHz ),129( 5645 MHz ),130( 5650 MHz ),131( 5655 MHz ),132( 5660 MHz ),133( 5665 MHz ),134( 5670 MHz ),135( 5675 MHz ),136( 5680 MHz ),137( 5685 MHz ),138( 5690 MHz ),139( 5695 MHz ),140( 5700 MHz ),141( 5705 MHz ),142( 5710 MHz ),143( 5715 MHz ),144( 5720 MHz ),149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz ),160( 5800 MHz ),161( 5805 MHz ),162( 5810 MHz ),163( 5815 MHz ),164( 5820 MHz ),165( 5825 MHz ),166( 5830 MHz ),167( 5835 MHz ),168( 5840 MHz ),169( 5845 MHz ),170( 5850 MHz ),171( 5855 MHz ),172( 5860 MHz ),173( 5865 MHz ),174( 5870 MHz ),175( 5875 MHz ),176( 5880 MHz ),177( 5885 MHz )",
+              "5019|HT80": "36( 5180 MHz ),37( 5185 MHz ),38( 5190 MHz ),39( 5195 MHz ),40( 5200 MHz ),41( 5205 MHz ),42( 5210 MHz ),43( 5215 MHz ),44( 5220 MHz ),45( 5225 MHz ),46( 5230 MHz ),47( 5235 MHz ),48( 5240 MHz ),52( 5260 MHz ),53( 5265 MHz ),54( 5270 MHz ),55( 5275 MHz ),56( 5280 MHz ),57( 5285 MHz ),58( 5290 MHz ),59( 5295 MHz ),60( 5300 MHz ),61( 5305 MHz ),62( 5310 MHz ),63( 5315 MHz ),64( 5320 MHz ),100( 5500 MHz ),101( 5505 MHz ),102( 5510 MHz ),103( 5515 MHz ),104( 5520 MHz ),105( 5525 MHz ),106( 5530 MHz ),107( 5535 MHz ),108( 5540 MHz ),109( 5545 MHz ),110( 5550 MHz ),111( 5555 MHz ),112( 5560 MHz ),113( 5565 MHz ),114( 5570 MHz ),115( 5575 MHz ),116( 5580 MHz ),117( 5585 MHz ),118( 5590 MHz ),119( 5595 MHz ),120( 5600 MHz ),121( 5605 MHz ),122( 5610 MHz ),123( 5615 MHz ),124( 5620 MHz ),125( 5625 MHz ),126( 5630 MHz ),127( 5635 MHz ),128( 5640 MHz ),129( 5645 MHz ),130( 5650 MHz ),131( 5655 MHz ),132( 5660 MHz ),133( 5665 MHz ),134( 5670 MHz ),135( 5675 MHz ),136( 5680 MHz ),137( 5685 MHz ),138( 5690 MHz ),139( 5695 MHz ),140( 5700 MHz ),141( 5705 MHz ),142( 5710 MHz ),143( 5715 MHz ),144( 5720 MHz ),149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz ),160( 5800 MHz ),161( 5805 MHz ),162( 5810 MHz ),163( 5815 MHz ),164( 5820 MHz ),165( 5825 MHz ),166( 5830 MHz ),167( 5835 MHz ),168( 5840 MHz ),169( 5845 MHz ),170( 5850 MHz ),171( 5855 MHz ),172( 5860 MHz ),173( 5865 MHz ),174( 5870 MHz ),175( 5875 MHz ),176( 5880 MHz ),177( 5885 MHz )",
+              "5011|HT20": "36( 5180 MHz ),37( 5185 MHz ),38( 5190 MHz ),39( 5195 MHz ),40( 5200 MHz ),41( 5205 MHz ),42( 5210 MHz ),43( 5215 MHz ),44( 5220 MHz ),45( 5225 MHz ),46( 5230 MHz ),47( 5235 MHz ),48( 5240 MHz ),149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz ),160( 5800 MHz ),161( 5805 MHz ),162( 5810 MHz ),163( 5815 MHz ),164( 5820 MHz ),165( 5825 MHz ),",
+              "5011|HT40+": "36( 5180 MHz ),37( 5185 MHz ),38( 5190 MHz ),39( 5195 MHz ),40( 5200 MHz ),41( 5205 MHz ),42( 5210 MHz ),43( 5215 MHz ),44( 5220 MHz ),45( 5225 MHz ),46( 5230 MHz ),47( 5235 MHz ),48( 5240 MHz ),149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz ),160( 5800 MHz ),161( 5805 MHz ),",
+              "5011|HT80": "36( 5180 MHz ),40( 5200 MHz ),44( 5220 MHz ),48( 5240 MHz ),149( 5745 MHz ),153( 5765 MHz ),157( 5785 MHz ),161( 5805 MHz ),",
+              "5012|HT20": "36( 5180 MHz ),37( 5185 MHz ),38( 5190 MHz ),39( 5195 MHz ),40( 5200 MHz ),41( 5205 MHz ),42( 5210 MHz ),43( 5215 MHz ),44( 5220 MHz ),45( 5225 MHz ),46( 5230 MHz ),47( 5235 MHz ),48( 5240 MHz ),52( 5260 MHz ),53( 5265 MHz ),54( 5270 MHz ),55( 5275 MHz ),56( 5280 MHz ),57( 5285 MHz ),58( 5290 MHz ),59( 5295 MHz ),60( 5300 MHz ),61( 5305 MHz ),62( 5310 MHz ),63( 5315 MHz ),64( 5320 MHz ),100( 5500 MHz ),101( 5505 MHz ),102( 5510 MHz ),103( 5515 MHz ),104( 5520 MHz ),105( 5525 MHz ),106( 5530 MHz ),107( 5535 MHz ),108( 5540 MHz ),109( 5545 MHz ),110( 5550 MHz ),111( 5555 MHz ),112( 5560 MHz ),113( 5565 MHz ),114( 5570 MHz ),115( 5575 MHz ),116( 5580 MHz ),117( 5585 MHz ),118( 5590 MHz ),119( 5595 MHz ),120( 5600 MHz ),121( 5605 MHz ),122( 5610 MHz ),123( 5615 MHz ),124( 5620 MHz ),125( 5625 MHz ),126( 5630 MHz ),127( 5635 MHz ),128( 5640 MHz ),129( 5645 MHz ),130( 5650 MHz ),131( 5655 MHz ),132( 5660 MHz ),133( 5665 MHz ),134( 5670 MHz ),135( 5675 MHz ),136( 5680 MHz ),137( 5685 MHz ),138( 5690 MHz ),139( 5695 MHz ),140( 5700 MHz ),149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz ),160( 5800 MHz ),161( 5805 MHz ),162( 5810 MHz ),163( 5815 MHz ),164( 5820 MHz ),165( 5825 MHz ),",
+              "5012|HT40+": "36( 5180 MHz ),37( 5185 MHz ),38( 5190 MHz ),39( 5195 MHz ),40( 5200 MHz ),41( 5205 MHz ),42( 5210 MHz ),43( 5215 MHz ),44( 5220 MHz ),45( 5225 MHz ),46( 5230 MHz ),47( 5235 MHz ),48( 5240 MHz ),52( 5260 MHz ),53( 5265 MHz ),54( 5270 MHz ),55( 5275 MHz ),56( 5280 MHz ),57( 5285 MHz ),58( 5290 MHz ),59( 5295 MHz ),60( 5300 MHz ),61( 5305 MHz ),62( 5310 MHz ),63( 5315 MHz ),64( 5320 MHz ),100( 5500 MHz ),101( 5505 MHz ),102( 5510 MHz ),103( 5515 MHz ),104( 5520 MHz ),105( 5525 MHz ),106( 5530 MHz ),107( 5535 MHz ),108( 5540 MHz ),109( 5545 MHz ),110( 5550 MHz ),111( 5555 MHz ),112( 5560 MHz ),113( 5565 MHz ),114( 5570 MHz ),115( 5575 MHz ),116( 5580 MHz ),117( 5585 MHz ),118( 5590 MHz ),119( 5595 MHz ),120( 5600 MHz ),121( 5605 MHz ),122( 5610 MHz ),123( 5615 MHz ),124( 5620 MHz ),125( 5625 MHz ),126( 5630 MHz ),127( 5635 MHz ),128( 5640 MHz ),129( 5645 MHz ),130( 5650 MHz ),131( 5655 MHz ),132( 5660 MHz ),133( 5665 MHz ),134( 5670 MHz ),135( 5675 MHz ),136( 5680 MHz ),149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz ),160( 5800 MHz ),161( 5805 MHz ),",
+              "5012|HT80": "36( 5180 MHz ),40( 5200 MHz ),44( 5220 MHz ),48( 5240 MHz ),52( 5260 MHz ),56( 5280 MHz ),60( 5300 MHz ),64( 5320 MHz ),100( 5500 MHz ),104( 5520 MHz ),108( 5540 MHz ),112( 5560 MHz ),116( 5580 MHz ),120( 5600 MHz ),124( 5620 MHz ),128( 5640 MHz ),149( 5745 MHz ),153( 5765 MHz ),157( 5785 MHz ),161( 5805 MHz ),",
+              "5012|HT160": "36( 5180 MHz ),40( 5200 MHz ),44( 5220 MHz ),48( 5240 MHz ),52( 5260 MHz ),56( 5280 MHz ),60( 5300 MHz ),64( 5320 MHz ),100( 5500 MHz ),104( 5520 MHz ),108( 5540 MHz ),112( 5560 MHz ),116( 5580 MHz ),120( 5600 MHz ),124( 5620 MHz ),128( 5640 MHz ),",
+              "276|HT20": "100( 5500 MHz ),101( 5505 MHz ),102( 5510 MHz ),103( 5515 MHz ),104( 5520 MHz ),105( 5525 MHz ),106( 5530 MHz ),107( 5535 MHz ),108( 5540 MHz ),109( 5545 MHz ),110( 5550 MHz ),111( 5555 MHz ),112( 5560 MHz ),113( 5565 MHz ),114( 5570 MHz ),115( 5575 MHz ),116( 5580 MHz ),117( 5585 MHz ),118( 5590 MHz ),119( 5595 MHz ),120( 5600 MHz ),121( 5605 MHz ),122( 5610 MHz ),123( 5615 MHz ),124( 5620 MHz ),125( 5625 MHz ),126( 5630 MHz ),127( 5635 MHz ),128( 5640 MHz ),129( 5645 MHz ),130( 5650 MHz ),131( 5655 MHz ),132( 5660 MHz ),133( 5665 MHz ),134( 5670 MHz ),135( 5675 MHz ),136( 5680 MHz ),137( 5685 MHz ),138( 5690 MHz ),139( 5695 MHz ),140( 5700 MHz ),",
+              "276|HT40+": "100( 5500 MHz ),101( 5505 MHz ),102( 5510 MHz ),103( 5515 MHz ),104( 5520 MHz ),105( 5525 MHz ),106( 5530 MHz ),107( 5535 MHz ),108( 5540 MHz ),109( 5545 MHz ),110( 5550 MHz ),111( 5555 MHz ),112( 5560 MHz ),113( 5565 MHz ),114( 5570 MHz ),115( 5575 MHz ),116( 5580 MHz ),117( 5585 MHz ),118( 5590 MHz ),119( 5595 MHz ),120( 5600 MHz ),121( 5605 MHz ),122( 5610 MHz ),123( 5615 MHz ),124( 5620 MHz ),125( 5625 MHz ),126( 5630 MHz ),127( 5635 MHz ),128( 5640 MHz ),129( 5645 MHz ),130( 5650 MHz ),131( 5655 MHz ),132( 5660 MHz ),133( 5665 MHz ),134( 5670 MHz ),135( 5675 MHz ),136( 5680 MHz ),",
+              "276|HT80": "100( 5500 MHz ),104( 5520 MHz ),108( 5540 MHz ),112( 5560 MHz ),116( 5580 MHz ),120( 5600 MHz ),124( 5620 MHz ),128( 5640 MHz ),",
+              "276|HT160": "100( 5500 MHz ),104( 5520 MHz ),108( 5540 MHz ),112( 5560 MHz ),116( 5580 MHz ),120( 5600 MHz ),124( 5620 MHz ),128( 5640 MHz ),",
+              "124|HT20": "149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz ),160( 5800 MHz ),161( 5805 MHz ),162( 5810 MHz ),163( 5815 MHz ),164( 5820 MHz ),165( 5825 MHz ),",
+              "124|HT40+": "149( 5745 MHz ),150( 5750 MHz ),151( 5755 MHz ),152( 5760 MHz ),153( 5765 MHz ),154( 5770 MHz ),155( 5775 MHz ),156( 5780 MHz ),157( 5785 MHz ),158( 5790 MHz ),159( 5795 MHz ),160( 5800 MHz ),161( 5805 MHz ),",
+              "124|HT80": "149( 5745 MHz ),153( 5765 MHz ),157( 5785 MHz ),161( 5805 MHz ),"
+            }
+          },
+          "order": 4
+        },
+        {
+          "fieldId": "f_f6e3e3da",
           "elementType": "field-label",
           "label": "Active Channel",
           "labelLevel": "field",
@@ -1200,28 +1352,28 @@
               }
             ]
           },
-          "order": 3
+          "order": 5
         }
       ],
+      "uiNote": "Note:\n1. Special characters (single/double quotes and space) are not allowed for configuration.\n2. Change in Bandwidth reset the Configured channel to default.",
       "order": 9
     },
     {
-      "sectionId": "s_0beddb34",
+      "sectionId": "s_adf1a8d1",
       "title": "2.4 GHz Radio",
       "columns": 2,
       "fullWidth": false,
       "pollInterval": 30,
       "liveRefreshSeconds": 0,
-      "writeMode": "read-only",
+      "writeMode": "apply-button",
       "uiPage": "Quick Start",
       "uiParent": "Quick Start",
       "uiTab": "2.4 GHz Radio",
-      "uiTitle": "2.4 GHz Radio",
-      "uiLayout": "card",
-      "uiColumn": "left",
+      "uiTitle": "Quick Start",
+      "uiLayout": "form",
       "fields": [
         {
-          "fieldId": "f_4eed065d",
+          "fieldId": "f_64405f20",
           "elementType": "field-label",
           "label": "Radio Mode",
           "labelLevel": "field",
@@ -1248,40 +1400,52 @@
           "order": 0
         },
         {
-          "fieldId": "f_3e66ebf4",
+          "fieldId": "f_a1430d21",
           "elementType": "field-label",
           "label": "SSID",
           "labelLevel": "field",
           "mibObject": "wirelessSSID",
           "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.3.1",
           "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Text value",
+          "access": "read-write",
+          "widget": "Text input",
           "pollInterval": 30,
           "helpText": "(1-32) characters",
           "confirmWrite": false,
           "order": 1
         },
         {
-          "fieldId": "f_d19ea68c",
+          "fieldId": "f_9ca7f42e",
           "elementType": "field-label",
           "label": "Bandwidth",
           "labelLevel": "field",
           "mibObject": "wirelessBandwidth",
           "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.7.1",
           "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Text value",
+          "access": "read-write",
+          "widget": "Dropdown",
           "pollInterval": 30,
           "confirmWrite": false,
           "enumMap": {
             "HT20": "HT20",
             "HT40+": "HT40+"
           },
+          "optionsFrom": "f_6044b45d",
+          "optionsBy": {
+            "dependsOn": [
+              "f_bcb878e6"
+            ],
+            "defaults": {
+              "f_bcb878e6": "840"
+            },
+            "table": {
+              "840": "HT20:HT20,HT40+:HT40+"
+            }
+          },
           "order": 2
         },
         {
-          "fieldId": "f_86c79d1a",
+          "fieldId": "f_f4b914cd",
           "elementType": "field-label",
           "label": "Active Channel",
           "labelLevel": "field",
@@ -1308,11 +1472,12 @@
           "order": 3
         }
       ],
+      "uiNote": "Note:\n1. Special characters (single/double quotes and space) are not allowed for configuration.\n2. Change in Bandwidth reset the Configured channel to default.",
       "order": 10
     },
     {
-      "sectionId": "s_e99c66c7",
-      "title": "Link",
+      "sectionId": "s_64d31cb4",
+      "title": "Link Statistics",
       "columns": 2,
       "fullWidth": true,
       "pollInterval": 30,
@@ -1321,14 +1486,13 @@
       "uiPage": "Quick Start",
       "uiParent": "Quick Start",
       "uiTab": "Link Statistics",
-      "uiTitle": "Link Statistics",
-      "uiNote": "Note:\n1. A1: Vertical Polarization, A2: Horizontal Polarization\n2. Entry in red color indicates Firmware version mismatch",
+      "uiTitle": "Quick Start",
       "uiLayout": "table",
       "fields": [
         {
-          "fieldId": "f_0b11be81",
+          "fieldId": "f_612334a6",
           "elementType": "table-block",
-          "label": "Radio Index",
+          "label": "Index",
           "labelLevel": "field",
           "mibObject": "assocRadioIndex",
           "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.1",
@@ -1340,22 +1504,21 @@
           "order": 0
         },
         {
-          "fieldId": "f_835c51f7",
+          "fieldId": "f_5f4abf48",
           "elementType": "table-block",
-          "label": "Remote MAC",
+          "label": "System Name",
           "labelLevel": "field",
-          "mibObject": "assocMAC",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.3",
+          "mibObject": "assocRemoteCustomername",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.29",
           "syntax": "STRING",
           "access": "read-only",
           "widget": "Data table",
           "pollInterval": 30,
           "confirmWrite": false,
-          "emptyValues": [],
           "order": 1
         },
         {
-          "fieldId": "f_8f196f77",
+          "fieldId": "f_ec3051f5",
           "elementType": "table-block",
           "label": "IP Address",
           "labelLevel": "field",
@@ -1369,9 +1532,9 @@
           "order": 2
         },
         {
-          "fieldId": "f_20d152e3",
+          "fieldId": "f_5ecc43bc",
           "elementType": "table-block",
-          "label": "Uptime",
+          "label": "Uptime (dd:hh:mm:ss)",
           "labelLevel": "field",
           "mibObject": "assocLinkUptime",
           "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.52",
@@ -1383,473 +1546,9 @@
           "order": 3
         },
         {
-          "fieldId": "f_86aefcb6",
+          "fieldId": "f_2807a5e2",
           "elementType": "table-block",
-          "label": "CustomerName",
-          "labelLevel": "field",
-          "mibObject": "assocRemoteCustomername",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.29",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "order": 4
-        },
-        {
-          "fieldId": "f_95fc282e",
-          "elementType": "table-block",
-          "label": "Local Latitude",
-          "labelLevel": "field",
-          "mibObject": "assocLocalLat",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.7",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 5
-        },
-        {
-          "fieldId": "f_5c4e6496",
-          "elementType": "table-block",
-          "label": "Local Longitude",
-          "labelLevel": "field",
-          "mibObject": "assocLocalLong",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.8",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 6
-        },
-        {
-          "fieldId": "f_93ce1c0c",
-          "elementType": "table-block",
-          "label": "Remote Latitude",
-          "labelLevel": "field",
-          "mibObject": "assocRemoteLat",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.5",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 7
-        },
-        {
-          "fieldId": "f_b6cb4673",
-          "elementType": "table-block",
-          "label": "Remote Longitude",
-          "labelLevel": "field",
-          "mibObject": "assocRemoteLong",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.6",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 8
-        },
-        {
-          "fieldId": "f_f9fc1936",
-          "elementType": "table-block",
-          "label": "Local Rate",
-          "labelLevel": "field",
-          "mibObject": "assocTxRate",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.10",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 9
-        },
-        {
-          "fieldId": "f_8f8a4599",
-          "elementType": "table-block",
-          "label": "Remote Rate",
-          "labelLevel": "field",
-          "mibObject": "assocRxRate",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.9",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 10
-        },
-        {
-          "fieldId": "f_9725490c",
-          "elementType": "table-block",
-          "label": "Out Traffic",
-          "labelLevel": "field",
-          "mibObject": "assocTxTput",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.12",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 11
-        },
-        {
-          "fieldId": "f_b5df12d5",
-          "elementType": "table-block",
-          "label": "In Traffic",
-          "labelLevel": "field",
-          "mibObject": "assocRxTput",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.11",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 12
-        },
-        {
-          "fieldId": "f_5f9ffbcf",
-          "elementType": "table-block",
-          "label": "Local RSSI A1",
-          "labelLevel": "field",
-          "mibObject": "assocLocalSignalA1",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.35",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 13
-        },
-        {
-          "fieldId": "f_fc251ca4",
-          "elementType": "table-block",
-          "label": "Local RSSI A2",
-          "labelLevel": "field",
-          "mibObject": "assocLocalSignalA2",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.36",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 14
-        },
-        {
-          "fieldId": "f_1ff85b4f",
-          "elementType": "table-block",
-          "label": "Remote RSSI A1",
-          "labelLevel": "field",
-          "mibObject": "assocRemoteSignalA1",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.37",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 15
-        },
-        {
-          "fieldId": "f_2c366ab4",
-          "elementType": "table-block",
-          "label": "Remote RSSI A2",
-          "labelLevel": "field",
-          "mibObject": "assocRemoteSignalA2",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.38",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 16
-        },
-        {
-          "fieldId": "f_79522642",
-          "elementType": "table-block",
-          "label": "Local RTX %",
-          "labelLevel": "field",
-          "mibObject": "assocLocalRTXPercent",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.47",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 17
-        },
-        {
-          "fieldId": "f_6b879ccd",
-          "elementType": "table-block",
-          "label": "Remote RTX %",
-          "labelLevel": "field",
-          "mibObject": "assocRemoteRTXPercent",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.48",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 18
-        },
-        {
-          "fieldId": "f_805ca168",
-          "elementType": "table-block",
-          "label": "Local TotalTxPackets",
-          "labelLevel": "field",
-          "mibObject": "assocLocalTotalTxPackets",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.43",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 19
-        },
-        {
-          "fieldId": "f_7dc6705f",
-          "elementType": "table-block",
-          "label": "Local TotalRxPackets",
-          "labelLevel": "field",
-          "mibObject": "assocLocalTotalRxPackets",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.44",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 20
-        },
-        {
-          "fieldId": "f_59eecbd9",
-          "elementType": "table-block",
-          "label": "Remote TotalTxPackets",
-          "labelLevel": "field",
-          "mibObject": "assocRemoteTotalTxPackets",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.45",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 21
-        },
-        {
-          "fieldId": "f_e5e21b39",
-          "elementType": "table-block",
-          "label": "Remote TotalRxPackets",
-          "labelLevel": "field",
-          "mibObject": "assocRemoteTotalRxPackets",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.46",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 22
-        },
-        {
-          "fieldId": "f_5b483dcf",
-          "elementType": "table-block",
-          "label": "Local ModulationScheme",
-          "labelLevel": "field",
-          "mibObject": "assocLocalModulationScheme",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.65",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 23
-        },
-        {
-          "fieldId": "f_9c48acd3",
-          "elementType": "table-block",
-          "label": "Remote ModulationScheme",
-          "labelLevel": "field",
-          "mibObject": "assocRemoteModulationScheme",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.66",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 24
-        },
-        {
-          "fieldId": "f_51f4bcd6",
-          "elementType": "table-block",
-          "label": "Local DropBytes",
-          "labelLevel": "field",
-          "mibObject": "assocTxDropBytes",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.81",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 25
-        },
-        {
-          "fieldId": "f_7bfa1c03",
-          "elementType": "table-block",
-          "label": "Remote Drop Bytes",
-          "labelLevel": "field",
-          "mibObject": "assocRxDropBytes",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.82",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 26
-        },
-        {
-          "fieldId": "f_72c7ab56",
-          "elementType": "table-block",
-          "label": "Local Drop Packets",
-          "labelLevel": "field",
-          "mibObject": "assocTxDropPkts",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.76",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 27
-        },
-        {
-          "fieldId": "f_b2a5d69f",
-          "elementType": "table-block",
-          "label": "Remote Drop Packets",
-          "labelLevel": "field",
-          "mibObject": "assocRxDropPkts",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.77",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 28
-        },
-        {
-          "fieldId": "f_2fc904a0",
-          "elementType": "table-block",
-          "label": "Local Channel Utilization",
-          "labelLevel": "field",
-          "mibObject": "assocLocalChanUtil",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.75",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 29
-        },
-        {
-          "fieldId": "f_f9393e96",
-          "elementType": "table-block",
-          "label": "Remote Channel Utilization",
-          "labelLevel": "field",
-          "mibObject": "assocRemoteChanUtil",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.74",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 30
-        },
-        {
-          "fieldId": "f_9387146b",
-          "elementType": "table-block",
-          "label": "LocalCPU Usage",
-          "labelLevel": "field",
-          "mibObject": "assocLocalCPUUsage",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.72",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 31
-        },
-        {
-          "fieldId": "f_51691192",
-          "elementType": "table-block",
-          "label": "Remote CPUUsage",
-          "labelLevel": "field",
-          "mibObject": "assocRemoteCPUUsage",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.67",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 32
-        },
-        {
-          "fieldId": "f_0257bd24",
-          "elementType": "table-block",
-          "label": "Local Memory Usage",
-          "labelLevel": "field",
-          "mibObject": "assocLocalMemoryUsage",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.73",
-          "syntax": "STRING",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 33
-        },
-        {
-          "fieldId": "f_d3cae22c",
-          "elementType": "table-block",
-          "label": "Remote Memory Usage",
-          "labelLevel": "field",
-          "mibObject": "assocRemoteMEMUsage",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.68",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 34
-        },
-        {
-          "fieldId": "f_accd43a1",
-          "elementType": "table-block",
-          "label": "Local SNR A1",
+          "label": "Local SNR A1 (dB)",
           "labelLevel": "field",
           "mibObject": "assocLocalSNRA1",
           "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.13",
@@ -1859,12 +1558,12 @@
           "pollInterval": 30,
           "confirmWrite": false,
           "emptyValues": [],
-          "order": 35
+          "order": 4
         },
         {
-          "fieldId": "f_2d313d9c",
+          "fieldId": "f_761fdc26",
           "elementType": "table-block",
-          "label": "Local SNR A2",
+          "label": "Local SNR A2 (dB)",
           "labelLevel": "field",
           "mibObject": "assocLocalSNRA2",
           "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.14",
@@ -1874,12 +1573,12 @@
           "pollInterval": 30,
           "confirmWrite": false,
           "emptyValues": [],
-          "order": 36
+          "order": 5
         },
         {
-          "fieldId": "f_77e06254",
+          "fieldId": "f_7b4eea9a",
           "elementType": "table-block",
-          "label": "Remote SNR A1",
+          "label": "Remote SNR A1 (dB)",
           "labelLevel": "field",
           "mibObject": "assocRemoteSNRA1",
           "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.15",
@@ -1889,12 +1588,12 @@
           "pollInterval": 30,
           "confirmWrite": false,
           "emptyValues": [],
-          "order": 37
+          "order": 6
         },
         {
-          "fieldId": "f_85a0f45a",
+          "fieldId": "f_10eacb22",
           "elementType": "table-block",
-          "label": "Remote SNR A2",
+          "label": "Remote SNR A2 (dB)",
           "labelLevel": "field",
           "mibObject": "assocRemoteSNRA2",
           "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.16",
@@ -1904,88 +1603,74 @@
           "pollInterval": 30,
           "confirmWrite": false,
           "emptyValues": [],
-          "order": 38
+          "order": 7
         },
         {
-          "fieldId": "f_1bc79dfe",
+          "fieldId": "f_41781b3c",
           "elementType": "table-block",
-          "label": "Local Noise Floor",
+          "label": "Mbps (MCS) Tx",
           "labelLevel": "field",
-          "mibObject": "assocLocalNoiseFloor",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.26",
+          "mibObject": "assocTxRate",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.10",
           "syntax": "INTEGER",
           "access": "read-only",
           "widget": "Data table",
           "pollInterval": 30,
           "confirmWrite": false,
           "emptyValues": [],
-          "order": 39
+          "order": 8
         },
         {
-          "fieldId": "f_346963d1",
+          "fieldId": "f_06481319",
           "elementType": "table-block",
-          "label": "Remote Noise Floor",
+          "label": "Mbps (MCS) Rx",
           "labelLevel": "field",
-          "mibObject": "assocRemoteNoiseFloor",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.27",
+          "mibObject": "assocRxRate",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.9",
           "syntax": "INTEGER",
           "access": "read-only",
           "widget": "Data table",
           "pollInterval": 30,
           "confirmWrite": false,
           "emptyValues": [],
-          "order": 40
+          "order": 9
         },
         {
-          "fieldId": "f_a6060bfc",
+          "fieldId": "f_d3cc112f",
           "elementType": "table-block",
-          "label": "MinLatency",
+          "label": "Throughput (Mbps) Out",
           "labelLevel": "field",
-          "mibObject": "assocLocalMinLatency",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.69",
-          "syntax": "INTEGER",
+          "mibObject": "assocTxTput",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.12",
+          "syntax": "STRING",
           "access": "read-only",
           "widget": "Data table",
           "pollInterval": 30,
           "confirmWrite": false,
           "emptyValues": [],
-          "order": 41
+          "order": 10
         },
         {
-          "fieldId": "f_6912889f",
+          "fieldId": "f_a1381dd8",
           "elementType": "table-block",
-          "label": "AvgLatency",
+          "label": "Throughput (Mbps) In",
           "labelLevel": "field",
-          "mibObject": "assocLocalAvgLatency",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.71",
-          "syntax": "INTEGER",
+          "mibObject": "assocRxTput",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.11",
+          "syntax": "STRING",
           "access": "read-only",
           "widget": "Data table",
           "pollInterval": 30,
           "confirmWrite": false,
           "emptyValues": [],
-          "order": 42
-        },
-        {
-          "fieldId": "f_0d985676",
-          "elementType": "table-block",
-          "label": "MaxLatency",
-          "labelLevel": "field",
-          "mibObject": "assocLocalMaxLatency",
-          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.70",
-          "syntax": "INTEGER",
-          "access": "read-only",
-          "widget": "Data table",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "emptyValues": [],
-          "order": 43
+          "order": 11
         }
       ],
+      "uiNote": "Note:\n1. A1: Vertical Polarization, A2: Horizontal Polarization\n2. Entry in red color indicates Firmware version mismatch",
       "order": 11
     },
     {
-      "sectionId": "s_6027a4f0",
+      "sectionId": "s_759654f9",
       "title": "Site Survey",
       "columns": 2,
       "fullWidth": false,
@@ -1995,10 +1680,10 @@
       "uiPage": "Quick Start",
       "uiParent": "Quick Start",
       "uiTab": "Site Survey",
-      "uiTitle": "Site Survey",
-      "uiLayout": "card",
-      "uiColumn": "left",
+      "uiTitle": "Quick Start",
+      "uiLayout": "form",
       "fields": [],
+      "uiNote": "Wi-Fi Channel Analyzer: the scan is started on the device UI; it is not available here.",
       "order": 12
     },
     {
@@ -2259,8 +1944,8 @@
           "elementType": "field-label",
           "label": "Key",
           "labelLevel": "field",
-          "access": "read-write",
-          "widget": "Text input",
+          "access": "read-only",
+          "widget": "Text value",
           "minValue": 8,
           "maxValue": 63,
           "pollInterval": 30,
@@ -2735,8 +2420,8 @@
           "elementType": "field-label",
           "label": "Connectorized Antenna Gain",
           "labelLevel": "field",
-          "access": "read-write",
-          "widget": "Text input",
+          "access": "read-only",
+          "widget": "Text value",
           "pollInterval": 30,
           "helpText": "(0-30) dBi — default, no OID",
           "confirmWrite": false,
@@ -3138,8 +2823,8 @@
           "elementType": "field-label",
           "label": "Key",
           "labelLevel": "field",
-          "access": "read-write",
-          "widget": "Text input",
+          "access": "read-only",
+          "widget": "Text value",
           "minValue": 8,
           "maxValue": 63,
           "pollInterval": 30,
@@ -3189,6 +2874,58 @@
           "_id": "6afcd342ecbd963a4d248230"
         },
         {
+          "fieldId": "f_3af4e501",
+          "elementType": "field-label",
+          "label": "MTU",
+          "labelLevel": "field",
+          "widget": "Text input",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "access": "read-write",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.5.3",
+          "mibObject": "ethernetMTU",
+          "syntax": "INTEGER",
+          "helpText": "(1500-9000) Bytes",
+          "minValue": 1500,
+          "maxValue": 9000,
+          "order": 1
+        },
+        {
+          "fieldId": "f_56237006",
+          "elementType": "field-label",
+          "label": "Mgmt VLAN ID",
+          "labelLevel": "field",
+          "widget": "Text input",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "access": "read-write",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.4.18.1.11.1",
+          "mibObject": "vlanTblMgmtId",
+          "syntax": "INTEGER",
+          "helpText": "(1-4094)",
+          "order": 2
+        },
+        {
+          "fieldId": "f_9fa2e740",
+          "elementType": "sub-heading",
+          "label": "IPv4",
+          "labelLevel": "sub-heading",
+          "widget": "Text value",
+          "access": "read-only",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "uiShowWhen": [
+            {
+              "field": "f_f68c87e2",
+              "in": [
+                "static",
+                "dhcp"
+              ]
+            }
+          ],
+          "order": 3
+        },
+        {
           "fieldId": "f_6cf9eb74",
           "elementType": "field-label",
           "label": "IP Address",
@@ -3200,8 +2937,17 @@
           "widget": "Text input",
           "pollInterval": 30,
           "confirmWrite": false,
-          "order": 1,
-          "_id": "6afcd342ecbd963a4d248233"
+          "order": 4,
+          "_id": "6afcd342ecbd963a4d248233",
+          "uiShowWhen": [
+            {
+              "field": "f_f68c87e2",
+              "in": [
+                "static",
+                "dhcp"
+              ]
+            }
+          ]
         },
         {
           "fieldId": "f_81b9499c",
@@ -3215,8 +2961,17 @@
           "widget": "Text input",
           "pollInterval": 30,
           "confirmWrite": false,
-          "order": 2,
-          "_id": "6afcd342ecbd963a4d248234"
+          "order": 5,
+          "_id": "6afcd342ecbd963a4d248234",
+          "uiShowWhen": [
+            {
+              "field": "f_f68c87e2",
+              "in": [
+                "static",
+                "dhcp"
+              ]
+            }
+          ]
         },
         {
           "fieldId": "f_2a9837bf",
@@ -3230,13 +2985,42 @@
           "widget": "Text input",
           "pollInterval": 30,
           "confirmWrite": false,
-          "order": 3,
-          "_id": "6afcd342ecbd963a4d248235"
+          "order": 6,
+          "_id": "6afcd342ecbd963a4d248235",
+          "uiShowWhen": [
+            {
+              "field": "f_f68c87e2",
+              "in": [
+                "static",
+                "dhcp"
+              ]
+            }
+          ]
+        },
+        {
+          "fieldId": "f_96a8387e",
+          "elementType": "sub-heading",
+          "label": "IPv6",
+          "labelLevel": "sub-heading",
+          "widget": "Text value",
+          "access": "read-only",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "uiShowWhen": [
+            {
+              "field": "f_f68c87e2",
+              "in": [
+                "static",
+                "dhcpv6"
+              ]
+            }
+          ],
+          "order": 7
         },
         {
           "fieldId": "f_59488d11",
           "elementType": "field-label",
-          "label": "IP Address (IPv6)",
+          "label": "IP Address",
           "labelLevel": "field",
           "mibObject": "networkIPv6IPAddress",
           "oid": ".1.3.6.1.4.1.14125.123.1.1.2.15",
@@ -3245,13 +3029,22 @@
           "widget": "Text input",
           "pollInterval": 30,
           "confirmWrite": false,
-          "order": 4,
-          "_id": "6afcd342ecbd963a4d248236"
+          "order": 8,
+          "_id": "6afcd342ecbd963a4d248236",
+          "uiShowWhen": [
+            {
+              "field": "f_f68c87e2",
+              "in": [
+                "static",
+                "dhcpv6"
+              ]
+            }
+          ]
         },
         {
           "fieldId": "f_12b30abf",
           "elementType": "field-label",
-          "label": "Gateway (IPv6)",
+          "label": "Gateway",
           "labelLevel": "field",
           "mibObject": "networkIPv6Gateway",
           "oid": ".1.3.6.1.4.1.14125.123.1.1.2.17",
@@ -3260,21 +3053,31 @@
           "widget": "Text input",
           "pollInterval": 30,
           "confirmWrite": false,
-          "order": 5,
-          "_id": "6afcd342ecbd963a4d248237"
+          "order": 9,
+          "_id": "6afcd342ecbd963a4d248237",
+          "uiShowWhen": [
+            {
+              "field": "f_f68c87e2",
+              "in": [
+                "static",
+                "dhcpv6"
+              ]
+            }
+          ]
         }
       ],
       "order": 18,
-      "_id": "6afcd342ecbd963a4d24822f"
+      "_id": "6afcd342ecbd963a4d24822f",
+      "lazyLoad": true
     },
     {
       "sectionId": "s_23ed9845",
-      "title": "IP Configuration (2.4 GHz)",
+      "title": "IP Configuration",
       "columns": 2,
       "fullWidth": false,
       "pollInterval": 30,
       "liveRefreshSeconds": 0,
-      "writeMode": "apply-button",
+      "writeMode": "read-only",
       "uiPage": "Network",
       "uiParent": "IP Configuration",
       "uiTab": "2.4 GHz Radio",
@@ -3282,38 +3085,37 @@
       "uiLayout": "form",
       "fields": [
         {
-          "fieldId": "f_380c8e20",
+          "fieldId": "f_dbc8a2b8",
           "elementType": "field-label",
           "label": "IP Address",
           "labelLevel": "field",
-          "mibObject": "network24IPAddress",
-          "oid": ".1.3.6.1.4.1.14125.123.1.1.6.5.1",
-          "syntax": "IPADDRESS",
-          "access": "read-write",
-          "widget": "Text input",
+          "widget": "Text value",
           "pollInterval": 30,
           "confirmWrite": false,
-          "order": 0,
-          "_id": "6afcd342ecbd963a4d248239"
+          "access": "read-only",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.6.5.1",
+          "mibObject": "network24IPAddress",
+          "syntax": "IPADDRESS",
+          "order": 0
         },
         {
-          "fieldId": "f_641cc18b",
+          "fieldId": "f_ae2b3594",
           "elementType": "field-label",
           "label": "Subnet Mask",
           "labelLevel": "field",
-          "mibObject": "network24NetMask",
-          "oid": ".1.3.6.1.4.1.14125.123.1.1.6.5.2",
-          "syntax": "IPADDRESS",
-          "access": "read-write",
-          "widget": "Text input",
+          "widget": "Text value",
           "pollInterval": 30,
           "confirmWrite": false,
-          "order": 1,
-          "_id": "6afcd342ecbd963a4d24823a"
+          "access": "read-only",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.6.5.2",
+          "mibObject": "network24NetMask",
+          "syntax": "IPADDRESS",
+          "order": 1
         }
       ],
       "order": 19,
-      "_id": "6afcd342ecbd963a4d248238"
+      "_id": "6afcd342ecbd963a4d248238",
+      "lazyLoad": true
     },
     {
       "sectionId": "s_daaa8025",
@@ -3330,24 +3132,6 @@
       "uiLayout": "form",
       "uiHideWhenEmpty": false,
       "fields": [
-        {
-          "fieldId": "f_ef2e1e7b",
-          "elementType": "field-label",
-          "label": "Mgmt VLAN ID",
-          "labelLevel": "field",
-          "mibObject": "vlanTblMgmtId",
-          "oid": ".1.3.6.1.4.1.14125.123.1.1.4.18.1.11.1",
-          "syntax": "INTEGER",
-          "access": "read-write",
-          "widget": "Text input",
-          "minValue": 1,
-          "maxValue": 4094,
-          "pollInterval": 30,
-          "helpText": "(1-4094)",
-          "confirmWrite": false,
-          "order": 0,
-          "_id": "6b067018ca5fe3668c46c18b"
-        },
         {
           "fieldId": "f_a9575dd2",
           "elementType": "field-label",
@@ -3375,7 +3159,7 @@
               "sta": "0:Transparent,1:Access,2:Trunk,3:Q-in-Q"
             }
           },
-          "order": 1,
+          "order": 0,
           "_id": "6b067018ca5fe3668c46c18c"
         },
         {
@@ -3401,8 +3185,63 @@
               ]
             }
           ],
-          "order": 2,
+          "order": 1,
           "_id": "6b067018ca5fe3668c46c18d"
+        },
+        {
+          "fieldId": "f_6aafa469",
+          "elementType": "field-label",
+          "label": "Translate VLAN",
+          "labelLevel": "field",
+          "widget": "Dropdown",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "access": "read-write",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.4.18.1.12.1",
+          "mibObject": "vlanTblTranslateId",
+          "syntax": "INTEGER",
+          "enumMap": {
+            "0": "Disable",
+            "1": "Enable"
+          },
+          "uiShowWhen": [
+            {
+              "field": "f_a9575dd2",
+              "in": [
+                "2"
+              ]
+            }
+          ],
+          "order": 2
+        },
+        {
+          "fieldId": "f_d00a7fd5",
+          "elementType": "field-label",
+          "label": "Translate VLAN Id",
+          "labelLevel": "field",
+          "widget": "Text input",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "access": "read-write",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.4.18.1.13.1",
+          "mibObject": "vlanTblTvlanId",
+          "syntax": "INTEGER",
+          "helpText": "(1-4094)",
+          "uiShowWhen": [
+            {
+              "field": "f_a9575dd2",
+              "in": [
+                "2"
+              ]
+            },
+            {
+              "field": "f_6aafa469",
+              "in": [
+                "1"
+              ]
+            }
+          ],
+          "order": 3
         },
         {
           "fieldId": "f_bd47dc18",
@@ -3429,7 +3268,7 @@
               ]
             }
           ],
-          "order": 3,
+          "order": 4,
           "_id": "6b067018ca5fe3668c46c18e"
         },
         {
@@ -3468,7 +3307,7 @@
             "minId": 1,
             "maxId": 4094
           },
-          "order": 4,
+          "order": 5,
           "_id": "6b067018ca5fe3668c46c18f"
         },
         {
@@ -3486,34 +3325,8 @@
           "pollInterval": 30,
           "confirmWrite": false,
           "uiHidden": true,
-          "order": 5,
-          "_id": "6b067018ca5fe3668c46c190"
-        },
-        {
-          "fieldId": "f_29345cc4",
-          "elementType": "field-label",
-          "label": "SVLAN Priority",
-          "labelLevel": "field",
-          "mibObject": "vlanTblSVlanPriority",
-          "oid": ".1.3.6.1.4.1.14125.123.1.1.4.18.1.14.1",
-          "syntax": "INTEGER",
-          "access": "read-write",
-          "widget": "Text input",
-          "minValue": 0,
-          "maxValue": 7,
-          "pollInterval": 30,
-          "helpText": "(0-7)",
-          "confirmWrite": false,
-          "uiShowWhen": [
-            {
-              "field": "f_a9575dd2",
-              "in": [
-                "3"
-              ]
-            }
-          ],
           "order": 6,
-          "_id": "6b067018ca5fe3668c46c191"
+          "_id": "6b067018ca5fe3668c46c190"
         },
         {
           "fieldId": "f_98101fed",
@@ -3567,89 +3380,11 @@
           ],
           "order": 8,
           "_id": "6b067018ca5fe3668c46c193"
-        },
-        {
-          "fieldId": "f_04af0eed",
-          "elementType": "field-label",
-          "label": "CVLAN Priority",
-          "labelLevel": "field",
-          "mibObject": "vlanTblCVlanPriority",
-          "oid": ".1.3.6.1.4.1.14125.123.1.1.4.18.1.16.1",
-          "syntax": "INTEGER",
-          "access": "read-write",
-          "widget": "Text input",
-          "minValue": 0,
-          "maxValue": 7,
-          "pollInterval": 30,
-          "helpText": "(0-7)",
-          "confirmWrite": false,
-          "uiShowWhen": [
-            {
-              "field": "f_a9575dd2",
-              "in": [
-                "3"
-              ]
-            }
-          ],
-          "order": 9,
-          "_id": "6b067018ca5fe3668c46c194"
-        },
-        {
-          "fieldId": "f_7c29330b",
-          "elementType": "field-label",
-          "label": "CVLAN ID",
-          "labelLevel": "field",
-          "mibObject": "vlanTblCvlanId",
-          "oid": ".1.3.6.1.4.1.14125.123.1.1.4.18.1.17.1",
-          "syntax": "INTEGER",
-          "access": "read-write",
-          "widget": "Text input",
-          "minValue": 1,
-          "maxValue": 4094,
-          "pollInterval": 30,
-          "helpText": "(1-4094)",
-          "confirmWrite": false,
-          "uiShowWhen": [
-            {
-              "field": "f_a9575dd2",
-              "in": [
-                "3"
-              ]
-            }
-          ],
-          "order": 10,
-          "_id": "6b067018ca5fe3668c46c195"
-        },
-        {
-          "fieldId": "f_51b9e5c0",
-          "elementType": "field-label",
-          "label": "CVLAN EtherType",
-          "labelLevel": "field",
-          "mibObject": "vlanTblCVlanEtherType",
-          "oid": ".1.3.6.1.4.1.14125.123.1.1.4.18.1.15.1",
-          "syntax": "INTEGER",
-          "access": "read-write",
-          "widget": "Dropdown",
-          "pollInterval": 30,
-          "confirmWrite": false,
-          "enumMap": {
-            "0x0081": "0x8100",
-            "0xa888": "0x88a8"
-          },
-          "uiShowWhen": [
-            {
-              "field": "f_a9575dd2",
-              "in": [
-                "3"
-              ]
-            }
-          ],
-          "order": 11,
-          "_id": "6b067018ca5fe3668c46c196"
         }
       ],
       "order": 20,
-      "_id": "6b067018ca5fe3668c46c18a"
+      "_id": "6b067018ca5fe3668c46c18a",
+      "lazyLoad": true
     },
     {
       "sectionId": "s_8aaa1b73",
@@ -3684,28 +3419,11 @@
           },
           "order": 0,
           "_id": "6afcd342ecbd963a4d24824a"
-        },
-        {
-          "fieldId": "f_9b276927",
-          "elementType": "field-label",
-          "label": "MTU",
-          "labelLevel": "field",
-          "mibObject": "ethMtu",
-          "oid": ".1.3.6.1.4.1.14125.123.1.1.5.6.1.4.1",
-          "syntax": "INTEGER",
-          "access": "read-write",
-          "widget": "Text input",
-          "minValue": 1500,
-          "maxValue": 9000,
-          "pollInterval": 30,
-          "helpText": "(1500-9000) Bytes",
-          "confirmWrite": false,
-          "order": 1,
-          "_id": "6b067018ca5fe3668c46c0fa"
         }
       ],
       "order": 21,
-      "_id": "6afcd342ecbd963a4d248249"
+      "_id": "6afcd342ecbd963a4d248249",
+      "lazyLoad": true
     },
     {
       "sectionId": "s_9c2cea63",
@@ -3741,28 +3459,11 @@
           },
           "order": 0,
           "_id": "6afcd342ecbd963a4d24824c"
-        },
-        {
-          "fieldId": "f_ae0bafc5",
-          "elementType": "field-label",
-          "label": "MTU",
-          "labelLevel": "field",
-          "mibObject": "ethMtu",
-          "oid": ".1.3.6.1.4.1.14125.123.1.1.5.6.1.4.2",
-          "syntax": "INTEGER",
-          "access": "read-write",
-          "widget": "Text input",
-          "minValue": 1500,
-          "maxValue": 9000,
-          "pollInterval": 30,
-          "helpText": "(1500-9000) Bytes",
-          "confirmWrite": false,
-          "order": 1,
-          "_id": "6b067018ca5fe3668c46c0fd"
         }
       ],
       "order": 22,
-      "_id": "6afcd342ecbd963a4d24824b"
+      "_id": "6afcd342ecbd963a4d24824b",
+      "lazyLoad": true
     },
     {
       "sectionId": "s_29f1fd41",
@@ -4259,10 +3960,51 @@
           },
           "order": 1,
           "_id": "6afcd342ecbd963a4d248259"
+        },
+        {
+          "fieldId": "f_c597c150",
+          "elementType": "heading",
+          "label": "NMS Servers",
+          "labelLevel": "heading",
+          "widget": "Text value",
+          "access": "read-only",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 2
+        },
+        {
+          "fieldId": "f_154ddc94",
+          "elementType": "field-label",
+          "label": "NMS Server 1",
+          "labelLevel": "field",
+          "widget": "Text input",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "access": "read-write",
+          "oid": ".1.3.6.1.4.1.14125.123.1.2.13.13.1.2.1",
+          "mibObject": "snmpTrapHostIP",
+          "syntax": "IPADDRESS",
+          "order": 3
+        },
+        {
+          "fieldId": "f_f44d7ee7",
+          "elementType": "field-label",
+          "label": "NMS Server 2",
+          "labelLevel": "field",
+          "widget": "Text input",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "access": "read-write",
+          "oid": ".1.3.6.1.4.1.14125.123.1.2.13.13.1.2.2",
+          "mibObject": "snmpTrapHostIP",
+          "syntax": "IPADDRESS",
+          "order": 4
         }
       ],
       "order": 26,
-      "_id": "6afcd342ecbd963a4d248257"
+      "_id": "6afcd342ecbd963a4d248257",
+      "uiNote": "A maximum of 2 NMS Server entries can be added.",
+      "lazyLoad": true
     },
     {
       "sectionId": "s_5210c4b2",
@@ -4279,6 +4021,17 @@
       "uiLayout": "form",
       "fields": [
         {
+          "fieldId": "f_8f4f900e",
+          "elementType": "heading",
+          "label": "System Log",
+          "labelLevel": "heading",
+          "widget": "Text value",
+          "access": "read-only",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 0
+        },
+        {
           "fieldId": "f_0324007a",
           "elementType": "field-label",
           "label": "Server IP Address",
@@ -4290,7 +4043,7 @@
           "widget": "Text input",
           "pollInterval": 30,
           "confirmWrite": false,
-          "order": 0,
+          "order": 1,
           "_id": "6afcd342ecbd963a4d24825b"
         },
         {
@@ -4305,8 +4058,19 @@
           "widget": "Text input",
           "pollInterval": 30,
           "confirmWrite": false,
-          "order": 1,
+          "order": 2,
           "_id": "6afcd342ecbd963a4d24825c"
+        },
+        {
+          "fieldId": "f_c101e543",
+          "elementType": "heading",
+          "label": "Temperature Log",
+          "labelLevel": "heading",
+          "widget": "Text value",
+          "access": "read-only",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 3
         },
         {
           "fieldId": "f_1dd53cb3",
@@ -4324,7 +4088,7 @@
             "0": "Disable",
             "1": "Enable"
           },
-          "order": 2,
+          "order": 4,
           "_id": "6afcd342ecbd963a4d24825d"
         },
         {
@@ -4339,27 +4103,14 @@
           "widget": "Text input",
           "pollInterval": 30,
           "confirmWrite": false,
-          "order": 3,
-          "_id": "6afcd342ecbd963a4d24825e"
+          "order": 5,
+          "_id": "6afcd342ecbd963a4d24825e",
+          "helpText": "(0-60 min)"
         }
       ],
       "order": 27,
-      "_id": "6afcd342ecbd963a4d24825a"
-    },
-    {
-      "sectionId": "s_lsgg8tgx",
-      "title": "New section",
-      "columns": 2,
-      "fullWidth": false,
-      "pollInterval": 30,
-      "liveRefreshSeconds": 0,
-      "writeMode": "read-only",
-      "uiPage": "Management",
-      "uiParent": "System",
-      "uiTab": "Logging",
-      "fields": [],
-      "order": 28,
-      "_id": "6afcd97becbd963a4d24a401"
+      "_id": "6afcd342ecbd963a4d24825a",
+      "lazyLoad": true
     },
     {
       "sectionId": "s_a49c5b7e",
@@ -4436,7 +4187,7 @@
           "_id": "6afcd342ecbd963a4d248263"
         }
       ],
-      "order": 29,
+      "order": 28,
       "_id": "6afcd342ecbd963a4d24825f"
     },
     {
@@ -4529,7 +4280,7 @@
           "_id": "6afcd342ecbd963a4d248269"
         }
       ],
-      "order": 30,
+      "order": 29,
       "_id": "6afcd342ecbd963a4d248264"
     },
     {
@@ -4589,7 +4340,7 @@
           "_id": "6afcd342ecbd963a4d24826d"
         }
       ],
-      "order": 31,
+      "order": 30,
       "_id": "6afcd342ecbd963a4d24826a"
     },
     {
@@ -4622,7 +4373,7 @@
           "_id": "6afcd342ecbd963a4d24826f"
         }
       ],
-      "order": 32,
+      "order": 31,
       "_id": "6afcd342ecbd963a4d24826e"
     },
     {
@@ -4640,6 +4391,17 @@
       "uiLayout": "form",
       "fields": [
         {
+          "fieldId": "f_bea2afeb",
+          "elementType": "heading",
+          "label": "V1/V2C",
+          "labelLevel": "heading",
+          "widget": "Text value",
+          "access": "read-only",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 0
+        },
+        {
           "fieldId": "f_018587fb",
           "elementType": "field-label",
           "label": "Version",
@@ -4655,7 +4417,7 @@
             "v1": "SNMPv1",
             "any": "SNMPv1-v2c"
           },
-          "order": 0,
+          "order": 1,
           "_id": "6afcd342ecbd963a4d248271"
         },
         {
@@ -4669,7 +4431,7 @@
           "confirmWrite": false,
           "valueSource": "static",
           "staticValue": "********",
-          "order": 1,
+          "order": 2,
           "_id": "6afcd342ecbd963a4d248272"
         },
         {
@@ -4683,8 +4445,19 @@
           "confirmWrite": false,
           "valueSource": "static",
           "staticValue": "********",
-          "order": 2,
+          "order": 3,
           "_id": "6afcd342ecbd963a4d248273"
+        },
+        {
+          "fieldId": "f_31fa09cb",
+          "elementType": "heading",
+          "label": "V3",
+          "labelLevel": "heading",
+          "widget": "Text value",
+          "access": "read-only",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 4
         },
         {
           "fieldId": "f_6d2ef209",
@@ -4702,7 +4475,7 @@
             "0": "Disable",
             "1": "Enable"
           },
-          "order": 3,
+          "order": 5,
           "_id": "6afcd342ecbd963a4d248274"
         },
         {
@@ -4716,7 +4489,7 @@
           "confirmWrite": false,
           "valueSource": "static",
           "staticValue": "rwv3user",
-          "order": 4,
+          "order": 6,
           "_id": "6afcd342ecbd963a4d248275"
         },
         {
@@ -4730,7 +4503,7 @@
           "confirmWrite": false,
           "valueSource": "static",
           "staticValue": "authPriv",
-          "order": 5,
+          "order": 7,
           "_id": "6afcd342ecbd963a4d248276"
         },
         {
@@ -4744,7 +4517,7 @@
           "confirmWrite": false,
           "valueSource": "static",
           "staticValue": "********",
-          "order": 6,
+          "order": 8,
           "_id": "6afcd342ecbd963a4d248277"
         },
         {
@@ -4758,7 +4531,7 @@
           "confirmWrite": false,
           "valueSource": "static",
           "staticValue": "SHA",
-          "order": 7,
+          "order": 9,
           "_id": "6afcd342ecbd963a4d248278"
         },
         {
@@ -4772,7 +4545,7 @@
           "confirmWrite": false,
           "valueSource": "static",
           "staticValue": "********",
-          "order": 8,
+          "order": 10,
           "_id": "6afcd342ecbd963a4d248279"
         },
         {
@@ -4786,12 +4559,81 @@
           "confirmWrite": false,
           "valueSource": "static",
           "staticValue": "AES",
-          "order": 9,
+          "order": 11,
           "_id": "6afcd342ecbd963a4d24827a"
         }
       ],
-      "order": 33,
+      "order": 32,
       "_id": "6afcd342ecbd963a4d248270"
+    },
+    {
+      "sectionId": "sec_adfe29c0",
+      "title": "Backup / Restore",
+      "columns": 2,
+      "fullWidth": false,
+      "pollInterval": 30,
+      "liveRefreshSeconds": 0,
+      "writeMode": "read-only",
+      "uiPage": "Management",
+      "uiParent": "Upgrade / Reset",
+      "uiTab": "HTTP",
+      "uiTitle": "Backup / Restore",
+      "uiLayout": "form",
+      "order": 33,
+      "fields": [
+        {
+          "fieldId": "f_19224324",
+          "elementType": "sub-heading",
+          "label": "Backup / Restore",
+          "labelLevel": "sub-heading",
+          "widget": "Text value",
+          "access": "read-only",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 0
+        }
+      ],
+      "uiNote": "Backup, restore and firmware upgrade use file transfer on the device UI and are not available from the NMS."
+    },
+    {
+      "sectionId": "sec_1125135a",
+      "title": "Reset",
+      "columns": 2,
+      "fullWidth": false,
+      "pollInterval": 30,
+      "liveRefreshSeconds": 0,
+      "writeMode": "read-only",
+      "uiPage": "Management",
+      "uiParent": "Upgrade / Reset",
+      "uiTab": "Reset",
+      "uiTitle": "Reset",
+      "uiLayout": "form",
+      "order": 34,
+      "fields": [
+        {
+          "fieldId": "f_f8b7c526",
+          "elementType": "sub-heading",
+          "label": "Factory reset the configuration of device",
+          "labelLevel": "sub-heading",
+          "widget": "Text value",
+          "access": "read-only",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 0
+        },
+        {
+          "fieldId": "f_d01f7f68",
+          "elementType": "sub-heading",
+          "label": "Reset Parameters",
+          "labelLevel": "sub-heading",
+          "widget": "Text value",
+          "access": "read-only",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 1
+        }
+      ],
+      "uiNote": "Display only: the NMS does not perform a factory reset. Use the device UI."
     },
     {
       "sectionId": "s_840173f2",
@@ -5509,7 +5351,7 @@
           "_id": "6afc9f834c19b759d76d2825"
         }
       ],
-      "order": 34,
+      "order": 35,
       "_id": "6afc9f834c19b759d76d27fd"
     },
     {
@@ -6148,7 +5990,7 @@
           "_id": "6afc9f834c19b759d76d2849"
         }
       ],
-      "order": 35,
+      "order": 36,
       "_id": "6afc9f834c19b759d76d2826"
     },
     {
@@ -6572,7 +6414,7 @@
           "_id": "6b066ed1ca5fe3668c46a8a9"
         }
       ],
-      "order": 36,
+      "order": 37,
       "_id": "6b066ed1ca5fe3668c46a898"
     },
     {
@@ -6606,7 +6448,7 @@
           "_id": "6afc9f834c19b759d76d284b"
         }
       ],
-      "order": 37,
+      "order": 38,
       "_id": "6afc9f834c19b759d76d284a"
     },
     {
@@ -6724,7 +6566,7 @@
           "_id": "6afc9f834c19b759d76d2852"
         }
       ],
-      "order": 38,
+      "order": 39,
       "_id": "6afc9f834c19b759d76d284c"
     }
   ],

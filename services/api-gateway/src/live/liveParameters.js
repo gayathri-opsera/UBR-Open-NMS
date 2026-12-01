@@ -556,15 +556,15 @@ const inflight = new Map(); // deviceId → Promise
 const HEADER_GROUP_ID = '__header';
 
 /**
- * The groups the background poll (and "Refresh" on those screens) reads for a device-look screen: the Quick Start / Summary
- * page and the Monitor page — nothing else — plus the header bar's values. Every other page/tab is read when it is opened.
+ * The groups the background poll (and "Refresh" on those screens) reads for a device-look screen: the Home / Summary
+ * page (a Summary tab wherever it sits) and the Monitor page — nothing else — plus the header bar's values. Every other page/tab is read when it is opened.
  * A screen with neither page falls back to its first page + any Statistics sub menu. Returns null when the wireframe
  * carries no page information.
  */
 function pickSummaryGroups(groups) {
   const withPage = (groups || []).filter((g) => g && g.groupId && g.groupId !== HEADER_GROUP_ID && g.uiPage);
   if (!withPage.length) return null;
-  const quick = withPage.filter((g) => /^\s*(quick\s*start|summary)\s*$/i.test(String(g.uiPage)) || /^\s*summary\s*$/i.test(String(g.uiTab || '')));
+  const quick = withPage.filter((g) => /^\s*(home|summary)\s*$/i.test(String(g.uiPage)) || /^\s*summary\s*$/i.test(String(g.uiTab || '')));
   const monitor = withPage.filter((g) => /^\s*monitor\s*$/i.test(String(g.uiPage)));
   let picked = [...quick, ...monitor];
   if (!picked.length) {

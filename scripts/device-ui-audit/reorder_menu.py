@@ -7,7 +7,7 @@ def call(m, u, b=None):
     r = urllib.request.Request('http://localhost:5173/api/v1/ui-builder' + u, method=m, data=json.dumps(b).encode() if b is not None else None,
                                headers={'Authorization': 'Bearer ' + T, 'content-type': 'application/json'})
     return json.load(urllib.request.urlopen(r, timeout=90))['data']
-PAGES = ['Quick Start', 'Wireless', 'Network', 'Management', 'Monitor']
+PAGES = ['Summary', 'Quick Start', 'Wireless', 'Network', 'Management', 'Monitor']
 PARENTS = {
     'Wireless': ['Radio 1', 'Radio 2', '2.4 GHz Radio'],
     'Network': ['IP Configuration', 'VLAN', 'Ethernet', 'DHCP / Leases'],

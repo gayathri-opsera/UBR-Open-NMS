@@ -274,3 +274,29 @@ describe('left menu accordion', () => {
   });
 });
 
+
+describe('Home (Summary) page and Quick Start tabs', () => {
+  const secs: UiDescriptorSection[] = [
+    { sectionId: 'h', title: 'System', columns: 2, order: 0, uiPage: 'Summary', uiParent: 'Summary', uiTab: 'Summary', uiTitle: 'Summary', fields: [col('m', 'Model')] },
+    { sectionId: 'q1', title: 'System', columns: 2, order: 1, uiPage: 'Quick Start', uiParent: 'Quick Start', uiTab: 'System', uiTitle: 'Quick Start', fields: [col('ip', 'IP Address')] },
+    { sectionId: 'q2', title: 'Location', columns: 2, order: 2, uiPage: 'Quick Start', uiParent: 'Quick Start', uiTab: 'Location', uiTitle: 'Quick Start', fields: [col('site', 'Site ID')] },
+    { sectionId: 'w', title: 'W', columns: 2, order: 3, uiPage: 'Wireless', uiParent: 'Radio 1', uiTab: 'Properties', fields: [col('ssid', 'SSID')] },
+    { sectionId: 'o', title: 'O', columns: 2, order: 4, uiPage: 'Other', uiParent: 'Not on device UI', uiTab: 'Wireless', fields: [col('x', 'X')] },
+  ];
+  it('Home and Other are not menu items; Quick Start is a plain link whose page has tabs', () => {
+    const onActive = vi.fn();
+    const { container } = render(<DeviceUiView screenName="UBR" sections={secs} active={{ page: 'Summary', parent: 'Summary', tab: 'Summary' }} onActiveChange={onActive} />);
+    expect([...container.querySelectorAll('.dv-top-a')].map((e) => e.textContent?.trim())).toEqual(['Quick Start', 'Wireless']);
+    expect(container.querySelector('.dv-tabs')).toBeNull();               // Summary has no tab bar
+    fireEvent.click(screen.getByText('Quick Start'));
+    expect(onActive).toHaveBeenCalledWith({ page: 'Quick Start', parent: 'Quick Start', tab: 'System' });   // opens on the first tab
+  });
+  it('Quick Start shows its tabs, is filled blue, and the house icon returns to Summary', () => {
+    const onActive = vi.fn();
+    const { container } = render(<DeviceUiView screenName="UBR" sections={secs} active={{ page: 'Quick Start', parent: 'Quick Start', tab: 'System' }} onActiveChange={onActive} />);
+    expect([...container.querySelectorAll('.dv-tab')].map((e) => e.textContent?.trim())).toEqual(['System', 'Location']);
+    expect(container.querySelector('.dv-top-a.active')?.textContent).toContain('Quick Start');
+    fireEvent.click(container.querySelector('.dv-hd-icon')!);
+    expect(onActive).toHaveBeenCalledWith({ page: 'Summary', parent: 'Summary', tab: 'Summary' });
+  });
+});

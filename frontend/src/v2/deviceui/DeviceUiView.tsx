@@ -121,6 +121,10 @@ export interface DeviceUiRuntime {
   liveStats?: LiveFetcher;
 }
 
+/** The device's Home (Summary) page and the page of rows the device UI does not show: both stay out of the side menu. */
+const HOME_PAGE = 'Summary';
+const SIDE_HIDDEN = [HOME_PAGE, 'Other'];
+
 export interface DeviceUiViewProps {
   screenName: string;
   sections: UiDescriptorSection[];
@@ -199,6 +203,7 @@ export const DeviceUiView: React.FC<DeviceUiViewProps> = ({
   const radios = hd.radios ?? [];
   const ed = design ? edit : undefined;
 
+  const homePage = tree.find((p) => p.name === HOME_PAGE);
   const pick = (p: Partial<ActivePath>) => onActiveChange(resolvePath(tree, { ...path, ...p }));
   const setRadio = (i: number, patch: Partial<NonNullable<DeviceUiConfig['radios']>[number]>) =>
     ed?.header({ radios: radios.map((r, k) => (k === i ? { ...r, ...patch } : r)) });
@@ -567,17 +572,20 @@ export const DeviceUiView: React.FC<DeviceUiViewProps> = ({
             onClick={() => ed.header({ radios: [...radios, { label: `Radio ${radios.length + 1}`, mode: 'AP', up: false }] })}>+ radio</button>
         )}
         {[ICON.home, ICON.save, ICON.power, ICON.out].map((d, i) => (
-          <div key={i} className="dv-hd-icon" style={{ left: 908 + i * 53 }}><Svg d={d} /></div>
+          // the house is the device's Home: the Summary page, which is not a side menu item
+          <div key={i} className="dv-hd-icon" style={{ left: 908 + i * 53, cursor: i === 0 && homePage ? 'pointer' : undefined }}
+            onClick={i === 0 && homePage ? () => pick({ page: homePage.name, parent: homePage.parents[0]?.name, tab: homePage.parents[0]?.tabs[0]?.name }) : undefined}><Svg d={d} /></div>
         ))}
       </div>
 
       <nav className="dv-sidebar">
         <ul>
           {tree.map((p, pi) => {
+            if (!ed && !design && SIDE_HIDDEN.includes(p.name)) return null;   // Home (Summary) and the "not on device" page are not menu items
             const isOpen = !!open[p.name];
             return (
               <li key={p.name} className="dv-top">
-                <div className={`dv-top-a ${nodeProps('page', { page: p.name, parent: '', tab: '' }).cls}`} {...nodeProps('page', { page: p.name, parent: '', tab: '' }).rest} onClick={() => {
+                <div className={`dv-top-a ${p.direct && path.page === p.name ? 'active' : ''} ${nodeProps('page', { page: p.name, parent: '', tab: '' }).cls}`} {...nodeProps('page', { page: p.name, parent: '', tab: '' }).rest} onClick={() => {
                   if (p.direct) pick({ page: p.name, parent: p.parents[0].name, tab: p.parents[0].tabs[0]?.name });
                   else setOpen((o) => (o[p.name] ? {} : { [p.name]: true }));   // opening one section collapses the others
                 }}>

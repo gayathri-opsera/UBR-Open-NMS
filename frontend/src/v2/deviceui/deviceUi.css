@@ -154,3 +154,11 @@
 .dv-root .dv-chart-body { min-height: 220px; }
 .dv-root .dv-chart-empty { display: flex; align-items: center; justify-content: center; height: 220px; color: #777; font-size: 13px; text-align: center; padding: 0 16px; }
 .dv-root .dv-chart-foot { font-size: 11px; color: #777; margin-top: 2px; }
+
+/* the open page of a plain menu link (Quick Start) is filled blue like the device; tabs never wrap */
+.dv-root .dv-top-a.active { background: #1b489c; color: #fff; }
+.dv-root .dv-top-a.active .dv-ico, .dv-root .dv-top-a.active .dv-chev { fill: #fff; }
+.dv-root .dv-tab { flex: none; }
+.dv-root .dv-tab a { white-space: nowrap; }
+/* a big heading inside a form (FULL DUPLEX) sits flush left in capitals, with no rule, like the device */
+.dv-root .dv-subhead.lg { margin-left: 0; border-bottom: 0; text-transform: uppercase; font-weight: 400; font-size: 18px; margin-top: 18px; }
