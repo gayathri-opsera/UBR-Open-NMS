@@ -92,7 +92,7 @@
 .dv-root .dv-col { flex: 1 1 0; min-width: 320px; display: flex; flex-direction: column; gap: 18px; }
 .dv-root .dv-col .dv-card { flex: none; width: 100%; min-width: 0; }
 
-.dv-root .dv-subhead { margin: 6px 0 14px 20px; padding-bottom: 4px; font: 600 15px/20px 'Segoe UI Semibold', 'Segoe UI', SegoeUI, Arial, sans-serif; color: #1b489c; border-bottom: 1px solid #dfe6f5; }
+.dv-root .dv-subhead { margin: 6px 0 14px 34px; padding-bottom: 4px; font: 400 16px/20px 'Segoe UI', SegoeUI, Arial, sans-serif; color: #333; border-bottom: 1px solid #dcdcdc; }
 .dv-root .dv-subhead.lg { font-size: 18px; }
 .dv-root hr.dv-divider { border: 0; border-top: 1px solid #ddd; margin: 4px 0 18px; }
 .dv-root.dv-design hr.dv-divider { padding: 4px 0; background-clip: content-box; cursor: pointer; }

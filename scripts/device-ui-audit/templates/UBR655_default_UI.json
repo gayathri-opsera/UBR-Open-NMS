@@ -6012,7 +6012,8 @@
           "pollInterval": 30,
           "confirmWrite": false,
           "order": 2,
-          "_id": "6afcd342ecbd963a4d24825c"
+          "_id": "6afcd342ecbd963a4d24825c",
+          "helpText": "(1-65535)"
         },
         {
           "fieldId": "f_eabaec80",
@@ -6058,7 +6059,7 @@
           "confirmWrite": false,
           "order": 5,
           "_id": "6afcd342ecbd963a4d24825e",
-          "helpText": "(0-60 min)"
+          "helpText": "(0-60) min"
         }
       ],
       "order": 33,
@@ -6092,7 +6093,8 @@
           "pollInterval": 30,
           "confirmWrite": false,
           "order": 0,
-          "_id": "6afcd342ecbd963a4d248260"
+          "_id": "6afcd342ecbd963a4d248260",
+          "helpText": "(1-32) characters"
         },
         {
           "fieldId": "f_2369ca66",
@@ -6107,7 +6109,8 @@
           "pollInterval": 30,
           "confirmWrite": false,
           "order": 1,
-          "_id": "6afcd342ecbd963a4d248261"
+          "_id": "6afcd342ecbd963a4d248261",
+          "helpText": "(1-32) characters"
         },
         {
           "fieldId": "f_bda0bf62",
@@ -6122,7 +6125,8 @@
           "pollInterval": 30,
           "confirmWrite": false,
           "order": 2,
-          "_id": "6afcd342ecbd963a4d248262"
+          "_id": "6afcd342ecbd963a4d248262",
+          "helpText": "(1-255) characters"
         },
         {
           "fieldId": "f_d3ac514b",
@@ -6137,7 +6141,8 @@
           "pollInterval": 30,
           "confirmWrite": false,
           "order": 3,
-          "_id": "6afcd342ecbd963a4d248263"
+          "_id": "6afcd342ecbd963a4d248263",
+          "helpText": "(1-15) characters"
         },
         {
           "fieldId": "f_e7b95c1c",
@@ -6231,7 +6236,7 @@
       ],
       "order": 34,
       "_id": "6afcd342ecbd963a4d24825f",
-      "uiNote": "1. Special characters not allowed for configuration.\n2. Latitude range -90 to +90\n3. Longitude range -180 to +180\n4. Altitude must be positive with 3 decimal places",
+      "uiNote": "Note:\n1. Special characters (single/double quotes and space) are not allowed for configuration.\n2. Latitude should range between -90 to +90. Ex: 17.431604 N\n3. Longitude should range between -180 to +180. Ex: 78.382536 E\n4. Altitude should be a positive value with three decimal places in meters. Ex: 578.000",
       "lazyLoad": true
     },
     {
@@ -6527,7 +6532,8 @@
           "valueSource": "static",
           "staticValue": "********",
           "order": 2,
-          "_id": "6afcd342ecbd963a4d248272"
+          "_id": "6afcd342ecbd963a4d248272",
+          "helpText": "(5-32) characters"
         },
         {
           "fieldId": "f_f0459d74",
@@ -6541,7 +6547,8 @@
           "valueSource": "static",
           "staticValue": "********",
           "order": 3,
-          "_id": "6afcd342ecbd963a4d248273"
+          "_id": "6afcd342ecbd963a4d248273",
+          "helpText": "(5-32) characters"
         },
         {
           "fieldId": "f_580fbb1a",
@@ -6613,7 +6620,8 @@
           "valueSource": "static",
           "staticValue": "********",
           "order": 8,
-          "_id": "6afcd342ecbd963a4d248277"
+          "_id": "6afcd342ecbd963a4d248277",
+          "helpText": "(8-32) characters"
         },
         {
           "fieldId": "f_4f738175",
@@ -6641,7 +6649,8 @@
           "valueSource": "static",
           "staticValue": "********",
           "order": 10,
-          "_id": "6afcd342ecbd963a4d248279"
+          "_id": "6afcd342ecbd963a4d248279",
+          "helpText": "(8-32) characters"
         },
         {
           "fieldId": "f_c7f6884f",
@@ -6659,7 +6668,8 @@
         }
       ],
       "order": 39,
-      "_id": "6afcd342ecbd963a4d248270"
+      "_id": "6afcd342ecbd963a4d248270",
+      "uiNote": "Note:\n1. Special characters (single/double quotes and space) are not allowed for configuration."
     },
     {
       "sectionId": "sec_30aa198b",

@@ -17,5 +17,5 @@ const snap=async(name)=>{ await ev(`(()=>{const e=document.querySelector('.dv-ro
 const click=(sel,txt)=>ev(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(sel)})].find(x=>x.textContent.replace(/[↑↓✕]/g,'').replace(/\\s+/g,' ').trim()===${JSON.stringify(txt)}); if(!e) return 'missing'; e.click(); return 'ok'})()`);
 await ev(`(()=>{const t=[...document.querySelectorAll('a,button,div')].find(x=>/^Monitor$/.test(x.textContent.trim())&&false);return 1})()`);
 await snap('landing');
-for (const st of steps){ const [top,tab]=st.split('|'); if(top) await click('.dv-top-a',top); await wait(1500); if(tab) { const r=await click('.dv-tab a',tab); if(r==='missing') console.log('no tab',tab);} await wait(5000); await snap((top+'_'+(tab||'')).replace(/[^A-Za-z0-9]+/g,'_')); }
+for (const st of steps){ const [top,a2,a3]=st.split('|'); const sub=a3!==undefined?a2:null; const tab=a3!==undefined?a3:a2; if(top) await click('.dv-top-a',top); await wait(1500); if(sub){await click('.dv-sub a',sub); await wait(2500);} if(tab) { const r=await click('.dv-tab a',tab); if(r==='missing') console.log('no tab',tab);} await wait(5000); await snap((top+'_'+(sub||'')+'_'+(tab||'')).replace(/[^A-Za-z0-9]+/g,'_')); }
 chrome.kill(); process.exit(0);
