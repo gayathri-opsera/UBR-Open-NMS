@@ -10,7 +10,7 @@ resources:
 images:
 - name: PLACEHOLDER_FRONTEND_ECR_URI
   newName: 792373136340.dkr.ecr.us-west-2.amazonaws.com/opsera/ubr-nms-frontend
-  newTag: dev-01137cd4-20261201034943
+  newTag: dev-64742fd4-20261201035427
 
 labels:
 - pairs:
