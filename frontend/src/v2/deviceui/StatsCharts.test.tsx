@@ -172,3 +172,15 @@ describe('live axis', () => {
     expect(liveTicks(1_000, 61_000)).toEqual([15_000, 30_000, 45_000, 60_000]);
   });
 });
+
+describe('averages', () => {
+  it('shows the average and peak of each drawn parameter and says how a point is averaged', async () => {
+    const data = { from: 0, to: 600_000, bucketSeconds: 300, source: 'raw' as const, samples: 10, series: [
+      { param: 'tx', instance: '2', points: [[0, 2], [300_000, 4]] as [number, number][] }, { param: 'rx', instance: '2', points: [[0, 1], [300_000, 1]] as [number, number][] }] };
+    render(<StatsCharts config={{ row: '2', charts: [CONFIG.charts[0]] }} group="g1" fetcher={vi.fn().mockResolvedValue(data)} />);
+    const bar = await screen.findByLabelText('Averages');
+    expect(bar.textContent).toContain('Tx avg 3.00 Mbps · peak 4.00');
+    expect(bar.textContent).toContain('Rx avg 1.00 Mbps · peak 1.00');
+    expect(screen.getByText(/Collected every minute · each point is the average of the 1-minute samples in 5 min/)).toBeTruthy();
+  });
+});

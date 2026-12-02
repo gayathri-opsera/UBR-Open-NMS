@@ -1,6 +1,6 @@
 /**
  * Monitor > Graphs — the history charts of a radio, drawn like the SkyPoint node view: one card per chart, each with its own range
- * (1 Hour, 1 Day, 1 Week, 1 Month, 3 / 6 Months, Custom). The data is what the NMS collected (5-minute samples, hourly averages
+ * (1 Hour, 1 Day, 1 Week, 1 Month, 3 / 6 Months, Custom). The data is what the NMS collected (1-minute samples, hourly averages
  * for older ranges); a chart with no samples yet says so instead of drawing an empty frame.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -40,6 +40,20 @@ interface LiveProps {
   error: boolean;
 }
 
+/** Average (and peak) of each drawn line over what the graph shows. */
+function AverageBar({ lines, rows, unit, decimals }: { lines: { key: string; label: string }[]; rows: Record<string, number>[]; unit?: string; decimals: number }) {
+  const stats = lines.map((l) => {
+    const v = rows.map((r) => r[l.key]).filter((x): x is number => typeof x === 'number');
+    return v.length ? { label: l.label, avg: v.reduce((a, b) => a + b, 0) / v.length, max: Math.max(...v) } : null;
+  }).filter((x): x is { label: string; avg: number; max: number } => !!x);
+  if (!stats.length) return null;
+  return (
+    <div className="dv-chart-avg" aria-label="Averages">
+      {stats.map((x) => <span key={x.label}><b>{x.label}</b> avg {formatValue(x.avg, decimals)}{unit ? ` ${unit}` : ''} · peak {formatValue(x.max, decimals)}</span>)}
+    </div>
+  );
+}
+
 function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { chart: UiChartDef; group: string; row: string; fetcher?: HistoryFetcher; range: string; setRange: (r: string) => void; live?: LiveProps }) {
   const [custom, setCustom] = useState({ from: toLocalInput(Date.now() - 86400_000), to: toLocalInput(Date.now()) });
   const [data, setData] = useState<HistoryData | null>(null);
@@ -58,7 +72,7 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { char
   useEffect(() => {
     if (range === 'custom' || range === 'live') return;
     load(range);
-    // a chart that ends "now" keeps up with the collector (a sample every 5 minutes)
+    // a chart that ends "now" keeps up with the collector (a sample every minute)
     const t = range === '1h' || range === '1d' ? setInterval(() => load(range), 60_000) : null;
     return () => { if (t) clearInterval(t); seq.current += 1; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -118,7 +132,7 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { char
           : isLive && live!.error && empty ? <div className="dv-chart-empty">The live reading failed — retrying every {freqLabel(live!.freq)}.</div>
           : isLive && empty ? <div className="dv-chart-empty">Waiting for the first readings — a counter needs two readings to give a rate.</div>
           : state === 'error' ? <div className="dv-chart-empty">The history could not be loaded.</div>
-          : empty ? <div className="dv-chart-empty">{state === 'loading' ? 'Loading…' : 'No history for this period yet — a sample is stored every 5 minutes.'}</div>
+          : empty ? <div className="dv-chart-empty">{state === 'loading' ? 'Loading…' : 'No history for this period yet — a sample is stored every minute.'}</div>
           : (
             <ResponsiveContainer width="100%" height={220}>
               <AreaChart data={rows} margin={{ top: 6, right: 14, bottom: 0, left: 0 }}>
@@ -134,7 +148,10 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { char
             </ResponsiveContainer>
           )}
       </div>
-      {shown && !empty && <footer className="dv-chart-foot">{shown.source === 'live' ? `Live · a reading every ${freqLabel(shown.bucketSeconds)} · average of the last ${SMOOTH_POINTS} readings` : `Average per ${bucketLabel(shown.bucketSeconds)} · ${shown.source === 'raw' ? '5-minute samples' : 'hourly averages'}`}</footer>}
+      {shown && !empty && <AverageBar lines={lines} rows={rows} unit={chart.unit} decimals={decimals} />}
+      {shown && !empty && <footer className="dv-chart-foot">{shown.source === 'live'
+        ? `Live · a reading every ${freqLabel(shown.bucketSeconds)} · each point is the average of the last ${SMOOTH_POINTS} readings`
+        : `Collected every minute · each point is the average of the ${shown.source === 'raw' ? '1-minute samples' : 'hourly averages'} in ${bucketLabel(shown.bucketSeconds)}`}</footer>}
     </section>
   );
 }

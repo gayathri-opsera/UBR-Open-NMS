@@ -9,9 +9,9 @@
  * row belongs to its radio. Nothing is written to a device.
  *
  * Storage (MongoDB, db of the NMS):
- *   stats_raw     one document per device + sample, every STATS_HISTORY_INTERVAL_SECONDS (default 5 min), kept 8 days
+ *   stats_raw     one document per device + sample, every STATS_HISTORY_INTERVAL_SECONDS (default 1 min), kept 3 days
  *   stats_hourly  one document per device + hour with the sum and count of every metric, kept 200 days (6 months + margin)
- * A query picks the resolution by range: a start within the last 7 days is read from raw samples, older ranges from the hourly
+ * A query picks the resolution by range: a start within the last 2 days is read from raw samples, older ranges from the hourly
  * averages, and either is averaged into at most MAX_POINTS points. A metric is `param~instance` ('wirelessStatsTxThroughput~2',
  * link rows '2.1' are written '2-1' because a field name cannot contain a dot).
  */
@@ -21,14 +21,14 @@ const logger = require('../utils/logger');
 
 const RAW_COL = 'stats_raw';
 const HOURLY_COL = 'stats_hourly';
-const RAW_KEEP_MS = 8 * 86400_000;
+const RAW_KEEP_MS = 3 * 86400_000;
 const HOURLY_KEEP_MS = 200 * 86400_000;
-const RAW_QUERY_MS = 7 * 86400_000;           // a range starting within this window reads raw samples
+const RAW_QUERY_MS = 2 * 86400_000;           // a range starting within this window reads raw samples
 const MAX_RANGE_MS = 190 * 86400_000;
 const MAX_POINTS = 360;
 const HOUR_MS = 3600_000;
 const RANGES = { '1h': HOUR_MS, '1d': 86400_000, '1w': 7 * 86400_000, '1m': 30 * 86400_000, '3m': 90 * 86400_000, '6m': 183 * 86400_000 };
-const BUCKETS_MS = [5, 10, 15, 30, 60, 120, 180, 360, 720, 1440].map((m) => m * 60_000);
+const BUCKETS_MS = [1, 5, 10, 15, 30, 60, 120, 180, 360, 720, 1440].map((m) => m * 60_000);
 
 // ── pure helpers ──────────────────────────────────────────────────────────────
 
@@ -188,7 +188,7 @@ async function queryHistory({ deviceId, groupId, range, from, to, params }, nowM
   const d = db();
   if (!d) return { error: 'NO_DATABASE' };
   const raw = r.from >= nowMs - RAW_QUERY_MS;
-  const bucketMs = pickBucket(r.to - r.from, raw ? 5 * 60_000 : HOUR_MS);
+  const bucketMs = pickBucket(r.to - r.from, raw ? 60_000 : HOUR_MS);
   const docs = raw
     ? await d.collection(RAW_COL).find({ d: deviceId, ts: { $gte: new Date(r.from), $lte: new Date(r.to) } }, { projection: { ts: 1, v: 1 } }).sort({ ts: 1 }).toArray()
     : await d.collection(HOURLY_COL).find({ d: deviceId, h: { $gte: new Date(Math.floor(r.from / HOUR_MS) * HOUR_MS), $lte: new Date(r.to) } }, { projection: { h: 1, sum: 1, cnt: 1 } }).sort({ h: 1 }).toArray();
@@ -369,7 +369,7 @@ async function collectAll(live) {
 let timer = null;
 function startCollector(live) {
   if (timer || process.env.STATS_HISTORY_DISABLED === 'true') return;
-  const every = Math.max(60, parseInt(process.env.STATS_HISTORY_INTERVAL_SECONDS || '300', 10));
+  const every = Math.max(60, parseInt(process.env.STATS_HISTORY_INTERVAL_SECONDS || '60', 10));
   const run = () => collectAll(live).catch((e) => logger.warn({ msg: 'stats history cycle failed', err: e.message }));
   setTimeout(run, 45_000).unref();
   timer = setInterval(run, every * 1000);
