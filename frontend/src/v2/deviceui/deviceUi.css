@@ -180,3 +180,10 @@
 .dv-root .dv-chart-export { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 2px 0; font-size: 12px; color: #555; }
 .dv-root .dv-chart-export button { font-size: 12px; padding: 1px 10px; border: 1px solid #1b6ec2; background: #fff; color: #1b6ec2; border-radius: 3px; cursor: pointer; }
 .dv-root .dv-chart-export button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* multi-axis graphs: the parameter buttons are grouped by axis side */
+.dv-root .dv-chart-params-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; width: 100%; }
+.dv-root .dv-chart-params-group > b { font-size: 11px; font-weight: 600; color: #555; min-width: 70px; }
+
+/* a multi-axis graph needs room for up to four scales: it spans the full width of the graph grid */
+.dv-root .dv-chart[data-multi="true"] { grid-column: 1 / -1; }

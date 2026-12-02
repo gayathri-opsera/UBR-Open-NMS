@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { ReactElement } from 'react';
+import { cloneElement } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { liveTickLabel, liveTicks } from './statsChartsModel';
+vi.mock('recharts', async (orig) => {
+  const m = await orig<typeof import('recharts')>();
+  return { ...m, ResponsiveContainer: ({ children }: { children: ReactElement }) => cloneElement(children, { width: 700, height: 220 } as object) };
+});
 import StatsCharts, { LIVE_WINDOW_MS, liveDomain, trimLive } from './StatsCharts';
 import type { UiChartsConfig } from '../../api/uiBuilder.api';
 
@@ -237,5 +243,40 @@ describe('designer: labels are editable in place', () => {
   it('a single-line graph also shows its legend in the designer (to edit it)', () => {
     render(<StatsCharts config={CONFIG} group="g1" onEditChart={vi.fn()} />);
     expect(screen.getByText('RTX %')).toBeTruthy();
+  });
+});
+
+describe('multi Y-axis chart', () => {
+  const MULTI: UiChartsConfig = { row: '2', charts: [
+    { id: 'combined', title: 'Combined View', multiAxis: true, export: { formats: ['csv'] }, series: [
+      { param: 'tx', label: 'Tx Throughput', unit: 'Mbps', axis: 'left' }, { param: 'lat', label: 'Avg Latency', unit: 'ms', axis: 'right' },
+      { param: 'drop', label: 'Drop', unit: 'frames', axis: 'left2' }, { param: 'cpu', label: 'CPU', unit: '%', axis: 'right2' }] },
+    { id: 'single', title: 'Single', unit: 'Mbps', series: [{ param: 'tx', label: 'Tx' }, { param: 'lat', label: 'Lat' }] }] };
+  const DATA = { from: 0, to: 600_000, bucketSeconds: 60, source: 'raw' as const, samples: 3, series: ['tx', 'lat', 'drop', 'cpu'].map((p, i) => ({ param: p, instance: '2', points: [[0, i + 1], [300_000, i + 2]] as [number, number][] })) };
+  const yAxes = (chart: string) => document.querySelectorAll(`[data-chart="${chart}"] .recharts-yAxis`).length;
+
+  it('draws one Y axis per axis used (up to four), each labelled with its unit', async () => {
+    render(<StatsCharts config={MULTI} group="g1" fetcher={vi.fn().mockResolvedValue(DATA)} />);
+    await waitFor(() => expect(yAxes('combined')).toBe(4));
+    const labels = Array.from(document.querySelectorAll('[data-chart="combined"] .recharts-label')).map((l) => l.textContent);
+    for (const u of ['Mbps', 'ms', 'frames', '%']) expect(labels).toContain(u);   // each axis carries its own unit
+  });
+  it('a single-axis chart still has exactly one Y axis (regression)', async () => {
+    render(<StatsCharts config={MULTI} group="g1" fetcher={vi.fn().mockResolvedValue(DATA)} />);
+    await waitFor(() => expect(yAxes('single')).toBe(1));
+  });
+  it('groups the parameter buttons by axis side and keeps every axis when a group is switched off', async () => {
+    render(<StatsCharts config={MULTI} group="g1" fetcher={vi.fn().mockResolvedValue(DATA)} />);
+    await waitFor(() => expect(yAxes('combined')).toBe(4));
+    const left = screen.getByRole('group', { name: 'Left axis' });
+    const right = screen.getByRole('group', { name: 'Right axis' });
+    expect(Array.from(left.querySelectorAll('label')).map((l) => l.textContent)).toEqual(['Tx Throughput', 'Drop']);
+    expect(Array.from(right.querySelectorAll('label')).map((l) => l.textContent)).toEqual(['Avg Latency', 'CPU']);
+    for (const cb of Array.from(right.querySelectorAll('input'))) fireEvent.click(cb);   // the whole right side off
+    expect(yAxes('combined')).toBe(4);                                                 // scales do not collapse
+    for (const cb of Array.from(left.querySelectorAll('input'))) fireEvent.click(cb);   // nothing left to draw
+    expect(screen.getByText(/Select at least one parameter/)).toBeTruthy();            // no crash, empty state
+    fireEvent.click(left.querySelector('input')!);
+    expect(screen.queryByText(/Select at least one parameter/)).toBeNull();
   });
 });

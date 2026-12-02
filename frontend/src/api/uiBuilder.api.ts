@@ -4,7 +4,9 @@ import type { MibObjectSummary } from './productDefinitions.api';
 export type { MibObjectSummary };
 
 /** one history chart: its series read the fields of the section by parameter name; `rate` = the device counter is stored as a per-second rate; `perLink` = one line per link (instance row 'radio.link') */
-export interface UiChartDef { id: string; title: string; unit?: string; decimals?: number; /** per-graph export of the stored data; absent = no export buttons */ export?: { formats: ('csv' | 'xlsx')[] }; series: { param: string; label: string; rate?: boolean; perLink?: boolean }[] }
+export type UiChartAxis = 'left' | 'right' | 'left2' | 'right2';
+export interface UiChartSeries { param: string; label: string; rate?: boolean; perLink?: boolean; /** overrides the chart's unit */ unit?: string; /** multiAxis charts: the Y axis the series is drawn on (default left) */ axis?: UiChartAxis; /** fixed line colour (#rgb / #rrggbb) */ color?: string }
+export interface UiChartDef { id: string; title: string; unit?: string; decimals?: number; /** per-graph export of the stored data; absent = no export buttons */ export?: { formats: ('csv' | 'xlsx')[] }; /** several Y scales: each series says its `axis` (and may carry its own `unit` / fixed `color`) */ multiAxis?: boolean; series: UiChartSeries[] }
 export interface UiChartsConfig { row: string; charts: UiChartDef[] }
 
 export interface UiDescriptorField {

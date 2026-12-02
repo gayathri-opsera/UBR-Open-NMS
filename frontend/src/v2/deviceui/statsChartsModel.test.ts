@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { HistoryData } from '../../api/nodeView.api';
 import type { UiChartDef } from '../../api/uiBuilder.api';
-import { RANGE_OPTIONS, bucketLabel, chartLines, chartRows, exportTable, tickLabel, toCsv } from './statsChartsModel';
+import { RANGE_OPTIONS, bucketLabel, chartLines, axisPosition, chartRows, exportTable, getEffectiveUnit, groupSeriesByAxis, tickLabel, toCsv } from './statsChartsModel';
 
 const data = (series: HistoryData['series']): HistoryData => ({ from: 0, to: 1, bucketSeconds: 300, source: 'raw', samples: 3, series });
 const THROUGHPUT: UiChartDef = { id: 'tp', title: 'Throughput', series: [{ param: 'tx', label: 'Tx' }, { param: 'rx', label: 'Rx' }] };
@@ -72,5 +72,30 @@ describe('export', () => {
   });
   it('writes RFC 4180 csv', () => {
     expect(toCsv(['a', 'b,c'], [[1, 'x"y']])).toBe('a,"b,c"\r\n1,"x""y"\r\n');
+  });
+});
+
+describe('multi Y-axis helpers', () => {
+  const chart: UiChartDef = { id: 'c', title: 'Combined', unit: 'x', multiAxis: true, series: [
+    { param: 'a', label: 'A', unit: 'Mbps', axis: 'left' }, { param: 'b', label: 'B', unit: 'ms', axis: 'right' },
+    { param: 'c', label: 'C', axis: 'left2' }, { param: 'd', label: 'D', unit: '%', axis: 'right2' }, { param: 'e', label: 'E', unit: 'Mbps' }] };
+  it('groupSeriesByAxis groups by axis in the order left, left2, right, right2 (no axis = left)', () => {
+    const g = groupSeriesByAxis(chart);
+    expect([...g.keys()]).toEqual(['left', 'left2', 'right', 'right2']);
+    expect(g.get('left')!.map((s) => s.param)).toEqual(['a', 'e']);
+    expect(g.get('right2')!.map((s) => s.param)).toEqual(['d']);
+    expect([...groupSeriesByAxis({ ...chart, series: [chart.series[1]] }).keys()]).toEqual(['right']);
+  });
+  it('axisPosition: left / left2 → left, right / right2 → right', () => {
+    expect(['left', 'left2', 'right', 'right2'].map(axisPosition)).toEqual(['left', 'left', 'right', 'right']);
+  });
+  it('getEffectiveUnit: the series unit, else the chart unit, else empty', () => {
+    expect(getEffectiveUnit(chart.series[0], chart)).toBe('Mbps');
+    expect(getEffectiveUnit(chart.series[2], chart)).toBe('x');
+    expect(getEffectiveUnit(chart.series[2], { ...chart, unit: undefined })).toBe('');
+  });
+  it('an export of a multi-axis chart names each column with its own unit', () => {
+    const { header } = exportTable([chart], data([{ param: 'a', instance: '2', points: [[1000, 1]] }, { param: 'b', instance: '2', points: [[1000, 2]] }]), '2');
+    expect(header.slice(1, 3)).toEqual(['Combined - A (Mbps)', 'Combined - B (ms)']);
   });
 });

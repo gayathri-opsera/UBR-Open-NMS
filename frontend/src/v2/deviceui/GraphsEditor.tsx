@@ -4,7 +4,7 @@
  * (series: parameter, label, rate / per-link) and whether each graph has export buttons. Everything is stored in the template.
  */
 import type { CSSProperties } from 'react';
-import type { UiChartDef, UiChartsConfig, UiDescriptorField, UiDescriptorSection } from '../../api/uiBuilder.api';
+import type { UiChartAxis, UiChartDef, UiChartsConfig, UiDescriptorField, UiDescriptorSection } from '../../api/uiBuilder.api';
 
 const lbl: CSSProperties = { display: 'block', fontSize: 10, fontWeight: 600, color: 'var(--vf-text-muted)', margin: '8px 0 3px', textTransform: 'uppercase', letterSpacing: 0.3 };
 const inp: CSSProperties = { width: '100%', fontSize: 12, padding: '4px 6px', borderRadius: 5, border: '1px solid var(--vf-border-subtle)', background: 'var(--vf-elevated)', color: 'var(--vf-text-primary)', boxSizing: 'border-box' };
@@ -94,6 +94,11 @@ export default function GraphsEditor({ section, onPatchSection, onPatchField, on
               </label>
             ))}
           </div>
+          <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 11, marginTop: 8 }} title="Draw the lines on several Y scales (left, right, left 2, right 2), each with its own unit">
+            <input type="checkbox" aria-label={`Multi Y-axis of ${c.title}`} checked={!!c.multiAxis}
+              onChange={(e) => setChart(i, { multiAxis: e.target.checked || undefined, ...(e.target.checked ? { series: c.series.map((x) => ({ ...x, axis: x.axis ?? 'left' })) } : {}) })} />
+            Multi Y-axis
+          </label>
           <label style={lbl}>Series (lines drawn)</label>
           {c.series.map((s, j) => (
             <div key={j} style={{ marginBottom: 6 }}>
@@ -111,6 +116,15 @@ export default function GraphsEditor({ section, onPatchSection, onPatchField, on
                 <label style={{ display: 'flex', gap: 3, alignItems: 'center' }} title="One line per link of the radio (link table column)">
                   <input type="checkbox" checked={!!s.perLink} onChange={(e) => setSeries(i, j, { perLink: e.target.checked || undefined })} />One line per link</label>
               </div>
+              {c.multiAxis && (
+                <div style={{ display: 'flex', gap: 4, marginTop: 3 }}>
+                  <select style={{ ...inp, width: 86 }} aria-label={`Axis of ${s.label} in ${c.title}`} value={s.axis ?? 'left'} onChange={(e) => setSeries(i, j, { axis: e.target.value as UiChartAxis })}>
+                    <option value="left">left</option><option value="right">right</option><option value="left2">left2</option><option value="right2">right2</option>
+                  </select>
+                  <input style={{ ...inp, width: 70 }} aria-label={`Unit of ${s.label} in ${c.title}`} placeholder="unit" value={s.unit ?? ''} onChange={(e) => setSeries(i, j, { unit: e.target.value || undefined })} />
+                  <input style={{ ...inp, width: 90, fontFamily: 'monospace' }} aria-label={`Colour of ${s.label} in ${c.title}`} placeholder="#1b6ec2" value={s.color ?? ''} onChange={(e) => setSeries(i, j, { color: e.target.value || undefined })} />
+                </div>
+              )}
               {!params.includes(s.param) && <div style={bad}>This series has no parameter in the list above, so it draws nothing.</div>}
             </div>
           ))}

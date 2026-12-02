@@ -9303,6 +9303,94 @@
                 "xlsx"
               ]
             }
+          },
+          {
+            "id": "combined",
+            "title": "Combined View",
+            "multiAxis": true,
+            "decimals": 2,
+            "series": [
+              {
+                "param": "wirelessStatsTxThroughput",
+                "label": "Tx Throughput",
+                "unit": "Mbps",
+                "axis": "left"
+              },
+              {
+                "param": "wirelessStatsRxThroughput",
+                "label": "Rx Throughput",
+                "unit": "Mbps",
+                "axis": "left"
+              },
+              {
+                "param": "assocLocalAvgLatency",
+                "label": "Avg Latency",
+                "unit": "ms",
+                "axis": "right",
+                "perLink": true
+              },
+              {
+                "param": "assocLocalMinLatency",
+                "label": "Min Latency",
+                "unit": "ms",
+                "axis": "right",
+                "perLink": true
+              },
+              {
+                "param": "assocLocalMaxLatency",
+                "label": "Max Latency",
+                "unit": "ms",
+                "axis": "right",
+                "perLink": true
+              },
+              {
+                "param": "assocTxDropPkts",
+                "label": "Drop (DL)",
+                "unit": "frames",
+                "axis": "left2",
+                "perLink": true
+              },
+              {
+                "param": "assocRxDropPkts",
+                "label": "Drop (UL)",
+                "unit": "frames",
+                "axis": "left2",
+                "perLink": true
+              },
+              {
+                "param": "wirelessStatsRTXPercent",
+                "label": "RTX %",
+                "unit": "%",
+                "axis": "right2"
+              },
+              {
+                "param": "assocLocalChanUtil",
+                "label": "Chan Util (Local)",
+                "unit": "%",
+                "axis": "right2",
+                "perLink": true
+              },
+              {
+                "param": "assocLocalCPUUsage",
+                "label": "CPU",
+                "unit": "%",
+                "axis": "right2",
+                "perLink": true
+              },
+              {
+                "param": "assocLocalMemoryUsage",
+                "label": "Memory",
+                "unit": "%",
+                "axis": "right2",
+                "perLink": true
+              }
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           }
         ]
       },
@@ -10089,6 +10177,94 @@
               {
                 "param": "assocRemoteSNRA2",
                 "label": "Remote A2",
+                "perLink": true
+              }
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
+          },
+          {
+            "id": "combined",
+            "title": "Combined View",
+            "multiAxis": true,
+            "decimals": 2,
+            "series": [
+              {
+                "param": "wirelessStatsTxThroughput",
+                "label": "Tx Throughput",
+                "unit": "Mbps",
+                "axis": "left"
+              },
+              {
+                "param": "wirelessStatsRxThroughput",
+                "label": "Rx Throughput",
+                "unit": "Mbps",
+                "axis": "left"
+              },
+              {
+                "param": "assocLocalAvgLatency",
+                "label": "Avg Latency",
+                "unit": "ms",
+                "axis": "right",
+                "perLink": true
+              },
+              {
+                "param": "assocLocalMinLatency",
+                "label": "Min Latency",
+                "unit": "ms",
+                "axis": "right",
+                "perLink": true
+              },
+              {
+                "param": "assocLocalMaxLatency",
+                "label": "Max Latency",
+                "unit": "ms",
+                "axis": "right",
+                "perLink": true
+              },
+              {
+                "param": "assocTxDropPkts",
+                "label": "Drop (DL)",
+                "unit": "frames",
+                "axis": "left2",
+                "perLink": true
+              },
+              {
+                "param": "assocRxDropPkts",
+                "label": "Drop (UL)",
+                "unit": "frames",
+                "axis": "left2",
+                "perLink": true
+              },
+              {
+                "param": "wirelessStatsRTXPercent",
+                "label": "RTX %",
+                "unit": "%",
+                "axis": "right2"
+              },
+              {
+                "param": "assocLocalChanUtil",
+                "label": "Chan Util (Local)",
+                "unit": "%",
+                "axis": "right2",
+                "perLink": true
+              },
+              {
+                "param": "assocLocalCPUUsage",
+                "label": "CPU",
+                "unit": "%",
+                "axis": "right2",
+                "perLink": true
+              },
+              {
+                "param": "assocLocalMemoryUsage",
+                "label": "Memory",
+                "unit": "%",
+                "axis": "right2",
                 "perLink": true
               }
             ],

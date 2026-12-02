@@ -2,7 +2,7 @@
  * Data shaping for the Monitor > Graphs charts (pure, tested): the range choices, the lines of a chart from the history answer,
  * and the table recharts draws.
  */
-import type { UiChartDef } from '../../api/uiBuilder.api';
+import type { UiChartAxis, UiChartDef, UiChartSeries } from '../../api/uiBuilder.api';
 import type { HistoryData } from '../../api/nodeView.api';
 
 /** SkyPoint's ranges (1 Hour … 1 Month, Custom) plus the 3 and 6 months this NMS keeps. */
@@ -91,7 +91,11 @@ export const exportTime = (ms: number): string => { const d = new Date(ms); retu
 export function exportTable(charts: UiChartDef[], data: HistoryData | null, row = ''): { header: string[]; rows: (string | number)[][] } {
   const cols: { key: string; head: string }[] = [];
   for (const c of charts) {
-    for (const l of chartLines(c, data, row)) if (l.key.slice(-1) !== '~') cols.push({ key: l.key, head: `${c.title}${c.unit ? ` (${c.unit})` : ''} - ${l.label}` });
+    for (const l of chartLines(c, data, row)) {
+      if (l.key.slice(-1) === '~') continue;
+      const u = c.multiAxis ? getEffectiveUnit(seriesOfKey(c, l.key) ?? { param: '', label: '' }, c) : (c.unit ?? '');
+      cols.push({ key: l.key, head: c.multiAxis ? `${c.title} - ${l.label}${u ? ` (${u})` : ''}` : `${c.title}${u ? ` (${u})` : ''} - ${l.label}` });
+    }
   }
   const byTime = new Map<number, Record<string, number>>();
   for (const x of data?.series ?? []) {
@@ -108,3 +112,22 @@ export function toCsv(header: string[], rows: (string | number)[][]): string {
   const cell = (v: string | number) => { const t = String(v); return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
   return [header, ...rows].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }
+
+// ── multi Y-axis charts ───────────────────────────────────────────────────────
+
+export const AXIS_ORDER: UiChartAxis[] = ['left', 'left2', 'right', 'right2'];
+/** The series of a chart grouped by Y axis (a series without `axis` is on the left); groups come in the order left, left2, right, right2. */
+export function groupSeriesByAxis(chart: UiChartDef): Map<UiChartAxis, UiChartSeries[]> {
+  const out = new Map<UiChartAxis, UiChartSeries[]>();
+  for (const a of AXIS_ORDER) {
+    const list = chart.series.filter((s) => (s.axis ?? 'left') === a);
+    if (list.length) out.set(a, list);
+  }
+  return out;
+}
+/** Side of the chart an axis sits on: two left axes stack on the left, two right axes on the right. */
+export const axisPosition = (axis: UiChartAxis | string): 'left' | 'right' => (axis === 'right' || axis === 'right2' ? 'right' : 'left');
+/** Unit of a series: its own, else the chart's ('' when neither has one). */
+export const getEffectiveUnit = (series: UiChartSeries, chart: UiChartDef): string => series.unit || chart.unit || '';
+/** The series a line (`param~instance`) belongs to. */
+export const seriesOfKey = (chart: UiChartDef, key: string): UiChartSeries | undefined => chart.series.find((s) => s.param === key.slice(0, key.lastIndexOf('~')));

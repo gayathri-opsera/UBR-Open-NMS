@@ -293,7 +293,13 @@ function descriptorToWireframe(descriptor) {
           charts: section.uiCharts.charts.filter((c) => c && c.id && Array.isArray(c.series)).map((c) => ({
             id: String(c.id), title: String(c.title || c.id), ...(c.unit ? { unit: String(c.unit) } : {}), ...(c.decimals != null ? { decimals: Math.max(0, Math.min(6, parseInt(c.decimals, 10) || 0)) } : {}),
             ...(c.export && Array.isArray(c.export.formats) ? { export: { formats: [...new Set(c.export.formats.map(String).filter((f) => f === 'csv' || f === 'xlsx'))] } } : {}),
-            series: c.series.filter((s) => s && s.param).map((s) => ({ param: String(s.param), label: String(s.label || s.param), ...(s.rate ? { rate: true } : {}), ...(s.perLink ? { perLink: true } : {}) })),
+            ...(c.multiAxis ? { multiAxis: true } : {}),
+            series: c.series.filter((s) => s && s.param).map((s) => ({
+              param: String(s.param), label: String(s.label || s.param), ...(s.rate ? { rate: true } : {}), ...(s.perLink ? { perLink: true } : {}),
+              ...(s.unit ? { unit: String(s.unit).slice(0, 16) } : {}),
+              ...(['left', 'right', 'left2', 'right2'].includes(s.axis) ? { axis: s.axis } : {}),
+              ...(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(s.color || '')) ? { color: String(s.color) } : {}),
+            })),
           })),
         } } : {}),
         ...(tableWithCols ? { columns: tableWithCols.columns } : {}),
