@@ -19,6 +19,7 @@ import DeviceUiView from '../deviceui/DeviceUiView';
 import type { DeviceUiEdit } from '../deviceui/DeviceUiView';
 import MibLibraryPanel from '../deviceui/MibLibraryPanel';
 import { arrangeObjects, objectToField } from '../deviceui/mibFieldFactory';
+import GraphsEditor from '../deviceui/GraphsEditor';
 import { ALL_WIDGETS, LIVE_OPTIONS, sectionCanBeLive, suggestLiveRefresh } from '../deviceui/sectionSettings';
 import { generateUiXml, WidgetRulesScreen } from './V2MibBuilderPage';
 import { computeField, computeSource, referencedInputs } from '../deviceui/calcExpr';
@@ -29,8 +30,8 @@ import {
   buildDeviceTree, firstPath, isBindable, newId, pageOf, parentOf, resolvePath, tabOf,
 } from '../deviceui/deviceUiModel';
 
-const LAYOUTS: { v: '' | 'form' | 'card' | 'table' | 'matrix'; l: string }[] = [
-  { v: '', l: 'Auto' }, { v: 'form', l: 'Form rows (label left)' }, { v: 'card', l: 'Summary card' }, { v: 'matrix', l: 'Radio columns (matrix)' }, { v: 'table', l: 'Table' },
+const LAYOUTS: { v: '' | 'form' | 'card' | 'table' | 'matrix' | 'charts'; l: string }[] = [
+  { v: '', l: 'Auto' }, { v: 'form', l: 'Form rows (label left)' }, { v: 'card', l: 'Summary card' }, { v: 'matrix', l: 'Radio columns (matrix)' }, { v: 'table', l: 'Table' }, { v: 'charts', l: 'Graphs (history charts)' },
 ];
 
 const box: React.CSSProperties = { border: '1px solid var(--vf-border-subtle)', borderRadius: 8, padding: 10, marginBottom: 10, background: 'var(--vf-surface)' };
@@ -783,6 +784,10 @@ const V2MibBuilderV2Page: React.FC = () => {
                     <option value="">Flow (side by side)</option><option value="left">Left column</option><option value="right">Right column</option>
                   </select>
                 </>)}
+                {curSection.uiLayout === 'charts' && (
+                  <GraphsEditor section={curSection} onPatchSection={(p) => patchSection(curSection.sectionId, p)}
+                    onPatchField={(fid, p) => patchField(curSection.sectionId, fid, p)} onSelectField={(fid) => setSelField({ sectionId: curSection.sectionId, fieldId: fid })} />
+                )}
                 {curSection.uiLayout === 'matrix' && (() => {
                   const mx = curSection.uiMatrix ?? { columns: [] };
                   const cols = mx.columns ?? [];

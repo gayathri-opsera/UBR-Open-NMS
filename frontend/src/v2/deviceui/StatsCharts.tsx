@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { UiChartDef, UiChartsConfig } from '../../api/uiBuilder.api';
 import type { HistoryData, LiveStatsSample } from '../../api/nodeView.api';
+import { Ed } from './InlineEdit';
 import { RANGE_OPTIONS, bucketLabel, chartLines, chartRows, exportTable, formatValue, liveTickLabel, liveTicks, tickLabel, toCsv } from './statsChartsModel';
 
 export type LiveFetcher = (row: string) => Promise<LiveStatsSample | null>;
@@ -84,7 +85,7 @@ function AverageBar({ lines, rows, unit, decimals }: { lines: { key: string; lab
   );
 }
 
-function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { chart: UiChartDef; group: string; row: string; fetcher?: HistoryFetcher; range: string; setRange: (r: string) => void; live?: LiveProps }) {
+function ChartCard({ chart, group, row, fetcher, range, setRange, live, onEdit }: { chart: UiChartDef; onEdit?: (patch: Partial<UiChartDef>) => void; group: string; row: string; fetcher?: HistoryFetcher; range: string; setRange: (r: string) => void; live?: LiveProps }) {
   const [custom, setCustom] = useState({ from: toLocalInput(Date.now() - 86400_000), to: toLocalInput(Date.now()) });
   const [data, setData] = useState<HistoryData | null>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
@@ -134,7 +135,7 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { char
   return (
     <section className="dv-chart" data-chart={chart.id}>
       <header className="dv-chart-head">
-        <h4>{chart.title}{chart.unit ? <small> ({chart.unit})</small> : null}</h4>
+        <h4>{onEdit ? <Ed value={chart.title} onCommit={(v) => onEdit({ title: v.trim() || chart.title })} /> : chart.title}{onEdit ? <small> (<Ed value={chart.unit ?? ''} placeholder="unit" onCommit={(v) => onEdit({ unit: v.trim() || undefined })} />)</small> : chart.unit ? <small> ({chart.unit})</small> : null}</h4>
         <div className="dv-chart-ranges" role="group" aria-label={`${chart.title} range`}>
           {live && <button type="button" className={range === 'live' ? 'on' : ''} aria-pressed={range === 'live'} onClick={() => setRange('live')}>Live</button>}
           {RANGE_OPTIONS.map((o) => (
@@ -161,11 +162,14 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { char
           {exp === 'error' && <small role="alert">The export failed.</small>}
         </div>
       ) : null}
-      {chart.series.length > 1 && (
+      {(chart.series.length > 1 || onEdit) && (
         <div className="dv-chart-params" role="group" aria-label={`${chart.title} parameters`}>
-          {chart.series.map((sr) => (
-            <label key={sr.param}><input type="checkbox" checked={!off.includes(sr.param)} onChange={() => toggle(sr.param)} />{sr.label}</label>
-          ))}
+          {chart.series.map((sr, i) => onEdit
+            // designer: the legend text of each line is edited in place (double-click), like every other label of the screen
+            ? <span key={sr.param + i}><input type="checkbox" checked readOnly disabled />
+                <Ed value={sr.label} onCommit={(v) => onEdit({ series: chart.series.map((x, k) => (k === i ? { ...x, label: v.trim() || x.label } : x)) })} /></span>
+            : <label key={sr.param}><input type="checkbox" checked={!off.includes(sr.param)} onChange={() => toggle(sr.param)} />{sr.label}</label>
+          )}
         </div>
       )}
       <div className="dv-chart-body">
@@ -198,7 +202,7 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { char
   );
 }
 
-export default function StatsCharts({ config, group, fetcher, liveFetcher }: { config?: UiChartsConfig; group: string; fetcher?: HistoryFetcher; liveFetcher?: LiveFetcher }) {
+export default function StatsCharts({ config, group, fetcher, liveFetcher, onEditChart }: { config?: UiChartsConfig; group: string; fetcher?: HistoryFetcher; liveFetcher?: LiveFetcher; onEditChart?: (chartId: string, patch: Partial<UiChartDef>) => void }) {
   const charts = config?.charts ?? [];
   const row = config?.row ?? '';
   const [ranges, setRanges] = useState<Record<string, string>>({});
@@ -289,7 +293,7 @@ export default function StatsCharts({ config, group, fetcher, liveFetcher }: { c
       )}
       <div className="dv-charts">
         {charts.map((c) => (
-          <ChartCard key={c.id} chart={c} group={group} row={row} fetcher={fetcher}
+          <ChartCard key={c.id} chart={c} group={group} row={row} fetcher={fetcher} onEdit={onEditChart ? (p) => onEditChart(c.id, p) : undefined}
             range={rangeOf(c.id)} setRange={(r) => setRanges((p) => ({ ...p, [c.id]: r }))}
             live={liveFetcher ? { buffer: buffers[c.id], freq: globalFreq, error: liveError } : undefined} />
         ))}

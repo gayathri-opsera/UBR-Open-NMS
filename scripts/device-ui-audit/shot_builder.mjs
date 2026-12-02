@@ -1,0 +1,24 @@
+// usage: node shot_nv.mjs <outdir> <deviceId> "<Top menu>|<tab>" ...   screenshots Node View states (login.json = NMS login). Empty top = just the landing page.
+import fs from 'fs'; import {spawn} from 'child_process';
+const [,, out, devId, ...steps] = process.argv; const login=JSON.parse(fs.readFileSync('login.json')).data;
+const port=9460+Math.floor(Math.random()*40);
+const chrome=spawn(process.env.HOME+'/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome',['--headless=new','--no-sandbox','--remote-debugging-port='+port,'--user-data-dir='+out+'/prof'+port,'--window-size=1500,1000','about:blank'],{stdio:'ignore'});
+await new Promise(r=>setTimeout(r,2500));
+const tabs=await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+const ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r);
+let id=0; const pend={}; ws.onmessage=e=>{const m=JSON.parse(e.data); if(m.id&&pend[m.id]){pend[m.id](m);delete pend[m.id];}};
+const send=(method,params={})=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method,params}));});
+const ev=async(e)=>(await send('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result.result?.value;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+await send('Page.enable'); await send('Page.navigate',{url:'http://localhost:5173/login'}); await wait(2000);
+await ev(`localStorage.setItem('nms_tokens',JSON.stringify({accessToken:${JSON.stringify(login.accessToken)},refreshToken:${JSON.stringify(login.refreshToken)},expiresAt:Date.now()+3e7}));localStorage.setItem('nms_user',JSON.stringify({id:'x',username:'admin',email:'a@b.c',role:'Admin',fullName:'Admin'}));1`);
+await send('Page.navigate',{url:'http://localhost:5173/v2/mib-builder-v2?id=21ea62fb-6e0b-4bc2-b380-eb41d40a0e28'}); await wait(8000);
+const click=(txt,scope)=>ev(`(()=>{const c=[...document.querySelectorAll(${JSON.stringify(scope)})].filter(x=>x.textContent.replace(/\\s+/g,' ').trim().replace(/[›▾▸↑↓✕]/g,'').trim()===${JSON.stringify(txt)}); const e=c[c.length-1]; if(!e) return 'missing'; e.click(); return 'ok '+e.tagName+'.'+e.className})()`);
+console.log(await ev(`[...document.querySelectorAll('*')].filter(x=>/Monitor/.test(x.textContent)&&x.children.length<3&&x.textContent.length<30).map(x=>x.tagName+'.'+x.className+'|'+JSON.stringify(x.textContent)).slice(0,8)`));
+console.log(await click('Monitor','.dv-top-a, .dv-sub a, .dv-tab a')); await wait(1500);
+console.log(await click('Radio 1 Statistics','.dv-top-a, .dv-sub a, .dv-tab a')); await wait(1500);
+console.log(await click('Graphs','.dv-top-a, .dv-sub a, .dv-tab a')); await wait(2500);
+console.log(await ev(`(()=>{const e=document.querySelector('[data-dv-section]');if(e){e.click();return 'sec'}return 'nosec'})()`)); await wait(1500);
+const s=await send('Page.captureScreenshot',{format:'png'}); fs.writeFileSync(out+'/builder.png',Buffer.from(s.result.data,'base64'));
+console.log('graphs-editor', await ev(`!!document.querySelector('[data-testid=graphs-editor]')`));
+chrome.kill(); process.exit(0);

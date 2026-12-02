@@ -218,3 +218,24 @@ describe('export is a template setting', () => {
     expect(screen.queryByLabelText('Export format')).toBeNull();
   });
 });
+
+describe('designer: labels are editable in place', () => {
+  it('double-click edits a graph title and a line legend and reports the change', async () => {
+    const onEdit = vi.fn();
+    render(<StatsCharts config={CONFIG} group="g1" onEditChart={onEdit} />);
+    fireEvent.doubleClick(screen.getByText('Throughput'));
+    const title = document.querySelector('input.dv-ed-input') as HTMLInputElement;
+    fireEvent.change(title, { target: { value: 'Data rate' } });
+    fireEvent.keyDown(title, { key: 'Enter' });
+    expect(onEdit).toHaveBeenCalledWith('tp', { title: 'Data rate' });
+    fireEvent.doubleClick(screen.getByText('Tx'));
+    const leg = document.querySelector('input.dv-ed-input') as HTMLInputElement;
+    fireEvent.change(leg, { target: { value: 'Download' } });
+    fireEvent.keyDown(leg, { key: 'Enter' });
+    expect(onEdit).toHaveBeenLastCalledWith('tp', { series: [{ param: 'tx', label: 'Download' }, { param: 'rx', label: 'Rx' }] });
+  });
+  it('a single-line graph also shows its legend in the designer (to edit it)', () => {
+    render(<StatsCharts config={CONFIG} group="g1" onEditChart={vi.fn()} />);
+    expect(screen.getByText('RTX %')).toBeTruthy();
+  });
+});

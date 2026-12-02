@@ -8,6 +8,7 @@ import './deviceUi.css';
 import type { DeviceUiConfig, ResolvedHeader, UiDescriptorField, UiDescriptorSection } from '../../api/uiBuilder.api';
 import { hasSource } from './headerPreview';
 import type { ActivePath } from './deviceUiModel';
+import { Ed } from './InlineEdit';
 import StatsCharts, { type HistoryFetcher, type LiveFetcher } from './StatsCharts';
 import { buildDeviceTree, cascadeOptionResets, checkIdList, formatIdList, parseIdList, controlKind, optionsByList, enumOptions, isBindable, matrixCell, parseOptionList, resolvePath, rowVisible, visibleMatrixColumns, visibleSections } from './deviceUiModel';
 
@@ -63,35 +64,6 @@ export interface DeviceUiEdit {
   remove: (level: 'page' | 'parent' | 'tab', page: string, parent: string, tab: string) => void;
 }
 
-/** Text that turns into an input on double-click when editing is enabled. */
-const Ed: React.FC<{
-  value: string; onCommit?: (v: string) => void; placeholder?: string; multiline?: boolean;
-  className?: string; children?: React.ReactNode;
-}> = ({ value, onCommit, placeholder, multiline, className, children }) => {
-  const [on, setOn] = useState(false);
-  const [txt, setTxt] = useState(value);
-  if (!onCommit) return <>{children ?? value}</>;
-  const done = (commit: boolean) => { setOn(false); if (commit && txt !== value) onCommit(txt); };
-  if (on) {
-    const common = {
-      className: 'dv-ed-input', value: txt, autoFocus: true,
-      onClick: (e: React.SyntheticEvent) => e.stopPropagation(),
-      onDoubleClick: (e: React.SyntheticEvent) => e.stopPropagation(),
-      onBlur: () => done(true),
-    };
-    return multiline
-      ? <textarea {...common} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') done(false); if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) done(true); }} />
-      : <input {...common} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); }} />;
-  }
-  const shown = children ?? value;            // a bound / computed value passed as children wins over the empty typed text
-  const empty = !shown;
-  return (
-    <span className={`dv-ed ${empty ? 'dv-ed-empty' : ''} ${className ?? ''}`} title="Double-click to edit"
-      onDoubleClick={(e) => { e.stopPropagation(); setTxt(value); setOn(true); }}>
-      {empty ? (placeholder ?? 'edit') : shown}
-    </span>
-  );
-};
 
 /** Live binding for the Node View (runtime) — values from the device, edits, and Save. Absent in the builder preview. */
 export interface DeviceUiRuntime {
@@ -400,7 +372,8 @@ export const DeviceUiView: React.FC<DeviceUiViewProps> = ({
       return (
         <div key={sec.sectionId} className={design && selectedSectionId === sec.sectionId ? 'sel-section' : ''} data-dv-section={sec.sectionId}
           onClick={design ? () => onSelectSection?.(sec.sectionId) : undefined}>
-          <StatsCharts config={sec.uiCharts} group={sec.sectionId} fetcher={runtime?.history} liveFetcher={runtime?.liveStats} />
+          <StatsCharts config={sec.uiCharts} group={sec.sectionId} fetcher={runtime?.history} liveFetcher={runtime?.liveStats}
+            onEditChart={ed && sec.uiCharts ? (chartId, patch) => ed.patchSection(sec.sectionId, { uiCharts: { ...sec.uiCharts!, charts: sec.uiCharts!.charts.map((c) => (c.id === chartId ? { ...c, ...patch } : c)) } }) : undefined} />
         </div>
       );
     }
