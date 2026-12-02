@@ -162,3 +162,10 @@
 .dv-root .dv-tab a { white-space: nowrap; }
 /* a big heading inside a form (FULL DUPLEX) sits flush left in capitals, with no rule, like the device */
 .dv-root .dv-subhead.lg { margin-left: 0; border-bottom: 0; text-transform: uppercase; font-weight: 400; font-size: 18px; margin-top: 18px; }
+
+/* Monitor > Graphs: parameter selector of a chart (round buttons, one or several can be on) */
+.dv-root .dv-chart-params { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 6px 2px 2px; font-size: 13px; color: #333; }
+.dv-root .dv-chart-params label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.dv-root .dv-chart-params input { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin: 0; border: 2px solid #8a9199; border-radius: 50%; background: #fff; cursor: pointer; }
+.dv-root .dv-chart-params input:checked { border-color: #1b6ec2 !important; background-color: #1b6ec2 !important; background-image: none !important; box-shadow: inset 0 0 0 2px #fff; }
+.dv-root .dv-chart-params input:focus-visible { outline: 2px solid #1b6ec2; outline-offset: 2px; }

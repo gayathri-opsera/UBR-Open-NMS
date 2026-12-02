@@ -67,8 +67,13 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { char
     return { from: Math.max(first, to - LIVE_MAX_POINTS * live!.freq * 1000), to, bucketSeconds: live!.freq, source: 'live', samples: series.length, series };
   }, [isLive, live, chart]);
   const shown = isLive ? liveData : data;
-  const lines = useMemo(() => chartLines(chart, shown, row), [chart, shown, row]);
+  // the parameters drawn: every one by default; the buttons next to the title switch each on or off (one or several)
+  const [off, setOff] = useState<string[]>([]);
+  const toggle = (param: string) => setOff((cur) => (cur.includes(param) ? cur.filter((p) => p !== param) : [...cur, param]));
+  const allLines = useMemo(() => chartLines(chart, shown, row), [chart, shown, row]);
+  const lines = useMemo(() => allLines.filter((l) => !off.includes(l.key.slice(0, l.key.lastIndexOf('~')))), [allLines, off]);
   const rows = useMemo(() => chartRows(lines, shown), [lines, shown]);
+  const noneSelected = chart.series.length > 1 && chart.series.every((sr) => off.includes(sr.param));
   const decimals = chart.decimals ?? 2;
   const span = shown ? shown.to - shown.from : 86400_000;
   const empty = rows.length === 0;
@@ -92,8 +97,16 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { char
           <button type="button" onClick={() => load('custom', custom)} disabled={!custom.from || !custom.to || custom.from >= custom.to}>Apply</button>
         </div>
       )}
+      {chart.series.length > 1 && (
+        <div className="dv-chart-params" role="group" aria-label={`${chart.title} parameters`}>
+          {chart.series.map((sr) => (
+            <label key={sr.param}><input type="checkbox" checked={!off.includes(sr.param)} onChange={() => toggle(sr.param)} />{sr.label}</label>
+          ))}
+        </div>
+      )}
       <div className="dv-chart-body">
-        {!fetcher && !live ? <div className="dv-chart-empty">Chart preview — history is drawn on a device’s Node View.</div>
+        {noneSelected ? <div className="dv-chart-empty">Select at least one parameter to draw the graph.</div>
+          : !fetcher && !live ? <div className="dv-chart-empty">Chart preview — history is drawn on a device’s Node View.</div>
           : isLive && live!.error && empty ? <div className="dv-chart-empty">The live reading failed — retrying every {freqLabel(live!.freq)}.</div>
           : isLive && empty ? <div className="dv-chart-empty">Waiting for the first readings — a counter needs two readings to give a rate.</div>
           : state === 'error' ? <div className="dv-chart-empty">The history could not be loaded.</div>

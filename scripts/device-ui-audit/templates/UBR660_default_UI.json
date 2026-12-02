@@ -101,7 +101,7 @@
           "mibObject": "sysInfoTemperature",
           "oid": ".1.3.6.1.4.1.14125.123.1.2.2.7",
           "syntax": "STRING",
-          "units": "°C",
+          "units": "\u00b0C",
           "access": "read-only",
           "widget": "Text value",
           "pollInterval": 30,
@@ -852,6 +852,843 @@
       "_id": "6afcd342ecbd963a4d2481ff"
     },
     {
+      "sectionId": "s_387a5819",
+      "title": "System",
+      "columns": 2,
+      "fullWidth": false,
+      "pollInterval": 30,
+      "liveRefreshSeconds": 0,
+      "writeMode": "read-only",
+      "uiPage": "Quick Start",
+      "uiParent": "Quick Start",
+      "uiTab": "Summary",
+      "uiTitle": "Quick Start",
+      "uiLayout": "card",
+      "uiColumn": "left",
+      "fields": [
+        {
+          "fieldId": "f_48f2019d",
+          "elementType": "field-label",
+          "label": "Model",
+          "labelLevel": "field",
+          "mibObject": "sysInventoryModelName",
+          "oid": ".1.3.6.1.4.1.14125.123.1.2.3.16",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 0,
+          "_id": "6afcd342ecbd963a4d2481e5"
+        },
+        {
+          "fieldId": "f_6f813cc1",
+          "elementType": "field-label",
+          "label": "Hardware Version",
+          "labelLevel": "field",
+          "mibObject": "sysInventoryHardwareVersion",
+          "oid": ".1.3.6.1.4.1.14125.123.1.2.3.9",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 1,
+          "_id": "6afcd342ecbd963a4d2481e6"
+        },
+        {
+          "fieldId": "f_b600ae4c",
+          "elementType": "field-label",
+          "label": "Bootloader Version",
+          "labelLevel": "field",
+          "mibObject": "sysInventoryBootloaderVersion",
+          "oid": ".1.3.6.1.4.1.14125.123.1.2.3.15",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 2,
+          "_id": "6afcd342ecbd963a4d2481e7"
+        },
+        {
+          "fieldId": "f_aa71d1cd",
+          "elementType": "field-label",
+          "label": "Local Time",
+          "labelLevel": "field",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "valueSource": "calc",
+          "calc": {
+            "expr": "",
+            "template": "{t}",
+            "fallback": null,
+            "inputs": [
+              {
+                "name": "t",
+                "oid": ".1.3.6.1.4.1.14125.123.1.2.6.4",
+                "strip": " [A-Z]{2,4}(?= \\d{4}$)",
+                "sample": "Sun Nov 15 15:00:12 IST 2026"
+              }
+            ]
+          },
+          "order": 3,
+          "_id": "6afcd342ecbd963a4d2481e8"
+        },
+        {
+          "fieldId": "f_12507e19",
+          "elementType": "field-label",
+          "label": "Temperature",
+          "labelLevel": "field",
+          "mibObject": "sysInfoTemperature",
+          "oid": ".1.3.6.1.4.1.14125.123.1.2.2.7",
+          "syntax": "STRING",
+          "units": "\u00b0C",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 4,
+          "_id": "6afcd342ecbd963a4d2481e9"
+        },
+        {
+          "fieldId": "f_fa179793",
+          "elementType": "field-label",
+          "label": "GPS",
+          "labelLevel": "field",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "valueSource": "calc",
+          "calc": {
+            "expr": "",
+            "template": "{lat} {lon}",
+            "fallback": "- -",
+            "inputs": [
+              {
+                "name": "lat",
+                "oid": ".1.3.6.1.4.1.14125.123.1.2.2.5",
+                "sample": "-NA-"
+              },
+              {
+                "name": "lon",
+                "oid": ".1.3.6.1.4.1.14125.123.1.2.2.6",
+                "sample": "-NA-"
+              }
+            ]
+          },
+          "order": 5,
+          "_id": "6afcd342ecbd963a4d2481ea"
+        },
+        {
+          "fieldId": "f_e8040bc4",
+          "elementType": "field-label",
+          "label": "Elevation",
+          "labelLevel": "field",
+          "mibObject": "sysInfoGeoAltitude",
+          "oid": ".1.3.6.1.4.1.14125.123.1.2.2.15",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 6,
+          "_id": "6afcd342ecbd963a4d2481eb"
+        },
+        {
+          "fieldId": "f_013834d8",
+          "elementType": "field-label",
+          "label": "CPU / Memory",
+          "labelLevel": "field",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "valueSource": "calc",
+          "calc": {
+            "expr": "",
+            "template": "( {cpu} / {mem} ) %",
+            "fallback": null,
+            "inputs": [
+              {
+                "name": "cpu",
+                "oid": ".1.3.6.1.4.1.14125.123.1.2.2.13",
+                "sample": "76.45"
+              },
+              {
+                "name": "mem",
+                "oid": ".1.3.6.1.4.1.14125.123.1.2.2.14",
+                "sample": "26"
+              }
+            ]
+          },
+          "order": 7,
+          "_id": "6afcd342ecbd963a4d2481ec"
+        }
+      ],
+      "order": 7
+    },
+    {
+      "sectionId": "s_c79a9f66",
+      "title": "Network",
+      "columns": 2,
+      "fullWidth": false,
+      "pollInterval": 30,
+      "liveRefreshSeconds": 0,
+      "writeMode": "read-only",
+      "uiPage": "Quick Start",
+      "uiParent": "Quick Start",
+      "uiTab": "Summary",
+      "uiTitle": "Quick Start",
+      "uiLayout": "card",
+      "uiColumn": "left",
+      "fields": [
+        {
+          "fieldId": "f_08ff8e9d",
+          "elementType": "field-label",
+          "label": "IP Address",
+          "labelLevel": "field",
+          "mibObject": "networkIPAddress",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.2.2",
+          "syntax": "IPADDRESS",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 0,
+          "_id": "6afcd342ecbd963a4d2481ee"
+        },
+        {
+          "fieldId": "f_09fab0b0",
+          "elementType": "field-label",
+          "label": "Gateway",
+          "labelLevel": "field",
+          "mibObject": "networkGateway",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.2.4",
+          "syntax": "IPADDRESS",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 1,
+          "_id": "6afcd342ecbd963a4d2481ef"
+        },
+        {
+          "fieldId": "f_63283fb8",
+          "elementType": "field-label",
+          "label": "VLAN Status",
+          "labelLevel": "field",
+          "mibObject": "vlanStatus",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.4.1",
+          "syntax": "ENUM",
+          "access": "read-only",
+          "widget": "Status badge",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "enumMap": {
+            "0": "Disabled",
+            "1": "Enabled"
+          },
+          "order": 2,
+          "_id": "6afcd342ecbd963a4d2481f0"
+        }
+      ],
+      "order": 8
+    },
+    {
+      "sectionId": "s_b322e1e2",
+      "title": "LAN 1",
+      "columns": 2,
+      "fullWidth": false,
+      "pollInterval": 30,
+      "liveRefreshSeconds": 0,
+      "writeMode": "read-only",
+      "uiPage": "Quick Start",
+      "uiParent": "Quick Start",
+      "uiTab": "Summary",
+      "uiTitle": "Quick Start",
+      "uiLayout": "card",
+      "uiColumn": "left",
+      "fields": [
+        {
+          "fieldId": "f_ae9833e2",
+          "elementType": "field-label",
+          "label": "MAC Address",
+          "labelLevel": "field",
+          "mibObject": "ethernetMACAddress",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.2.1.3.1",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 0,
+          "_id": "6afcd342ecbd963a4d2481f2"
+        },
+        {
+          "fieldId": "f_7afb0a2d",
+          "elementType": "field-label",
+          "label": "Speed / Duplex",
+          "labelLevel": "field",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "valueSource": "calc",
+          "calc": {
+            "expr": "",
+            "template": "<<st=Up|Up {sp} - {du}|Down>>",
+            "fallback": null,
+            "inputs": [
+              {
+                "name": "st",
+                "oid": ".1.3.6.1.4.1.14125.123.1.3.2.1.2.1",
+                "sample": "Up"
+              },
+              {
+                "name": "sp",
+                "oid": ".1.3.6.1.4.1.14125.123.1.3.2.1.4.1",
+                "sample": "1000(Mbps)"
+              },
+              {
+                "name": "du",
+                "oid": ".1.3.6.1.4.1.14125.123.1.3.2.1.5.1",
+                "sample": "full"
+              }
+            ]
+          },
+          "order": 1,
+          "_id": "6afcd342ecbd963a4d2481f3"
+        },
+        {
+          "fieldId": "f_4f4d7e62",
+          "elementType": "field-label",
+          "label": "Cable Length",
+          "labelLevel": "field",
+          "mibObject": "ethCableLength",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.5.6.1.5.1",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 2,
+          "_id": "6afcd342ecbd963a4d2481f4"
+        }
+      ],
+      "order": 9
+    },
+    {
+      "sectionId": "s_8509be33",
+      "title": "LAN 2",
+      "columns": 2,
+      "fullWidth": false,
+      "pollInterval": 30,
+      "liveRefreshSeconds": 0,
+      "writeMode": "read-only",
+      "uiPage": "Quick Start",
+      "uiParent": "Quick Start",
+      "uiTab": "Summary",
+      "uiTitle": "Quick Start",
+      "uiLayout": "card",
+      "uiColumn": "left",
+      "fields": [
+        {
+          "fieldId": "f_3447b295",
+          "elementType": "field-label",
+          "label": "MAC Address",
+          "labelLevel": "field",
+          "mibObject": "ethernetMACAddress",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.2.1.3.2",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 0,
+          "_id": "6afcd342ecbd963a4d2481f6"
+        },
+        {
+          "fieldId": "f_c69daebf",
+          "elementType": "field-label",
+          "label": "Speed / Duplex",
+          "labelLevel": "field",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "valueSource": "calc",
+          "calc": {
+            "expr": "",
+            "template": "<<st=Up|Up {sp} - {du}|Down>>",
+            "fallback": null,
+            "inputs": [
+              {
+                "name": "st",
+                "oid": ".1.3.6.1.4.1.14125.123.1.3.2.1.2.2",
+                "sample": "Down"
+              },
+              {
+                "name": "sp",
+                "oid": ".1.3.6.1.4.1.14125.123.1.3.2.1.4.2",
+                "sample": "10(Mbps)"
+              },
+              {
+                "name": "du",
+                "oid": ".1.3.6.1.4.1.14125.123.1.3.2.1.5.2",
+                "sample": "half"
+              }
+            ]
+          },
+          "order": 1,
+          "_id": "6afcd342ecbd963a4d2481f7"
+        },
+        {
+          "fieldId": "f_b9f00c0d",
+          "elementType": "field-label",
+          "label": "Cable Length",
+          "labelLevel": "field",
+          "mibObject": "ethCableLength",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.5.6.1.5.2",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Text value",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 2,
+          "_id": "6afcd342ecbd963a4d2481f8"
+        }
+      ],
+      "order": 10
+    },
+    {
+      "sectionId": "s_ef0a2a57",
+      "title": "Performance ( Mbps )",
+      "columns": 2,
+      "fullWidth": false,
+      "pollInterval": 30,
+      "liveRefreshSeconds": 0,
+      "writeMode": "read-only",
+      "uiPage": "Quick Start",
+      "uiParent": "Quick Start",
+      "uiTab": "Summary",
+      "uiTitle": "Quick Start",
+      "uiLayout": "matrix",
+      "uiColumn": "right",
+      "uiMatrix": {
+        "hideEmptyColumns": false,
+        "columns": [
+          {
+            "index": "2",
+            "label": "Radio 1",
+            "map": {
+              "ap": "BTS",
+              "sta": "CPE"
+            }
+          },
+          {
+            "index": "1",
+            "label": "2.4 GHz",
+            "map": {
+              "ap": "AP",
+              "sta": "STA"
+            }
+          }
+        ]
+      },
+      "fields": [
+        {
+          "fieldId": "f_4bc712de",
+          "elementType": "table-block",
+          "label": "Tx",
+          "labelLevel": "field",
+          "mibObject": "wirelessStatsTxThroughput",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.1.1.30",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 0,
+          "_id": "6afcd342ecbd963a4d2481fa"
+        },
+        {
+          "fieldId": "f_e1139ccf",
+          "elementType": "table-block",
+          "label": "Rx",
+          "labelLevel": "field",
+          "mibObject": "wirelessStatsRxThroughput",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.1.1.31",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 1,
+          "_id": "6afcd342ecbd963a4d2481fb"
+        }
+      ],
+      "order": 11
+    },
+    {
+      "sectionId": "s_d476d6c1",
+      "title": "LAN Performance ( Mbps )",
+      "columns": 2,
+      "fullWidth": false,
+      "pollInterval": 30,
+      "liveRefreshSeconds": 0,
+      "writeMode": "read-only",
+      "uiPage": "Quick Start",
+      "uiParent": "Quick Start",
+      "uiTab": "Summary",
+      "uiTitle": "Quick Start",
+      "uiLayout": "matrix",
+      "uiColumn": "right",
+      "uiMatrix": {
+        "hideEmptyColumns": false,
+        "columns": [
+          {
+            "index": "1",
+            "label": "LAN 1"
+          },
+          {
+            "index": "2",
+            "label": "LAN 2"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "fieldId": "f_5fc617a8",
+          "elementType": "table-block",
+          "label": "Tx",
+          "labelLevel": "field",
+          "mibObject": "ethernetTxThroughput",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.2.1.29",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 0,
+          "_id": "6afcd342ecbd963a4d2481fd"
+        },
+        {
+          "fieldId": "f_ecfa278d",
+          "elementType": "table-block",
+          "label": "Rx",
+          "labelLevel": "field",
+          "mibObject": "ethernetRxThroughput",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.2.1.30",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 1,
+          "_id": "6afcd342ecbd963a4d2481fe"
+        }
+      ],
+      "order": 12
+    },
+    {
+      "sectionId": "s_79ca3662",
+      "title": "Wireless",
+      "columns": 2,
+      "fullWidth": false,
+      "pollInterval": 30,
+      "liveRefreshSeconds": 0,
+      "writeMode": "read-only",
+      "uiPage": "Quick Start",
+      "uiParent": "Quick Start",
+      "uiTab": "Summary",
+      "uiTitle": "Quick Start",
+      "uiLayout": "matrix",
+      "uiColumn": "right",
+      "uiMatrix": {
+        "hideEmptyColumns": false,
+        "columns": [
+          {
+            "index": "2",
+            "label": "Radio 1",
+            "map": {
+              "ap": "BTS",
+              "sta": "CPE"
+            }
+          },
+          {
+            "index": "1",
+            "label": "2.4 GHz",
+            "map": {
+              "ap": "AP",
+              "sta": "STA"
+            }
+          }
+        ]
+      },
+      "fields": [
+        {
+          "fieldId": "f_67177d60",
+          "elementType": "table-block",
+          "label": "Radio Status",
+          "labelLevel": "field",
+          "mibObject": "wirelessRadioStatus",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.33",
+          "syntax": "ENUM",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "enumMap": {
+            "0": "Enabled",
+            "1": "Disabled",
+            "-1": "Disabled"
+          },
+          "order": 0,
+          "_id": "6afcd342ecbd963a4d248200"
+        },
+        {
+          "fieldId": "f_38962adb",
+          "elementType": "table-block",
+          "label": "MAC Address",
+          "labelLevel": "field",
+          "mibObject": "wirelessStatsAthMACAddress",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.1.1.36",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 1,
+          "_id": "6afcd342ecbd963a4d248201"
+        },
+        {
+          "fieldId": "f_248815ac",
+          "elementType": "table-block",
+          "label": "Link Type",
+          "labelLevel": "field",
+          "mibObject": "wirelessLinktype",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.35",
+          "syntax": "ENUM",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "enumMap": {
+            "0": "WI-FI",
+            "1": "PTP",
+            "3": "PTMP"
+          },
+          "order": 2,
+          "_id": "6afcd342ecbd963a4d248202"
+        },
+        {
+          "fieldId": "f_f511db34",
+          "elementType": "table-block",
+          "label": "Radio Mode",
+          "labelLevel": "field",
+          "mibObject": "wirelessRadioMode",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.2",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 3,
+          "_id": "6afcd342ecbd963a4d248203"
+        },
+        {
+          "fieldId": "f_b9cf6c7f",
+          "elementType": "table-block",
+          "label": "Bandwidth",
+          "labelLevel": "field",
+          "mibObject": "wirelessBandwidth",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.7",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "enumMap": {
+            "HT20": "20 MHz",
+            "HT40+": "40 MHz",
+            "HT80": "80 MHz",
+            "HT160": "160 MHz"
+          },
+          "order": 4,
+          "_id": "6afcd342ecbd963a4d248204"
+        },
+        {
+          "fieldId": "f_22406c95",
+          "elementType": "table-block",
+          "label": "SSID",
+          "labelLevel": "field",
+          "mibObject": "wirelessSSID",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.3",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "helpText": "(1-32) characters",
+          "confirmWrite": false,
+          "order": 5,
+          "_id": "6afcd342ecbd963a4d248205"
+        },
+        {
+          "fieldId": "f_b745c34f",
+          "elementType": "table-block",
+          "label": "Configured Channel",
+          "labelLevel": "field",
+          "mibObject": "wirelessChannel",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.9",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "enumMap": {
+            "1": "1 (2412 MHz)",
+            "2": "2 (2417 MHz)",
+            "3": "3 (2422 MHz)",
+            "4": "4 (2427 MHz)",
+            "5": "5 (2432 MHz)",
+            "6": "6 (2437 MHz)",
+            "7": "7 (2442 MHz)",
+            "8": "8 (2447 MHz)",
+            "9": "9 (2452 MHz)",
+            "10": "10 (2457 MHz)",
+            "11": "11 (2462 MHz)",
+            "33": "33 (6115 MHz)",
+            "37": "37 (6135 MHz)",
+            "41": "41 (6155 MHz)",
+            "45": "45 (6175 MHz)",
+            "49": "49 (6195 MHz)",
+            "53": "53 (6215 MHz)",
+            "57": "57 (6235 MHz)",
+            "61": "61 (6255 MHz)",
+            "65": "65 (6275 MHz)",
+            "69": "69 (6295 MHz)",
+            "73": "73 (6315 MHz)",
+            "77": "77 (6335 MHz)",
+            "81": "81 (6355 MHz)",
+            "85": "85 (6375 MHz)",
+            "89": "89 (6395 MHz)",
+            "93": "93 (6415 MHz)",
+            "auto": "Auto"
+          },
+          "order": 6,
+          "_id": "6afcd342ecbd963a4d248206"
+        },
+        {
+          "fieldId": "f_a6eb1031",
+          "elementType": "table-block",
+          "label": "Active Channel",
+          "labelLevel": "field",
+          "mibObject": "wirelessActiveChannel",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.23",
+          "syntax": "INTEGER",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "enumMap": {
+            "1": "1 (2412 MHz)",
+            "2": "2 (2417 MHz)",
+            "3": "3 (2422 MHz)",
+            "4": "4 (2427 MHz)",
+            "5": "5 (2432 MHz)",
+            "6": "6 (2437 MHz)",
+            "7": "7 (2442 MHz)",
+            "8": "8 (2447 MHz)",
+            "9": "9 (2452 MHz)",
+            "10": "10 (2457 MHz)",
+            "11": "11 (2462 MHz)",
+            "33": "33 (6115 MHz)",
+            "37": "37 (6135 MHz)",
+            "41": "41 (6155 MHz)",
+            "45": "45 (6175 MHz)",
+            "49": "49 (6195 MHz)",
+            "53": "53 (6215 MHz)",
+            "57": "57 (6235 MHz)",
+            "61": "61 (6255 MHz)",
+            "65": "65 (6275 MHz)",
+            "69": "69 (6295 MHz)",
+            "73": "73 (6315 MHz)",
+            "77": "77 (6335 MHz)",
+            "81": "81 (6355 MHz)",
+            "85": "85 (6375 MHz)",
+            "89": "89 (6395 MHz)",
+            "93": "93 (6415 MHz)",
+            "auto": "Auto"
+          },
+          "emptyValues": [
+            "0",
+            "-1",
+            "-NA-",
+            "NA",
+            "-"
+          ],
+          "order": 7,
+          "_id": "6afcd342ecbd963a4d248207"
+        },
+        {
+          "fieldId": "f_e7504e21",
+          "elementType": "table-block",
+          "label": "Security",
+          "labelLevel": "field",
+          "mibObject": "wirelessSecurityEncryption",
+          "oid": ".1.3.6.1.4.1.14125.123.1.1.1.1.1.16",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "enumMap": {
+            "none": "Disabled",
+            "psk2+ccmp": "Enabled",
+            "psk2+ccmp-256": "Enabled"
+          },
+          "order": 8,
+          "_id": "6afcd342ecbd963a4d248208"
+        },
+        {
+          "fieldId": "f_6f9fcb6a",
+          "elementType": "table-block",
+          "label": "RTX Percentage",
+          "labelLevel": "field",
+          "mibObject": "wirelessStatsRTXPercent",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.1.1.37",
+          "syntax": "INTEGER",
+          "units": "%",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 9,
+          "_id": "6afcd342ecbd963a4d248209"
+        },
+        {
+          "fieldId": "f_524943c9",
+          "elementType": "table-block",
+          "label": "Remote Partners",
+          "labelLevel": "field",
+          "mibObject": "wirelessStatsRemotePartners",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.1.1.3",
+          "syntax": "INTEGER",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "order": 10,
+          "_id": "6afcd342ecbd963a4d24820a"
+        }
+      ],
+      "order": 13
+    },
+    {
       "sectionId": "s_15e88183",
       "title": "System",
       "columns": 2,
@@ -989,7 +1826,7 @@
         }
       ],
       "uiNote": "1. When Full Duplex is enabled with Radio 1 as Transmitter and Radio 2 as Receiver, ensure that the remote link partner device is configured in the reverse direction.",
-      "order": 7
+      "order": 14
     },
     {
       "sectionId": "s_6fdd414c",
@@ -1144,7 +1981,7 @@
         }
       ],
       "uiNote": "Note:\n1. Special characters (single/double quotes and space) are not allowed for configuration.\n2. Latitude should range between -90 to +90. Ex: 17.431604 N\n3. Longitude should range between -180 to +180. Ex: 78.382536 E\n4. Altitude should be a positive value with three decimal places in meters. Ex: 578.000",
-      "order": 8
+      "order": 15
     },
     {
       "sectionId": "s_c2cc83b8",
@@ -1356,7 +2193,7 @@
         }
       ],
       "uiNote": "Note:\n1. Special characters (single/double quotes and space) are not allowed for configuration.\n2. Change in Bandwidth reset the Configured channel to default.",
-      "order": 9
+      "order": 16
     },
     {
       "sectionId": "s_adf1a8d1",
@@ -1473,7 +2310,7 @@
         }
       ],
       "uiNote": "Note:\n1. Special characters (single/double quotes and space) are not allowed for configuration.\n2. Change in Bandwidth reset the Configured channel to default.",
-      "order": 10
+      "order": 17
     },
     {
       "sectionId": "s_64d31cb4",
@@ -1667,7 +2504,7 @@
         }
       ],
       "uiNote": "Note:\n1. A1: Vertical Polarization, A2: Horizontal Polarization\n2. Entry in red color indicates Firmware version mismatch",
-      "order": 11
+      "order": 18
     },
     {
       "sectionId": "s_759654f9",
@@ -1684,7 +2521,7 @@
       "uiLayout": "form",
       "fields": [],
       "uiNote": "Wi-Fi Channel Analyzer: the scan is started on the device UI; it is not available here.",
-      "order": 12
+      "order": 19
     },
     {
       "sectionId": "s_5f4087c4",
@@ -1949,7 +2786,7 @@
           "minValue": 8,
           "maxValue": 63,
           "pollInterval": 30,
-          "helpText": "(8 – 63 ) Characters",
+          "helpText": "(8 \u2013 63 ) Characters",
           "confirmWrite": false,
           "valueSource": "static",
           "staticValue": "********",
@@ -1986,7 +2823,7 @@
           "_id": "6aff9d8925ac2383cec6be41"
         }
       ],
-      "order": 13,
+      "order": 20,
       "_id": "6aff9d8925ac2383cec6be34"
     },
     {
@@ -2423,7 +3260,7 @@
           "access": "read-only",
           "widget": "Text value",
           "pollInterval": 30,
-          "helpText": "(0-30) dBi — default, no OID",
+          "helpText": "(0-30) dBi \u2014 default, no OID",
           "confirmWrite": false,
           "valueSource": "static",
           "staticValue": "23",
@@ -2431,7 +3268,7 @@
           "_id": "6b067018ca5fe3668c46c074"
         }
       ],
-      "order": 14,
+      "order": 21,
       "_id": "6aff9d8925ac2383cec6be44"
     },
     {
@@ -2493,7 +3330,7 @@
           "_id": "6aff9d8925ac2383cec6be57"
         }
       ],
-      "order": 15,
+      "order": 22,
       "_id": "6aff9d8925ac2383cec6be55"
     },
     {
@@ -2576,7 +3413,7 @@
           "_id": "6aff9d8925ac2383cec6be5c"
         }
       ],
-      "order": 16,
+      "order": 23,
       "_id": "6aff9d8925ac2383cec6be58"
     },
     {
@@ -2828,7 +3665,7 @@
           "minValue": 8,
           "maxValue": 63,
           "pollInterval": 30,
-          "helpText": "(8 – 63 ) Characters",
+          "helpText": "(8 \u2013 63 ) Characters",
           "confirmWrite": false,
           "valueSource": "static",
           "staticValue": "********",
@@ -2836,7 +3673,7 @@
           "_id": "6aff9d8925ac2383cec6be90"
         }
       ],
-      "order": 17,
+      "order": 24,
       "_id": "6aff9d8925ac2383cec6be86"
     },
     {
@@ -3066,7 +3903,7 @@
           ]
         }
       ],
-      "order": 18,
+      "order": 25,
       "_id": "6afcd342ecbd963a4d24822f",
       "lazyLoad": true
     },
@@ -3113,7 +3950,7 @@
           "order": 1
         }
       ],
-      "order": 19,
+      "order": 26,
       "_id": "6afcd342ecbd963a4d248238",
       "lazyLoad": true
     },
@@ -3382,7 +4219,7 @@
           "_id": "6b067018ca5fe3668c46c193"
         }
       ],
-      "order": 20,
+      "order": 27,
       "_id": "6b067018ca5fe3668c46c18a",
       "lazyLoad": true
     },
@@ -3421,7 +4258,7 @@
           "_id": "6afcd342ecbd963a4d24824a"
         }
       ],
-      "order": 21,
+      "order": 28,
       "_id": "6afcd342ecbd963a4d248249",
       "lazyLoad": true
     },
@@ -3461,7 +4298,7 @@
           "_id": "6afcd342ecbd963a4d24824c"
         }
       ],
-      "order": 22,
+      "order": 29,
       "_id": "6afcd342ecbd963a4d24824b",
       "lazyLoad": true
     },
@@ -3544,7 +4381,7 @@
           "_id": "6afcd342ecbd963a4d248251"
         }
       ],
-      "order": 23,
+      "order": 30,
       "_id": "6afcd342ecbd963a4d24824d"
     },
     {
@@ -3626,7 +4463,7 @@
           "_id": "6afcd342ecbd963a4d248256"
         }
       ],
-      "order": 24,
+      "order": 31,
       "_id": "6afcd342ecbd963a4d248252"
     },
     {
@@ -3812,7 +4649,7 @@
           "_id": "6afcd342ecbd963a4d248246"
         }
       ],
-      "order": 25,
+      "order": 32,
       "_id": "6afcd342ecbd963a4d24823b"
     },
     {
@@ -4001,7 +4838,7 @@
           "order": 4
         }
       ],
-      "order": 26,
+      "order": 33,
       "_id": "6afcd342ecbd963a4d248257",
       "uiNote": "A maximum of 2 NMS Server entries can be added.",
       "lazyLoad": true
@@ -4109,7 +4946,7 @@
           "helpText": "(0-60) min"
         }
       ],
-      "order": 27,
+      "order": 34,
       "_id": "6afcd342ecbd963a4d24825a",
       "lazyLoad": true
     },
@@ -4192,7 +5029,7 @@
           "helpText": "(1-15) characters"
         }
       ],
-      "order": 28,
+      "order": 35,
       "_id": "6afcd342ecbd963a4d24825f",
       "uiNote": "Note:\n1. Special characters (single/double quotes and space) are not allowed for configuration.\n2. Latitude should range between -90 to +90. Ex: 17.431604 N\n3. Longitude should range between -180 to +180. Ex: 78.382536 E\n4. Altitude should be a positive value with three decimal places in meters. Ex: 578.000"
     },
@@ -4286,7 +5123,7 @@
           "_id": "6afcd342ecbd963a4d248269"
         }
       ],
-      "order": 29,
+      "order": 36,
       "_id": "6afcd342ecbd963a4d248264"
     },
     {
@@ -4346,7 +5183,7 @@
           "_id": "6afcd342ecbd963a4d24826d"
         }
       ],
-      "order": 30,
+      "order": 37,
       "_id": "6afcd342ecbd963a4d24826a"
     },
     {
@@ -4379,7 +5216,7 @@
           "_id": "6afcd342ecbd963a4d24826f"
         }
       ],
-      "order": 31,
+      "order": 38,
       "_id": "6afcd342ecbd963a4d24826e"
     },
     {
@@ -4573,7 +5410,7 @@
           "_id": "6afcd342ecbd963a4d24827a"
         }
       ],
-      "order": 32,
+      "order": 39,
       "_id": "6afcd342ecbd963a4d248270",
       "uiNote": "Note:\n1. Special characters (single/double quotes and space) are not allowed for configuration."
     },
@@ -4590,7 +5427,7 @@
       "uiTab": "HTTP",
       "uiTitle": "Backup / Restore",
       "uiLayout": "form",
-      "order": 33,
+      "order": 40,
       "fields": [
         {
           "fieldId": "f_19224324",
@@ -4619,7 +5456,7 @@
       "uiTab": "Reset",
       "uiTitle": "Reset",
       "uiLayout": "form",
-      "order": 34,
+      "order": 41,
       "fields": [
         {
           "fieldId": "f_f8b7c526",
@@ -5362,7 +6199,7 @@
           "_id": "6afc9f834c19b759d76d2825"
         }
       ],
-      "order": 35,
+      "order": 42,
       "_id": "6afc9f834c19b759d76d27fd"
     },
     {
@@ -6001,7 +6838,7 @@
           "_id": "6afc9f834c19b759d76d2849"
         }
       ],
-      "order": 36,
+      "order": 43,
       "_id": "6afc9f834c19b759d76d2826"
     },
     {
@@ -6033,6 +6870,125 @@
               {
                 "param": "wirelessStatsRxThroughput",
                 "label": "Rx"
+              }
+            ]
+          },
+          {
+            "id": "latency",
+            "title": "Latency",
+            "unit": "ms",
+            "decimals": 1,
+            "series": [
+              {
+                "param": "assocLocalAvgLatency",
+                "label": "Avg",
+                "perLink": true
+              },
+              {
+                "param": "assocLocalMinLatency",
+                "label": "Min",
+                "perLink": true
+              },
+              {
+                "param": "assocLocalMaxLatency",
+                "label": "Max",
+                "perLink": true
+              }
+            ]
+          },
+          {
+            "id": "rtx",
+            "title": "RTX",
+            "unit": "%",
+            "decimals": 0,
+            "series": [
+              {
+                "param": "wirelessStatsRTXPercent",
+                "label": "RTX %"
+              }
+            ]
+          },
+          {
+            "id": "chanutil",
+            "title": "Channel Utilization",
+            "unit": "%",
+            "decimals": 0,
+            "series": [
+              {
+                "param": "assocLocalChanUtil",
+                "label": "Local",
+                "perLink": true
+              },
+              {
+                "param": "assocRemoteChanUtil",
+                "label": "Remote",
+                "perLink": true
+              }
+            ]
+          },
+          {
+            "id": "dropframes",
+            "title": "Drop Frames",
+            "unit": "frames",
+            "decimals": 0,
+            "series": [
+              {
+                "param": "assocTxDropPkts",
+                "label": "Local (DL)",
+                "perLink": true
+              },
+              {
+                "param": "assocRxDropPkts",
+                "label": "Remote (UL)",
+                "perLink": true
+              }
+            ]
+          },
+          {
+            "id": "interference",
+            "title": "Interference",
+            "unit": "%",
+            "decimals": 0,
+            "series": [
+              {
+                "param": "wirelessStatsOBSS",
+                "label": "Interference"
+              }
+            ]
+          },
+          {
+            "id": "cpu",
+            "title": "CPU",
+            "unit": "%",
+            "decimals": 0,
+            "series": [
+              {
+                "param": "assocLocalCPUUsage",
+                "label": "Local",
+                "perLink": true
+              },
+              {
+                "param": "assocRemoteCPUUsage",
+                "label": "Remote",
+                "perLink": true
+              }
+            ]
+          },
+          {
+            "id": "memory",
+            "title": "Memory",
+            "unit": "%",
+            "decimals": 0,
+            "series": [
+              {
+                "param": "assocLocalMemoryUsage",
+                "label": "Local",
+                "perLink": true
+              },
+              {
+                "param": "assocRemoteMEMUsage",
+                "label": "Remote",
+                "perLink": true
               }
             ]
           },
@@ -6123,18 +7079,6 @@
                 "param": "wirelessStatsFrameErrors",
                 "label": "Frame errors",
                 "rate": true
-              }
-            ]
-          },
-          {
-            "id": "rtx",
-            "title": "RTX",
-            "unit": "%",
-            "decimals": 0,
-            "series": [
-              {
-                "param": "wirelessStatsRTXPercent",
-                "label": "RTX %"
               }
             ]
           },
@@ -6423,9 +7367,189 @@
           "confirmWrite": false,
           "order": 16,
           "_id": "6b066ed1ca5fe3668c46a8a9"
+        },
+        {
+          "fieldId": "f_b4d07767",
+          "elementType": "table-block",
+          "label": "AvgLatency",
+          "labelLevel": "field",
+          "mibObject": "assocLocalAvgLatency",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.71",
+          "syntax": "INTEGER",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "emptyValues": [],
+          "order": 17
+        },
+        {
+          "fieldId": "f_3c1b3733",
+          "elementType": "table-block",
+          "label": "MinLatency",
+          "labelLevel": "field",
+          "mibObject": "assocLocalMinLatency",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.69",
+          "syntax": "INTEGER",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "emptyValues": [],
+          "order": 18
+        },
+        {
+          "fieldId": "f_07e0acf3",
+          "elementType": "table-block",
+          "label": "MaxLatency",
+          "labelLevel": "field",
+          "mibObject": "assocLocalMaxLatency",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.70",
+          "syntax": "INTEGER",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "emptyValues": [],
+          "order": 19
+        },
+        {
+          "fieldId": "f_f667f652",
+          "elementType": "table-block",
+          "label": "Local Channel Utilization",
+          "labelLevel": "field",
+          "mibObject": "assocLocalChanUtil",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.75",
+          "syntax": "INTEGER",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "emptyValues": [],
+          "order": 20
+        },
+        {
+          "fieldId": "f_f05c1754",
+          "elementType": "table-block",
+          "label": "Remote Channel Utilization",
+          "labelLevel": "field",
+          "mibObject": "assocRemoteChanUtil",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.74",
+          "syntax": "INTEGER",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "emptyValues": [],
+          "order": 21
+        },
+        {
+          "fieldId": "f_0f0c8509",
+          "elementType": "table-block",
+          "label": "Local Drop Packets",
+          "labelLevel": "field",
+          "mibObject": "assocTxDropPkts",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.76",
+          "syntax": "INTEGER",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "emptyValues": [],
+          "order": 22
+        },
+        {
+          "fieldId": "f_f8491279",
+          "elementType": "table-block",
+          "label": "Remote Drop Packets",
+          "labelLevel": "field",
+          "mibObject": "assocRxDropPkts",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.77",
+          "syntax": "INTEGER",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "emptyValues": [],
+          "order": 23
+        },
+        {
+          "fieldId": "f_03cb3f90",
+          "elementType": "table-block",
+          "label": "wirelessStatsOBSS",
+          "labelLevel": "field",
+          "mibObject": "wirelessStatsOBSS",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.1.1.39",
+          "syntax": "INTEGER",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "emptyValues": [],
+          "order": 24
+        },
+        {
+          "fieldId": "f_0072d609",
+          "elementType": "table-block",
+          "label": "LocalCPU Usage",
+          "labelLevel": "field",
+          "mibObject": "assocLocalCPUUsage",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.72",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "emptyValues": [],
+          "order": 25
+        },
+        {
+          "fieldId": "f_6a333652",
+          "elementType": "table-block",
+          "label": "Remote CPUUsage",
+          "labelLevel": "field",
+          "mibObject": "assocRemoteCPUUsage",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.67",
+          "syntax": "INTEGER",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "emptyValues": [],
+          "order": 26
+        },
+        {
+          "fieldId": "f_bbe8d24e",
+          "elementType": "table-block",
+          "label": "Local Memory Usage",
+          "labelLevel": "field",
+          "mibObject": "assocLocalMemoryUsage",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.73",
+          "syntax": "STRING",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "emptyValues": [],
+          "order": 27
+        },
+        {
+          "fieldId": "f_bb66f3e5",
+          "elementType": "table-block",
+          "label": "Remote Memory Usage",
+          "labelLevel": "field",
+          "mibObject": "assocRemoteMEMUsage",
+          "oid": ".1.3.6.1.4.1.14125.123.1.3.3.1.68",
+          "syntax": "INTEGER",
+          "access": "read-only",
+          "widget": "Data table",
+          "pollInterval": 30,
+          "confirmWrite": false,
+          "emptyValues": [],
+          "order": 28
         }
       ],
-      "order": 37,
+      "order": 44,
       "_id": "6b066ed1ca5fe3668c46a898"
     },
     {
@@ -6459,7 +7583,7 @@
           "_id": "6afc9f834c19b759d76d284b"
         }
       ],
-      "order": 38,
+      "order": 45,
       "_id": "6afc9f834c19b759d76d284a"
     },
     {
@@ -6577,7 +7701,7 @@
           "_id": "6afc9f834c19b759d76d2852"
         }
       ],
-      "order": 39,
+      "order": 46,
       "_id": "6afc9f834c19b759d76d284c"
     }
   ],
@@ -6700,7 +7824,7 @@
   },
   "layoutMode": "device",
   "defaultPollInterval": 300,
-  "generatedXml": "<screen id=\"ubr660_default_ui\" mib=\"engenius\">\n  <heading text=\"UBR660_default_UI\"/>\n  <section text=\"System\" columns=\"2\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"card\">\n    <field label=\"Model\" object=\"sysInventoryModelName\" oid=\".1.3.6.1.4.1.14125.123.1.2.3.16\" widget=\"Text value\"/>\n    <field label=\"Hardware Version\" object=\"sysInventoryHardwareVersion\" oid=\".1.3.6.1.4.1.14125.123.1.2.3.9\" widget=\"Text value\"/>\n    <field label=\"Bootloader Version\" object=\"sysInventoryBootloaderVersion\" oid=\".1.3.6.1.4.1.14125.123.1.2.3.15\" widget=\"Text value\"/>\n    <field label=\"Local Time\" widget=\"Text value\"/>\n    <field label=\"Temperature\" object=\"sysInfoTemperature\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.7\" widget=\"Text value\" units=\"°C\"/>\n    <field label=\"GPS\" widget=\"Text value\"/>\n    <field label=\"Elevation\" object=\"sysInfoGeoAltitude\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.15\" widget=\"Text value\"/>\n    <field label=\"CPU / Memory\" widget=\"Text value\"/>\n  </section>\n  <section text=\"Network\" columns=\"2\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"card\">\n    <field label=\"IP Address\" object=\"networkIPAddress\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.2\" widget=\"Text value\"/>\n    <field label=\"Gateway\" object=\"networkGateway\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.4\" widget=\"Text value\"/>\n    <field label=\"VLAN Status\" object=\"vlanStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.1\" widget=\"Status badge\"/>\n  </section>\n  <section text=\"LAN 1\" columns=\"2\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"card\">\n    <field label=\"MAC Address\" object=\"ethernetMACAddress\" oid=\".1.3.6.1.4.1.14125.123.1.3.2.1.3.1\" widget=\"Text value\"/>\n    <field label=\"Speed / Duplex\" widget=\"Text value\"/>\n    <field label=\"Cable Length\" object=\"ethCableLength\" oid=\".1.3.6.1.4.1.14125.123.1.1.5.6.1.5.1\" widget=\"Text value\"/>\n  </section>\n  <section text=\"LAN 2\" columns=\"2\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"card\">\n    <field label=\"MAC Address\" object=\"ethernetMACAddress\" oid=\".1.3.6.1.4.1.14125.123.1.3.2.1.3.2\" widget=\"Text value\"/>\n    <field label=\"Speed / Duplex\" widget=\"Text value\"/>\n    <field label=\"Cable Length\" object=\"ethCableLength\" oid=\".1.3.6.1.4.1.14125.123.1.1.5.6.1.5.2\" widget=\"Text value\"/>\n  </section>\n  <section text=\"Performance ( Mbps )\" columns=\"full\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"matrix\">\n    <table object=\"wirelessStatsTxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.30\"/>\n    <table object=\"wirelessStatsRxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.31\"/>\n  </section>\n  <section text=\"LAN Performance ( Mbps )\" columns=\"full\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"matrix\">\n    <table object=\"ethernetTxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.2.1.29\"/>\n    <table object=\"ethernetRxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.2.1.30\"/>\n  </section>\n  <section text=\"Wireless\" columns=\"full\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"matrix\">\n    <table object=\"wirelessRadioStatus\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.33\"/>\n    <table object=\"wirelessStatsAthMACAddress\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.36\"/>\n    <table object=\"wirelessLinktype\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.35\"/>\n    <table object=\"wirelessRadioMode\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.2\"/>\n    <table object=\"wirelessBandwidth\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.7\"/>\n    <table object=\"wirelessSSID\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.3\"/>\n    <table object=\"wirelessChannel\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.9\"/>\n    <table object=\"wirelessActiveChannel\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.23\"/>\n    <table object=\"wirelessSecurityEncryption\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.16\"/>\n    <table object=\"wirelessStatsRTXPercent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.37\"/>\n    <table object=\"wirelessStatsRemotePartners\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.3\"/>\n  </section>\n  <section text=\"Properties\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Wireless\" parent=\"Radio 1\" tab=\"Properties\" layout=\"form\">\n    <field label=\"Status\" object=\"wirelessRadioStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.33.2\" widget=\"Dropdown\"/>\n    <field label=\"Country\" object=\"wirelessCountry\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.4.2\" widget=\"Dropdown\"/>\n    <field label=\"Link Type\" object=\"wirelessLinktype\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.35.2\" widget=\"Dropdown\"/>\n    <field label=\"Radio Mode\" object=\"wirelessRadioMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.2.2\" widget=\"Dropdown\"/>\n    <field label=\"SSID\" object=\"wirelessSSID\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.3.2\" widget=\"Text input\"/>\n    <field label=\"Maximum SUs\" object=\"wirelessMaximumSUs\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.37.2\" widget=\"Text input\" min=\"1\" max=\"32\"/>\n    <field label=\"Bandwidth\" object=\"wirelessBandwidth\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.7.2\" widget=\"Dropdown\"/>\n    <field label=\"Configured Channel\" object=\"wirelessChannel\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.9.2\" widget=\"Dropdown\"/>\n    <field label=\"Supported Bandwidths\" object=\"wirelessSupportedBandwidths\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.6.2\" widget=\"Text value\"/>\n    <field label=\"Supported Channels\" object=\"wirelessSupportedChannels\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.8.2\" widget=\"Text value\"/>\n    <field label=\"Active Channel\" widget=\"Text value\"/>\n    <field label=\"Encryption\" object=\"wirelessSecurityEncryption\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.16.2\" widget=\"Dropdown\"/>\n    <field label=\"Key\" widget=\"Text input\" min=\"8\" max=\"63\"/>\n    <field label=\"Network Secret\" widget=\"Text value\"/>\n    <field label=\"OFDMA\" widget=\"Text input\"/>\n    <field label=\"Distance\" object=\"wirelessDistance\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.20.2\" widget=\"Text input\"/>\n    <field label=\"Intra Cell Blocking\" object=\"wirelessIntracellBlocking\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.36.2\" widget=\"Dropdown\"/>\n    <field label=\"DL/UL Ratio\" object=\"wirelessDlUlRatio\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.57.2\" widget=\"Dropdown\"/>\n  </section>\n  <section text=\"DDRS/ATPC\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Wireless\" parent=\"Radio 1\" tab=\"DDRS/ATPC\" layout=\"form\">\n    <field label=\"Radio Mode\" object=\"wirelessRadioMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.2.2\" widget=\"Text value\"/>\n    <field label=\"DDRS Status\" object=\"linkProfileDDRSStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.3.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Spatial Stream\" object=\"linkProfileSpatialStream\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.4.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Modulation Index\" object=\"linkProfileTxRate\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.9.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Min. Modulation Index\" object=\"linkProfileDDRSMinRate\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.5.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Max. Modulation Index\" object=\"linkProfileDDRSMaxRate\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.6.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Max. Data Rate - Single Stream\" object=\"linkProfileDDRSMaxSingleRate\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.17.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Max. Data Rate - Dual Stream\" object=\"linkProfileDDRSMaxDualRate\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.18.2.1\" widget=\"Dropdown\"/>\n    <field label=\"ATPC Status\" object=\"linkProfileATPCStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.11.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Transmit Power\" object=\"linkProfilePower\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.12.2.1\" widget=\"Text input\"/>\n    <field label=\"Country\" object=\"wirelessCountry\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.4.2\" widget=\"Text value\"/>\n    <field label=\"Maximum EIRP\" object=\"wirelessMaximumEIRP\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.30.2\" widget=\"Text input\"/>\n    <field label=\"Antenna Gain\" object=\"wirelessAntennaGain\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.24.2\" widget=\"Text input\" units=\"dBi\"/>\n    <field label=\"Connectorized Antenna Gain\" widget=\"Text input\"/>\n  </section>\n  <section text=\"DCS\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Wireless\" parent=\"Radio 1\" tab=\"DCS\" layout=\"form\" hideWhenEmpty=\"true\">\n    <field label=\"Radio Mode\" object=\"wirelessRadioMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.2.2\" widget=\"Text value\"/>\n    <field label=\"DCS Status\" object=\"dcsStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.3.1.2.2\" widget=\"Dropdown\"/>\n    <field label=\"RTX Threshold\" object=\"dcsThreshold\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.3.1.3.2\" widget=\"Text input\"/>\n    <field label=\"Background Scan\" object=\"dcsBackgroundScan\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.3.1.11.2\" widget=\"Dropdown\"/>\n  </section>\n  <section text=\"DFS\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Wireless\" parent=\"Radio 1\" tab=\"DFS\" layout=\"form\" hideWhenEmpty=\"true\">\n    <field label=\"Radio Mode\" object=\"wirelessRadioMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.2.2\" widget=\"Text value\"/>\n    <field label=\"Status\" object=\"wirelessDFSStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.49.2\" widget=\"Dropdown\"/>\n  </section>\n  <section text=\"Shaping\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Wireless\" parent=\"Radio 1\" tab=\"Shaping\" layout=\"form\">\n    <field label=\"Radio Mode\" object=\"wirelessRadioMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.2.2\" widget=\"Text value\"/>\n    <field label=\"Traffic Shaping\" object=\"wirelessTrafficShaping\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.26.2\" widget=\"Dropdown\"/>\n    <field label=\"Incoming Traffic Limit\" object=\"wirelessDownlinkLimit\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.12.2\" widget=\"Text input\"/>\n    <field label=\"Outgoing Traffic Limit\" object=\"wirelessUplinkLimit\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.11.2\" widget=\"Text input\"/>\n  </section>\n  <section text=\"Properties\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Wireless\" parent=\"2.4 GHz Radio\" tab=\"Properties\" layout=\"form\">\n    <field label=\"Status\" object=\"wirelessRadioStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.33.1\" widget=\"Dropdown\"/>\n    <field label=\"Radio Mode\" widget=\"Text value\"/>\n    <field label=\"SSID\" object=\"wirelessSSID\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.3.1\" widget=\"Text input\"/>\n    <field label=\"Country\" object=\"wirelessCountry\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.4.1\" widget=\"text\"/>\n    <field label=\"Bandwidth\" object=\"wirelessBandwidth\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.7.1\" widget=\"Dropdown\"/>\n    <field label=\"Configured Channel\" object=\"wirelessChannel\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.9.1\" widget=\"Dropdown\"/>\n    <field label=\"Supported Bandwidths\" object=\"wirelessSupportedBandwidths\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.6.1\" widget=\"Text value\"/>\n    <field label=\"Supported Channels\" object=\"wirelessSupportedChannels\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.8.1\" widget=\"Text value\"/>\n    <field label=\"Active Channel\" widget=\"Text value\"/>\n    <field label=\"Encryption\" object=\"wirelessSecurityEncryption\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.16.1\" widget=\"Dropdown\"/>\n    <field label=\"Key\" widget=\"Text input\" min=\"8\" max=\"63\"/>\n  </section>\n  <section text=\"General\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Management\" parent=\"System\" tab=\"General\" layout=\"form\">\n    <field label=\"Local Time\" widget=\"Text value\"/>\n    <field label=\"Timezone\" object=\"ntpTimeZone\" oid=\".1.3.6.1.4.1.14125.123.1.2.6.3\" widget=\"Dropdown\"/>\n  </section>\n  <section text=\"Logging\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Management\" parent=\"System\" tab=\"Logging\" layout=\"form\">\n    <field label=\"Server IP Address\" object=\"syslogServerIP\" oid=\".1.3.6.1.4.1.14125.123.1.2.10.1\" widget=\"Text input\"/>\n    <field label=\"Server Port\" object=\"syslogServerPort\" oid=\".1.3.6.1.4.1.14125.123.1.2.10.2\" widget=\"Text input\"/>\n    <field label=\"Status\" object=\"tempLogStatus\" oid=\".1.3.6.1.4.1.14125.123.1.2.10.3\" widget=\"Dropdown\"/>\n    <field label=\"Interval\" object=\"tempLogInterval\" oid=\".1.3.6.1.4.1.14125.123.1.2.10.4\" widget=\"Text input\"/>\n  </section>\n  <section text=\"New section\" columns=\"2\" poll=\"30s\" page=\"Management\" parent=\"System\" tab=\"Logging\">\n  </section>\n  <section text=\"Location\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Management\" parent=\"System\" tab=\"Location\" layout=\"form\">\n    <field label=\"BTS ID\" object=\"wirelessCustomerName\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.14.1\" widget=\"Text input\"/>\n    <field label=\"Site ID\" object=\"sysInfoLocation\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.2\" widget=\"Text input\"/>\n    <field label=\"Email\" object=\"sysInfoEmail\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.8\" widget=\"Text input\"/>\n    <field label=\"Phone Number\" object=\"sysInfoContact\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.3\" widget=\"Text input\"/>\n  </section>\n  <section text=\"GPS\" columns=\"2\" poll=\"30s\" page=\"Management\" parent=\"System\" tab=\"GPS\" layout=\"form\">\n    <field label=\"Latitude\" object=\"sysInfoGeolat\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.5\" widget=\"Text value\"/>\n    <field label=\"Longitude\" object=\"sysInfoGeolong\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.6\" widget=\"Text value\"/>\n    <field label=\"Elevation\" object=\"sysInfoGeoAltitude\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.15\" widget=\"Text value\"/>\n    <field label=\"Time\" object=\"sysInfoGeoTime\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.25\" widget=\"Text value\"/>\n    <field label=\"Satellite Count\" object=\"sysInfoSatellite\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.12\" widget=\"Text value\"/>\n  </section>\n  <section text=\"Passwords\" columns=\"2\" poll=\"30s\" page=\"Management\" parent=\"Services\" tab=\"Passwords\" layout=\"form\">\n    <field label=\"Admin Password\" widget=\"Text value\"/>\n    <field label=\"User Password\" widget=\"Text value\"/>\n    <field label=\"Installer Password\" widget=\"Text value\"/>\n  </section>\n  <section text=\"SSH\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Management\" parent=\"Services\" tab=\"SSH\" layout=\"form\">\n    <field label=\"SSH Status\" object=\"sshStatus\" oid=\".1.3.6.1.4.1.14125.123.1.2.12.4\" widget=\"Text input\"/>\n  </section>\n  <section text=\"SNMP\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Management\" parent=\"Services\" tab=\"SNMP\" layout=\"form\">\n    <field label=\"Version\" object=\"snmpVersion\" oid=\".1.3.6.1.4.1.14125.123.1.2.13.2\" widget=\"Dropdown\"/>\n    <field label=\"Read Password\" widget=\"Text value\"/>\n    <field label=\"Read Write Password\" widget=\"Text value\"/>\n    <field label=\"Status\" object=\"snmpV3Status\" oid=\".1.3.6.1.4.1.14125.123.1.2.13.7\" widget=\"Dropdown\"/>\n    <field label=\"Security Name\" widget=\"Text value\"/>\n    <field label=\"Security Level\" widget=\"Text value\"/>\n    <field label=\"Auth Passphrase\" widget=\"Text value\"/>\n    <field label=\"Auth Protocol\" widget=\"Text value\"/>\n    <field label=\"Privacy Passphrase\" widget=\"Text value\"/>\n    <field label=\"Privacy Protocol\" widget=\"Text value\"/>\n  </section>\n  <section text=\"IP Configuration\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"IP Configuration\" tab=\"5 GHz Radio\" layout=\"form\">\n    <field label=\"Address Type\" object=\"networkAddressType\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.1\" widget=\"Dropdown\"/>\n    <field label=\"IP Address\" object=\"networkIPAddress\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.2\" widget=\"Text input\"/>\n    <field label=\"Subnet Mask\" object=\"networkNetMask\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.3\" widget=\"Text input\"/>\n    <field label=\"Gateway\" object=\"networkGateway\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.4\" widget=\"Text input\"/>\n    <field label=\"IP Address (IPv6)\" object=\"networkIPv6IPAddress\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.15\" widget=\"Text input\"/>\n    <field label=\"Gateway (IPv6)\" object=\"networkIPv6Gateway\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.17\" widget=\"Text input\"/>\n  </section>\n  <section text=\"IP Configuration (2.4 GHz)\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"IP Configuration\" tab=\"2.4 GHz Radio\" layout=\"form\">\n    <field label=\"IP Address\" object=\"network24IPAddress\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.5.1\" widget=\"Text input\"/>\n    <field label=\"Subnet Mask\" object=\"network24NetMask\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.5.2\" widget=\"Text input\"/>\n  </section>\n  <section text=\"RADIUS\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"RADIUS\" tab=\"RADIUS\" layout=\"form\">\n    <field label=\"Status\" object=\"radiusStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.1\" widget=\"Dropdown\"/>\n    <field label=\"Primary Server\" object=\"radiusPrimaryServer\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.2\" widget=\"Text input\"/>\n    <field label=\"Primary Server Port\" object=\"radiusPrimaryPort\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.3\" widget=\"Text input\"/>\n    <field label=\"Primary Shared Secret\" widget=\"Text value\"/>\n    <field label=\"Secondary Server\" object=\"radiusSecondaryServer\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.5\" widget=\"Text input\"/>\n    <field label=\"Secondary Server Port\" object=\"radiusSecondaryPort\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.6\" widget=\"Text input\"/>\n    <field label=\"Secondary Shared Secret\" widget=\"Text value\"/>\n    <field label=\"Reauthentication Time\" object=\"radiusAuthenticationTime\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.8\" widget=\"Text input\"/>\n    <field label=\"Retry Time\" object=\"radiusRetryTime\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.9\" widget=\"Text input\"/>\n    <field label=\"Retry Count\" object=\"radiusRetryCount\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.10\" widget=\"Text input\"/>\n    <field label=\"Retry Count Period\" object=\"radiusRetryCountPeriod\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.11\" widget=\"Text input\"/>\n  </section>\n  <section text=\"LAN 1\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"Ethernet\" tab=\"LAN 1\" layout=\"form\">\n    <field label=\"Speed / Duplex\" object=\"ethMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.5.6.1.2.1\" widget=\"Dropdown\"/>\n    <field label=\"MTU\" object=\"ethMtu\" oid=\".1.3.6.1.4.1.14125.123.1.1.5.6.1.4.1\" widget=\"Text input\" min=\"1500\" max=\"9000\"/>\n  </section>\n  <section text=\"VLAN\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"VLAN\" tab=\"Radio 1\" layout=\"form\">\n    <field label=\"Mgmt VLAN ID\" object=\"vlanTblMgmtId\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.11.1\" widget=\"Text input\" min=\"1\" max=\"4094\"/>\n    <field label=\"Mode\" object=\"vlanTblMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.3.1\" widget=\"Dropdown\"/>\n    <field label=\"Access VLAN ID\" object=\"vlanTblAccessId\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.4.1\" widget=\"Text input\" min=\"1\" max=\"4094\"/>\n    <field label=\"Trunk Option\" object=\"vlanTblTrunkOption\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.5.1\" widget=\"Dropdown\"/>\n    <field label=\"Trunk VLAN ID\" object=\"vlanTblTrunkId\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.6.1\" widget=\"Text input\" min=\"1\" max=\"4094\"/>\n    <field label=\"Trunk VLAN ID Delete\" object=\"vlanTblTrunkIdDelete\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.7.1\" widget=\"Text input\" min=\"1\" max=\"4094\"/>\n    <field label=\"SVLAN Priority\" object=\"vlanTblSVlanPriority\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.14.1\" widget=\"Text input\" min=\"0\" max=\"7\"/>\n    <field label=\"SVLAN ID\" object=\"vlanTblSvlanId\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.8.1\" widget=\"Text input\" min=\"1\" max=\"4094\"/>\n    <field label=\"SVLAN EtherType\" object=\"vlanTblSVlanEtherType\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.9.1\" widget=\"Dropdown\"/>\n    <field label=\"CVLAN Priority\" object=\"vlanTblCVlanPriority\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.16.1\" widget=\"Text input\" min=\"0\" max=\"7\"/>\n    <field label=\"CVLAN ID\" object=\"vlanTblCvlanId\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.17.1\" widget=\"Text input\" min=\"1\" max=\"4094\"/>\n    <field label=\"CVLAN EtherType\" object=\"vlanTblCVlanEtherType\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.15.1\" widget=\"Dropdown\"/>\n  </section>\n  <section text=\"LAN 2\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"Ethernet\" tab=\"LAN 2\" layout=\"form\">\n    <field label=\"Speed / Duplex\" object=\"ethMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.5.6.1.2.2\" widget=\"Dropdown\"/>\n    <field label=\"MTU\" object=\"ethMtu\" oid=\".1.3.6.1.4.1.14125.123.1.1.5.6.1.4.2\" widget=\"Text input\" min=\"1500\" max=\"9000\"/>\n  </section>\n  <section text=\"Server\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"DHCP / Leases\" tab=\"Server\" layout=\"form\">\n    <field label=\"DHCP Server\" object=\"dhcpServer\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.1\" widget=\"Dropdown\"/>\n    <field label=\"Start IPv4 Address\" object=\"dhcpStartIP\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.2\" widget=\"Text input\"/>\n    <field label=\"End IPv4 Address\" object=\"dhcpEndIP\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.3\" widget=\"Text input\"/>\n    <field label=\"Lease Time\" object=\"dhcpLeaseTime\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.4\" widget=\"Text input\"/>\n  </section>\n  <section text=\"2.4 GHz Radio\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"DHCP / Leases\" tab=\"2.4 GHz Radio\" layout=\"form\">\n    <field label=\"DHCP Server\" object=\"dhcp24Server\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.5.3\" widget=\"Dropdown\"/>\n    <field label=\"Start IP Address\" object=\"dhcp24StartIP\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.5.4\" widget=\"Text input\"/>\n    <field label=\"End IP Address\" object=\"dhcp24EndIP\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.5.5\" widget=\"Text input\"/>\n    <field label=\"Lease Time\" object=\"dhcp24LeaseTime\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.5.6\" widget=\"Text input\"/>\n  </section>\n  <section text=\"Link\" columns=\"full\" poll=\"30s\" page=\"Monitor\" parent=\"Radio 1 Statistics\" tab=\"Link\" layout=\"table\">\n    <table object=\"assocRadioIndex\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.1\"/>\n    <table object=\"assocMAC\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.3\"/>\n    <table object=\"assocIP\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.4\"/>\n    <table object=\"assocLinkUptime\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.52\"/>\n    <table object=\"assocRemoteCustomername\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.29\"/>\n    <table object=\"assocLocalLat\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.7\"/>\n    <table object=\"assocLocalLong\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.8\"/>\n    <table object=\"assocRemoteLat\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.5\"/>\n    <table object=\"assocRemoteLong\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.6\"/>\n    <table object=\"assocTxRate\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.10\"/>\n    <table object=\"assocRxRate\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.9\"/>\n    <table object=\"assocTxTput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.12\"/>\n    <table object=\"assocRxTput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.11\"/>\n    <table object=\"assocLocalSignalA1\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.35\"/>\n    <table object=\"assocLocalSignalA2\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.36\"/>\n    <table object=\"assocRemoteSignalA1\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.37\"/>\n    <table object=\"assocRemoteSignalA2\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.38\"/>\n    <table object=\"assocLocalRTXPercent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.47\"/>\n    <table object=\"assocRemoteRTXPercent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.48\"/>\n    <table object=\"assocLocalTotalTxPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.43\"/>\n    <table object=\"assocLocalTotalRxPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.44\"/>\n    <table object=\"assocRemoteTotalTxPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.45\"/>\n    <table object=\"assocRemoteTotalRxPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.46\"/>\n    <table object=\"assocLocalModulationScheme\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.65\"/>\n    <table object=\"assocRemoteModulationScheme\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.66\"/>\n    <table object=\"assocTxDropBytes\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.81\"/>\n    <table object=\"assocRxDropBytes\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.82\"/>\n    <table object=\"assocTxDropPkts\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.76\"/>\n    <table object=\"assocRxDropPkts\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.77\"/>\n    <table object=\"assocLocalChanUtil\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.75\"/>\n    <table object=\"assocRemoteChanUtil\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.74\"/>\n    <table object=\"assocLocalCPUUsage\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.72\"/>\n    <table object=\"assocRemoteCPUUsage\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.67\"/>\n    <table object=\"assocLocalMemoryUsage\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.73\"/>\n    <table object=\"assocRemoteMEMUsage\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.68\"/>\n    <table object=\"assocLocalSNRA1\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.13\"/>\n    <table object=\"assocLocalSNRA2\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.14\"/>\n    <table object=\"assocRemoteSNRA1\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.15\"/>\n    <table object=\"assocRemoteSNRA2\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.16\"/>\n    <table object=\"assocLocalNoiseFloor\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.26\"/>\n    <table object=\"assocRemoteNoiseFloor\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.27\"/>\n    <table object=\"assocLocalMinLatency\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.69\"/>\n    <table object=\"assocLocalAvgLatency\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.71\"/>\n    <table object=\"assocLocalMaxLatency\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.70\"/>\n  </section>\n  <section text=\"Interface\" columns=\"full\" poll=\"30s\" page=\"Monitor\" parent=\"Radio 1 Statistics\" tab=\"Interface\" layout=\"table\">\n    <table object=\"wirelessStatsRadioIndex\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.1\"/>\n    <table object=\"wirelessStatsMACAddress\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.2\"/>\n    <table object=\"wirelessStatsRemotePartners\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.3\"/>\n    <table object=\"wirelessStatsDataTxTotalPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.4\"/>\n    <table object=\"wirelessStatsDataRxTotalPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.5\"/>\n    <table object=\"wirelessStatsDataTxMulticastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.6\"/>\n    <table object=\"wirelessStatsDataRxMulticastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.7\"/>\n    <table object=\"wirelessStatsDataTxUnicastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.8\"/>\n    <table object=\"wirelessStatsDataRxUnicastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.9\"/>\n    <table object=\"wirelessStatsDataTxBroadcastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.32\"/>\n    <table object=\"wirelessStatsDataRxBroadcastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.33\"/>\n    <table object=\"wirelessStatsMgmtTxPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.10\"/>\n    <table object=\"wirelessStatsMgmtRxPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.11\"/>\n    <table object=\"wirelessStatsMgmtTxBeacons\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.12\"/>\n    <table object=\"wirelessStatsMgmtRxBeacons\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.13\"/>\n    <table object=\"wirelessStatsMgmtAuthReqSent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.14\"/>\n    <table object=\"wirelessStatsMgmtAuthReqRecv\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.15\"/>\n    <table object=\"wirelessStatsMgmtAuthConfirm\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.16\"/>\n    <table object=\"wirelessStatsMgmtDeAuthReqSent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.18\"/>\n    <table object=\"wirelessStatsMgmtAuthReject\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.17\"/>\n    <table object=\"wirelessStatsMgmtDeAuthReqRecv\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.19\"/>\n    <table object=\"wirelessStatsMgmtAuthResultLast\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.20\"/>\n    <table object=\"wirelessStatsMgmtAssocReqSent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.21\"/>\n    <table object=\"wirelessStatsMgmtAssocReqRecv\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.22\"/>\n    <table object=\"wirelessStatsMgmtAssocConfirm\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.23\"/>\n    <table object=\"wirelessStatsMgmtAssocReject\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.24\"/>\n    <table object=\"wirelessStatsMgmtDeAssocReqSent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.25\"/>\n    <table object=\"wirelessStatsMgmtDeAssocReqRecv\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.26\"/>\n    <table object=\"wirelessStatsMgmtAssocResultLast\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.27\"/>\n    <table object=\"wirelessStatsTxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.30\"/>\n    <table object=\"wirelessStatsRxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.31\"/>\n    <table object=\"wirelessStatsCRCErrors\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.28\"/>\n    <table object=\"wirelessStatsFrameErrors\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.29\"/>\n    <table object=\"wirelessStatsTxPPS\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.34\"/>\n    <table object=\"wirelessStatsRxPPS\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.35\"/>\n    <table object=\"wirelessStatsOBSS\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.39\"/>\n    <table object=\"wirelessStatsChanUtil\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.38\"/>\n    <table object=\"wirelessStatsRTXPercent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.37\"/>\n    <table object=\"wirelessStatsNoResponse\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.44\"/>\n  </section>\n  <section text=\"Wireless\" columns=\"full\" poll=\"30s\" write=\"apply\" page=\"Other\" parent=\"Not on device UI\" tab=\"Wireless\" layout=\"table\">\n    <table object=\"wirelessCountry\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.4\"/>\n  </section>\n  <section text=\"VLAN\" columns=\"full\" poll=\"30s\" write=\"apply\" page=\"Other\" parent=\"Not on device UI\" tab=\"VLAN\" layout=\"table\">\n    <table object=\"vlanTblAccessId\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.4\"/>\n    <table object=\"vlanTblTrunkOption\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.5\"/>\n    <table object=\"vlanTblTrunkId\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.6\"/>\n    <table object=\"vlanTblTrunkIdDelete\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.7\"/>\n    <table object=\"vlanTblSvlanId\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.8\"/>\n    <table object=\"vlanTblSVlanEtherType\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.9\"/>\n  </section>\n  <section text=\"Graphs\" columns=\"full\" poll=\"300s\" page=\"Monitor\" parent=\"Radio 1 Statistics\" tab=\"Graphs\" layout=\"charts\">\n    <table object=\"wirelessStatsTxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.30\"/>\n    <table object=\"wirelessStatsRxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.31\"/>\n    <table object=\"wirelessStatsDataTxTotalPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.4\"/>\n    <table object=\"wirelessStatsDataRxTotalPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.5\"/>\n    <table object=\"wirelessStatsDataTxUnicastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.8\"/>\n    <table object=\"wirelessStatsDataRxUnicastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.9\"/>\n    <table object=\"wirelessStatsDataTxMulticastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.6\"/>\n    <table object=\"wirelessStatsDataRxMulticastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.7\"/>\n    <table object=\"wirelessStatsDataTxBroadcastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.32\"/>\n    <table object=\"wirelessStatsDataRxBroadcastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.33\"/>\n    <table object=\"wirelessStatsCRCErrors\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.28\"/>\n    <table object=\"wirelessStatsFrameErrors\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.29\"/>\n    <table object=\"wirelessStatsRTXPercent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.37\"/>\n    <table object=\"assocLocalSNRA1\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.13\"/>\n    <table object=\"assocLocalSNRA2\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.14\"/>\n    <table object=\"assocRemoteSNRA1\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.15\"/>\n    <table object=\"assocRemoteSNRA2\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.16\"/>\n  </section>\n</screen>\n",
+  "generatedXml": "<screen id=\"ubr660_default_ui\" mib=\"engenius\">\n  <heading text=\"UBR660_default_UI\"/>\n  <section text=\"System\" columns=\"2\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"card\">\n    <field label=\"Model\" object=\"sysInventoryModelName\" oid=\".1.3.6.1.4.1.14125.123.1.2.3.16\" widget=\"Text value\"/>\n    <field label=\"Hardware Version\" object=\"sysInventoryHardwareVersion\" oid=\".1.3.6.1.4.1.14125.123.1.2.3.9\" widget=\"Text value\"/>\n    <field label=\"Bootloader Version\" object=\"sysInventoryBootloaderVersion\" oid=\".1.3.6.1.4.1.14125.123.1.2.3.15\" widget=\"Text value\"/>\n    <field label=\"Local Time\" widget=\"Text value\"/>\n    <field label=\"Temperature\" object=\"sysInfoTemperature\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.7\" widget=\"Text value\" units=\"\u00b0C\"/>\n    <field label=\"GPS\" widget=\"Text value\"/>\n    <field label=\"Elevation\" object=\"sysInfoGeoAltitude\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.15\" widget=\"Text value\"/>\n    <field label=\"CPU / Memory\" widget=\"Text value\"/>\n  </section>\n  <section text=\"Network\" columns=\"2\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"card\">\n    <field label=\"IP Address\" object=\"networkIPAddress\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.2\" widget=\"Text value\"/>\n    <field label=\"Gateway\" object=\"networkGateway\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.4\" widget=\"Text value\"/>\n    <field label=\"VLAN Status\" object=\"vlanStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.1\" widget=\"Status badge\"/>\n  </section>\n  <section text=\"LAN 1\" columns=\"2\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"card\">\n    <field label=\"MAC Address\" object=\"ethernetMACAddress\" oid=\".1.3.6.1.4.1.14125.123.1.3.2.1.3.1\" widget=\"Text value\"/>\n    <field label=\"Speed / Duplex\" widget=\"Text value\"/>\n    <field label=\"Cable Length\" object=\"ethCableLength\" oid=\".1.3.6.1.4.1.14125.123.1.1.5.6.1.5.1\" widget=\"Text value\"/>\n  </section>\n  <section text=\"LAN 2\" columns=\"2\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"card\">\n    <field label=\"MAC Address\" object=\"ethernetMACAddress\" oid=\".1.3.6.1.4.1.14125.123.1.3.2.1.3.2\" widget=\"Text value\"/>\n    <field label=\"Speed / Duplex\" widget=\"Text value\"/>\n    <field label=\"Cable Length\" object=\"ethCableLength\" oid=\".1.3.6.1.4.1.14125.123.1.1.5.6.1.5.2\" widget=\"Text value\"/>\n  </section>\n  <section text=\"Performance ( Mbps )\" columns=\"full\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"matrix\">\n    <table object=\"wirelessStatsTxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.30\"/>\n    <table object=\"wirelessStatsRxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.31\"/>\n  </section>\n  <section text=\"LAN Performance ( Mbps )\" columns=\"full\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"matrix\">\n    <table object=\"ethernetTxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.2.1.29\"/>\n    <table object=\"ethernetRxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.2.1.30\"/>\n  </section>\n  <section text=\"Wireless\" columns=\"full\" poll=\"30s\" page=\"Quick Start\" parent=\"Quick Start\" tab=\"Summary\" layout=\"matrix\">\n    <table object=\"wirelessRadioStatus\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.33\"/>\n    <table object=\"wirelessStatsAthMACAddress\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.36\"/>\n    <table object=\"wirelessLinktype\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.35\"/>\n    <table object=\"wirelessRadioMode\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.2\"/>\n    <table object=\"wirelessBandwidth\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.7\"/>\n    <table object=\"wirelessSSID\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.3\"/>\n    <table object=\"wirelessChannel\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.9\"/>\n    <table object=\"wirelessActiveChannel\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.23\"/>\n    <table object=\"wirelessSecurityEncryption\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.16\"/>\n    <table object=\"wirelessStatsRTXPercent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.37\"/>\n    <table object=\"wirelessStatsRemotePartners\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.3\"/>\n  </section>\n  <section text=\"Properties\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Wireless\" parent=\"Radio 1\" tab=\"Properties\" layout=\"form\">\n    <field label=\"Status\" object=\"wirelessRadioStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.33.2\" widget=\"Dropdown\"/>\n    <field label=\"Country\" object=\"wirelessCountry\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.4.2\" widget=\"Dropdown\"/>\n    <field label=\"Link Type\" object=\"wirelessLinktype\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.35.2\" widget=\"Dropdown\"/>\n    <field label=\"Radio Mode\" object=\"wirelessRadioMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.2.2\" widget=\"Dropdown\"/>\n    <field label=\"SSID\" object=\"wirelessSSID\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.3.2\" widget=\"Text input\"/>\n    <field label=\"Maximum SUs\" object=\"wirelessMaximumSUs\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.37.2\" widget=\"Text input\" min=\"1\" max=\"32\"/>\n    <field label=\"Bandwidth\" object=\"wirelessBandwidth\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.7.2\" widget=\"Dropdown\"/>\n    <field label=\"Configured Channel\" object=\"wirelessChannel\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.9.2\" widget=\"Dropdown\"/>\n    <field label=\"Supported Bandwidths\" object=\"wirelessSupportedBandwidths\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.6.2\" widget=\"Text value\"/>\n    <field label=\"Supported Channels\" object=\"wirelessSupportedChannels\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.8.2\" widget=\"Text value\"/>\n    <field label=\"Active Channel\" widget=\"Text value\"/>\n    <field label=\"Encryption\" object=\"wirelessSecurityEncryption\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.16.2\" widget=\"Dropdown\"/>\n    <field label=\"Key\" widget=\"Text input\" min=\"8\" max=\"63\"/>\n    <field label=\"Network Secret\" widget=\"Text value\"/>\n    <field label=\"OFDMA\" widget=\"Text input\"/>\n    <field label=\"Distance\" object=\"wirelessDistance\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.20.2\" widget=\"Text input\"/>\n    <field label=\"Intra Cell Blocking\" object=\"wirelessIntracellBlocking\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.36.2\" widget=\"Dropdown\"/>\n    <field label=\"DL/UL Ratio\" object=\"wirelessDlUlRatio\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.57.2\" widget=\"Dropdown\"/>\n  </section>\n  <section text=\"DDRS/ATPC\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Wireless\" parent=\"Radio 1\" tab=\"DDRS/ATPC\" layout=\"form\">\n    <field label=\"Radio Mode\" object=\"wirelessRadioMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.2.2\" widget=\"Text value\"/>\n    <field label=\"DDRS Status\" object=\"linkProfileDDRSStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.3.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Spatial Stream\" object=\"linkProfileSpatialStream\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.4.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Modulation Index\" object=\"linkProfileTxRate\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.9.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Min. Modulation Index\" object=\"linkProfileDDRSMinRate\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.5.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Max. Modulation Index\" object=\"linkProfileDDRSMaxRate\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.6.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Max. Data Rate - Single Stream\" object=\"linkProfileDDRSMaxSingleRate\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.17.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Max. Data Rate - Dual Stream\" object=\"linkProfileDDRSMaxDualRate\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.18.2.1\" widget=\"Dropdown\"/>\n    <field label=\"ATPC Status\" object=\"linkProfileATPCStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.11.2.1\" widget=\"Dropdown\"/>\n    <field label=\"Transmit Power\" object=\"linkProfilePower\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.2.1.12.2.1\" widget=\"Text input\"/>\n    <field label=\"Country\" object=\"wirelessCountry\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.4.2\" widget=\"Text value\"/>\n    <field label=\"Maximum EIRP\" object=\"wirelessMaximumEIRP\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.30.2\" widget=\"Text input\"/>\n    <field label=\"Antenna Gain\" object=\"wirelessAntennaGain\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.24.2\" widget=\"Text input\" units=\"dBi\"/>\n    <field label=\"Connectorized Antenna Gain\" widget=\"Text input\"/>\n  </section>\n  <section text=\"DCS\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Wireless\" parent=\"Radio 1\" tab=\"DCS\" layout=\"form\" hideWhenEmpty=\"true\">\n    <field label=\"Radio Mode\" object=\"wirelessRadioMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.2.2\" widget=\"Text value\"/>\n    <field label=\"DCS Status\" object=\"dcsStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.3.1.2.2\" widget=\"Dropdown\"/>\n    <field label=\"RTX Threshold\" object=\"dcsThreshold\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.3.1.3.2\" widget=\"Text input\"/>\n    <field label=\"Background Scan\" object=\"dcsBackgroundScan\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.3.1.11.2\" widget=\"Dropdown\"/>\n  </section>\n  <section text=\"DFS\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Wireless\" parent=\"Radio 1\" tab=\"DFS\" layout=\"form\" hideWhenEmpty=\"true\">\n    <field label=\"Radio Mode\" object=\"wirelessRadioMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.2.2\" widget=\"Text value\"/>\n    <field label=\"Status\" object=\"wirelessDFSStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.49.2\" widget=\"Dropdown\"/>\n  </section>\n  <section text=\"Shaping\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Wireless\" parent=\"Radio 1\" tab=\"Shaping\" layout=\"form\">\n    <field label=\"Radio Mode\" object=\"wirelessRadioMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.2.2\" widget=\"Text value\"/>\n    <field label=\"Traffic Shaping\" object=\"wirelessTrafficShaping\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.26.2\" widget=\"Dropdown\"/>\n    <field label=\"Incoming Traffic Limit\" object=\"wirelessDownlinkLimit\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.12.2\" widget=\"Text input\"/>\n    <field label=\"Outgoing Traffic Limit\" object=\"wirelessUplinkLimit\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.11.2\" widget=\"Text input\"/>\n  </section>\n  <section text=\"Properties\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Wireless\" parent=\"2.4 GHz Radio\" tab=\"Properties\" layout=\"form\">\n    <field label=\"Status\" object=\"wirelessRadioStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.33.1\" widget=\"Dropdown\"/>\n    <field label=\"Radio Mode\" widget=\"Text value\"/>\n    <field label=\"SSID\" object=\"wirelessSSID\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.3.1\" widget=\"Text input\"/>\n    <field label=\"Country\" object=\"wirelessCountry\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.4.1\" widget=\"text\"/>\n    <field label=\"Bandwidth\" object=\"wirelessBandwidth\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.7.1\" widget=\"Dropdown\"/>\n    <field label=\"Configured Channel\" object=\"wirelessChannel\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.9.1\" widget=\"Dropdown\"/>\n    <field label=\"Supported Bandwidths\" object=\"wirelessSupportedBandwidths\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.6.1\" widget=\"Text value\"/>\n    <field label=\"Supported Channels\" object=\"wirelessSupportedChannels\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.8.1\" widget=\"Text value\"/>\n    <field label=\"Active Channel\" widget=\"Text value\"/>\n    <field label=\"Encryption\" object=\"wirelessSecurityEncryption\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.16.1\" widget=\"Dropdown\"/>\n    <field label=\"Key\" widget=\"Text input\" min=\"8\" max=\"63\"/>\n  </section>\n  <section text=\"General\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Management\" parent=\"System\" tab=\"General\" layout=\"form\">\n    <field label=\"Local Time\" widget=\"Text value\"/>\n    <field label=\"Timezone\" object=\"ntpTimeZone\" oid=\".1.3.6.1.4.1.14125.123.1.2.6.3\" widget=\"Dropdown\"/>\n  </section>\n  <section text=\"Logging\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Management\" parent=\"System\" tab=\"Logging\" layout=\"form\">\n    <field label=\"Server IP Address\" object=\"syslogServerIP\" oid=\".1.3.6.1.4.1.14125.123.1.2.10.1\" widget=\"Text input\"/>\n    <field label=\"Server Port\" object=\"syslogServerPort\" oid=\".1.3.6.1.4.1.14125.123.1.2.10.2\" widget=\"Text input\"/>\n    <field label=\"Status\" object=\"tempLogStatus\" oid=\".1.3.6.1.4.1.14125.123.1.2.10.3\" widget=\"Dropdown\"/>\n    <field label=\"Interval\" object=\"tempLogInterval\" oid=\".1.3.6.1.4.1.14125.123.1.2.10.4\" widget=\"Text input\"/>\n  </section>\n  <section text=\"New section\" columns=\"2\" poll=\"30s\" page=\"Management\" parent=\"System\" tab=\"Logging\">\n  </section>\n  <section text=\"Location\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Management\" parent=\"System\" tab=\"Location\" layout=\"form\">\n    <field label=\"BTS ID\" object=\"wirelessCustomerName\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.14.1\" widget=\"Text input\"/>\n    <field label=\"Site ID\" object=\"sysInfoLocation\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.2\" widget=\"Text input\"/>\n    <field label=\"Email\" object=\"sysInfoEmail\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.8\" widget=\"Text input\"/>\n    <field label=\"Phone Number\" object=\"sysInfoContact\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.3\" widget=\"Text input\"/>\n  </section>\n  <section text=\"GPS\" columns=\"2\" poll=\"30s\" page=\"Management\" parent=\"System\" tab=\"GPS\" layout=\"form\">\n    <field label=\"Latitude\" object=\"sysInfoGeolat\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.5\" widget=\"Text value\"/>\n    <field label=\"Longitude\" object=\"sysInfoGeolong\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.6\" widget=\"Text value\"/>\n    <field label=\"Elevation\" object=\"sysInfoGeoAltitude\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.15\" widget=\"Text value\"/>\n    <field label=\"Time\" object=\"sysInfoGeoTime\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.25\" widget=\"Text value\"/>\n    <field label=\"Satellite Count\" object=\"sysInfoSatellite\" oid=\".1.3.6.1.4.1.14125.123.1.2.2.12\" widget=\"Text value\"/>\n  </section>\n  <section text=\"Passwords\" columns=\"2\" poll=\"30s\" page=\"Management\" parent=\"Services\" tab=\"Passwords\" layout=\"form\">\n    <field label=\"Admin Password\" widget=\"Text value\"/>\n    <field label=\"User Password\" widget=\"Text value\"/>\n    <field label=\"Installer Password\" widget=\"Text value\"/>\n  </section>\n  <section text=\"SSH\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Management\" parent=\"Services\" tab=\"SSH\" layout=\"form\">\n    <field label=\"SSH Status\" object=\"sshStatus\" oid=\".1.3.6.1.4.1.14125.123.1.2.12.4\" widget=\"Text input\"/>\n  </section>\n  <section text=\"SNMP\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Management\" parent=\"Services\" tab=\"SNMP\" layout=\"form\">\n    <field label=\"Version\" object=\"snmpVersion\" oid=\".1.3.6.1.4.1.14125.123.1.2.13.2\" widget=\"Dropdown\"/>\n    <field label=\"Read Password\" widget=\"Text value\"/>\n    <field label=\"Read Write Password\" widget=\"Text value\"/>\n    <field label=\"Status\" object=\"snmpV3Status\" oid=\".1.3.6.1.4.1.14125.123.1.2.13.7\" widget=\"Dropdown\"/>\n    <field label=\"Security Name\" widget=\"Text value\"/>\n    <field label=\"Security Level\" widget=\"Text value\"/>\n    <field label=\"Auth Passphrase\" widget=\"Text value\"/>\n    <field label=\"Auth Protocol\" widget=\"Text value\"/>\n    <field label=\"Privacy Passphrase\" widget=\"Text value\"/>\n    <field label=\"Privacy Protocol\" widget=\"Text value\"/>\n  </section>\n  <section text=\"IP Configuration\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"IP Configuration\" tab=\"5 GHz Radio\" layout=\"form\">\n    <field label=\"Address Type\" object=\"networkAddressType\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.1\" widget=\"Dropdown\"/>\n    <field label=\"IP Address\" object=\"networkIPAddress\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.2\" widget=\"Text input\"/>\n    <field label=\"Subnet Mask\" object=\"networkNetMask\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.3\" widget=\"Text input\"/>\n    <field label=\"Gateway\" object=\"networkGateway\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.4\" widget=\"Text input\"/>\n    <field label=\"IP Address (IPv6)\" object=\"networkIPv6IPAddress\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.15\" widget=\"Text input\"/>\n    <field label=\"Gateway (IPv6)\" object=\"networkIPv6Gateway\" oid=\".1.3.6.1.4.1.14125.123.1.1.2.17\" widget=\"Text input\"/>\n  </section>\n  <section text=\"IP Configuration (2.4 GHz)\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"IP Configuration\" tab=\"2.4 GHz Radio\" layout=\"form\">\n    <field label=\"IP Address\" object=\"network24IPAddress\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.5.1\" widget=\"Text input\"/>\n    <field label=\"Subnet Mask\" object=\"network24NetMask\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.5.2\" widget=\"Text input\"/>\n  </section>\n  <section text=\"RADIUS\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"RADIUS\" tab=\"RADIUS\" layout=\"form\">\n    <field label=\"Status\" object=\"radiusStatus\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.1\" widget=\"Dropdown\"/>\n    <field label=\"Primary Server\" object=\"radiusPrimaryServer\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.2\" widget=\"Text input\"/>\n    <field label=\"Primary Server Port\" object=\"radiusPrimaryPort\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.3\" widget=\"Text input\"/>\n    <field label=\"Primary Shared Secret\" widget=\"Text value\"/>\n    <field label=\"Secondary Server\" object=\"radiusSecondaryServer\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.5\" widget=\"Text input\"/>\n    <field label=\"Secondary Server Port\" object=\"radiusSecondaryPort\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.6\" widget=\"Text input\"/>\n    <field label=\"Secondary Shared Secret\" widget=\"Text value\"/>\n    <field label=\"Reauthentication Time\" object=\"radiusAuthenticationTime\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.8\" widget=\"Text input\"/>\n    <field label=\"Retry Time\" object=\"radiusRetryTime\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.9\" widget=\"Text input\"/>\n    <field label=\"Retry Count\" object=\"radiusRetryCount\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.10\" widget=\"Text input\"/>\n    <field label=\"Retry Count Period\" object=\"radiusRetryCountPeriod\" oid=\".1.3.6.1.4.1.14125.123.1.1.3.11\" widget=\"Text input\"/>\n  </section>\n  <section text=\"LAN 1\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"Ethernet\" tab=\"LAN 1\" layout=\"form\">\n    <field label=\"Speed / Duplex\" object=\"ethMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.5.6.1.2.1\" widget=\"Dropdown\"/>\n    <field label=\"MTU\" object=\"ethMtu\" oid=\".1.3.6.1.4.1.14125.123.1.1.5.6.1.4.1\" widget=\"Text input\" min=\"1500\" max=\"9000\"/>\n  </section>\n  <section text=\"VLAN\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"VLAN\" tab=\"Radio 1\" layout=\"form\">\n    <field label=\"Mgmt VLAN ID\" object=\"vlanTblMgmtId\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.11.1\" widget=\"Text input\" min=\"1\" max=\"4094\"/>\n    <field label=\"Mode\" object=\"vlanTblMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.3.1\" widget=\"Dropdown\"/>\n    <field label=\"Access VLAN ID\" object=\"vlanTblAccessId\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.4.1\" widget=\"Text input\" min=\"1\" max=\"4094\"/>\n    <field label=\"Trunk Option\" object=\"vlanTblTrunkOption\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.5.1\" widget=\"Dropdown\"/>\n    <field label=\"Trunk VLAN ID\" object=\"vlanTblTrunkId\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.6.1\" widget=\"Text input\" min=\"1\" max=\"4094\"/>\n    <field label=\"Trunk VLAN ID Delete\" object=\"vlanTblTrunkIdDelete\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.7.1\" widget=\"Text input\" min=\"1\" max=\"4094\"/>\n    <field label=\"SVLAN Priority\" object=\"vlanTblSVlanPriority\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.14.1\" widget=\"Text input\" min=\"0\" max=\"7\"/>\n    <field label=\"SVLAN ID\" object=\"vlanTblSvlanId\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.8.1\" widget=\"Text input\" min=\"1\" max=\"4094\"/>\n    <field label=\"SVLAN EtherType\" object=\"vlanTblSVlanEtherType\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.9.1\" widget=\"Dropdown\"/>\n    <field label=\"CVLAN Priority\" object=\"vlanTblCVlanPriority\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.16.1\" widget=\"Text input\" min=\"0\" max=\"7\"/>\n    <field label=\"CVLAN ID\" object=\"vlanTblCvlanId\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.17.1\" widget=\"Text input\" min=\"1\" max=\"4094\"/>\n    <field label=\"CVLAN EtherType\" object=\"vlanTblCVlanEtherType\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.15.1\" widget=\"Dropdown\"/>\n  </section>\n  <section text=\"LAN 2\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"Ethernet\" tab=\"LAN 2\" layout=\"form\">\n    <field label=\"Speed / Duplex\" object=\"ethMode\" oid=\".1.3.6.1.4.1.14125.123.1.1.5.6.1.2.2\" widget=\"Dropdown\"/>\n    <field label=\"MTU\" object=\"ethMtu\" oid=\".1.3.6.1.4.1.14125.123.1.1.5.6.1.4.2\" widget=\"Text input\" min=\"1500\" max=\"9000\"/>\n  </section>\n  <section text=\"Server\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"DHCP / Leases\" tab=\"Server\" layout=\"form\">\n    <field label=\"DHCP Server\" object=\"dhcpServer\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.1\" widget=\"Dropdown\"/>\n    <field label=\"Start IPv4 Address\" object=\"dhcpStartIP\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.2\" widget=\"Text input\"/>\n    <field label=\"End IPv4 Address\" object=\"dhcpEndIP\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.3\" widget=\"Text input\"/>\n    <field label=\"Lease Time\" object=\"dhcpLeaseTime\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.4\" widget=\"Text input\"/>\n  </section>\n  <section text=\"2.4 GHz Radio\" columns=\"2\" poll=\"30s\" write=\"apply\" page=\"Network\" parent=\"DHCP / Leases\" tab=\"2.4 GHz Radio\" layout=\"form\">\n    <field label=\"DHCP Server\" object=\"dhcp24Server\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.5.3\" widget=\"Dropdown\"/>\n    <field label=\"Start IP Address\" object=\"dhcp24StartIP\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.5.4\" widget=\"Text input\"/>\n    <field label=\"End IP Address\" object=\"dhcp24EndIP\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.5.5\" widget=\"Text input\"/>\n    <field label=\"Lease Time\" object=\"dhcp24LeaseTime\" oid=\".1.3.6.1.4.1.14125.123.1.1.6.5.6\" widget=\"Text input\"/>\n  </section>\n  <section text=\"Link\" columns=\"full\" poll=\"30s\" page=\"Monitor\" parent=\"Radio 1 Statistics\" tab=\"Link\" layout=\"table\">\n    <table object=\"assocRadioIndex\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.1\"/>\n    <table object=\"assocMAC\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.3\"/>\n    <table object=\"assocIP\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.4\"/>\n    <table object=\"assocLinkUptime\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.52\"/>\n    <table object=\"assocRemoteCustomername\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.29\"/>\n    <table object=\"assocLocalLat\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.7\"/>\n    <table object=\"assocLocalLong\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.8\"/>\n    <table object=\"assocRemoteLat\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.5\"/>\n    <table object=\"assocRemoteLong\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.6\"/>\n    <table object=\"assocTxRate\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.10\"/>\n    <table object=\"assocRxRate\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.9\"/>\n    <table object=\"assocTxTput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.12\"/>\n    <table object=\"assocRxTput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.11\"/>\n    <table object=\"assocLocalSignalA1\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.35\"/>\n    <table object=\"assocLocalSignalA2\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.36\"/>\n    <table object=\"assocRemoteSignalA1\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.37\"/>\n    <table object=\"assocRemoteSignalA2\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.38\"/>\n    <table object=\"assocLocalRTXPercent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.47\"/>\n    <table object=\"assocRemoteRTXPercent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.48\"/>\n    <table object=\"assocLocalTotalTxPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.43\"/>\n    <table object=\"assocLocalTotalRxPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.44\"/>\n    <table object=\"assocRemoteTotalTxPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.45\"/>\n    <table object=\"assocRemoteTotalRxPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.46\"/>\n    <table object=\"assocLocalModulationScheme\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.65\"/>\n    <table object=\"assocRemoteModulationScheme\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.66\"/>\n    <table object=\"assocTxDropBytes\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.81\"/>\n    <table object=\"assocRxDropBytes\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.82\"/>\n    <table object=\"assocTxDropPkts\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.76\"/>\n    <table object=\"assocRxDropPkts\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.77\"/>\n    <table object=\"assocLocalChanUtil\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.75\"/>\n    <table object=\"assocRemoteChanUtil\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.74\"/>\n    <table object=\"assocLocalCPUUsage\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.72\"/>\n    <table object=\"assocRemoteCPUUsage\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.67\"/>\n    <table object=\"assocLocalMemoryUsage\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.73\"/>\n    <table object=\"assocRemoteMEMUsage\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.68\"/>\n    <table object=\"assocLocalSNRA1\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.13\"/>\n    <table object=\"assocLocalSNRA2\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.14\"/>\n    <table object=\"assocRemoteSNRA1\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.15\"/>\n    <table object=\"assocRemoteSNRA2\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.16\"/>\n    <table object=\"assocLocalNoiseFloor\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.26\"/>\n    <table object=\"assocRemoteNoiseFloor\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.27\"/>\n    <table object=\"assocLocalMinLatency\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.69\"/>\n    <table object=\"assocLocalAvgLatency\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.71\"/>\n    <table object=\"assocLocalMaxLatency\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.70\"/>\n  </section>\n  <section text=\"Interface\" columns=\"full\" poll=\"30s\" page=\"Monitor\" parent=\"Radio 1 Statistics\" tab=\"Interface\" layout=\"table\">\n    <table object=\"wirelessStatsRadioIndex\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.1\"/>\n    <table object=\"wirelessStatsMACAddress\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.2\"/>\n    <table object=\"wirelessStatsRemotePartners\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.3\"/>\n    <table object=\"wirelessStatsDataTxTotalPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.4\"/>\n    <table object=\"wirelessStatsDataRxTotalPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.5\"/>\n    <table object=\"wirelessStatsDataTxMulticastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.6\"/>\n    <table object=\"wirelessStatsDataRxMulticastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.7\"/>\n    <table object=\"wirelessStatsDataTxUnicastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.8\"/>\n    <table object=\"wirelessStatsDataRxUnicastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.9\"/>\n    <table object=\"wirelessStatsDataTxBroadcastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.32\"/>\n    <table object=\"wirelessStatsDataRxBroadcastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.33\"/>\n    <table object=\"wirelessStatsMgmtTxPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.10\"/>\n    <table object=\"wirelessStatsMgmtRxPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.11\"/>\n    <table object=\"wirelessStatsMgmtTxBeacons\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.12\"/>\n    <table object=\"wirelessStatsMgmtRxBeacons\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.13\"/>\n    <table object=\"wirelessStatsMgmtAuthReqSent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.14\"/>\n    <table object=\"wirelessStatsMgmtAuthReqRecv\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.15\"/>\n    <table object=\"wirelessStatsMgmtAuthConfirm\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.16\"/>\n    <table object=\"wirelessStatsMgmtDeAuthReqSent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.18\"/>\n    <table object=\"wirelessStatsMgmtAuthReject\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.17\"/>\n    <table object=\"wirelessStatsMgmtDeAuthReqRecv\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.19\"/>\n    <table object=\"wirelessStatsMgmtAuthResultLast\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.20\"/>\n    <table object=\"wirelessStatsMgmtAssocReqSent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.21\"/>\n    <table object=\"wirelessStatsMgmtAssocReqRecv\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.22\"/>\n    <table object=\"wirelessStatsMgmtAssocConfirm\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.23\"/>\n    <table object=\"wirelessStatsMgmtAssocReject\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.24\"/>\n    <table object=\"wirelessStatsMgmtDeAssocReqSent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.25\"/>\n    <table object=\"wirelessStatsMgmtDeAssocReqRecv\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.26\"/>\n    <table object=\"wirelessStatsMgmtAssocResultLast\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.27\"/>\n    <table object=\"wirelessStatsTxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.30\"/>\n    <table object=\"wirelessStatsRxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.31\"/>\n    <table object=\"wirelessStatsCRCErrors\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.28\"/>\n    <table object=\"wirelessStatsFrameErrors\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.29\"/>\n    <table object=\"wirelessStatsTxPPS\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.34\"/>\n    <table object=\"wirelessStatsRxPPS\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.35\"/>\n    <table object=\"wirelessStatsOBSS\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.39\"/>\n    <table object=\"wirelessStatsChanUtil\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.38\"/>\n    <table object=\"wirelessStatsRTXPercent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.37\"/>\n    <table object=\"wirelessStatsNoResponse\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.44\"/>\n  </section>\n  <section text=\"Wireless\" columns=\"full\" poll=\"30s\" write=\"apply\" page=\"Other\" parent=\"Not on device UI\" tab=\"Wireless\" layout=\"table\">\n    <table object=\"wirelessCountry\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.1.1.1.4\"/>\n  </section>\n  <section text=\"VLAN\" columns=\"full\" poll=\"30s\" write=\"apply\" page=\"Other\" parent=\"Not on device UI\" tab=\"VLAN\" layout=\"table\">\n    <table object=\"vlanTblAccessId\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.4\"/>\n    <table object=\"vlanTblTrunkOption\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.5\"/>\n    <table object=\"vlanTblTrunkId\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.6\"/>\n    <table object=\"vlanTblTrunkIdDelete\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.7\"/>\n    <table object=\"vlanTblSvlanId\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.8\"/>\n    <table object=\"vlanTblSVlanEtherType\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.1.4.18.1.9\"/>\n  </section>\n  <section text=\"Graphs\" columns=\"full\" poll=\"300s\" page=\"Monitor\" parent=\"Radio 1 Statistics\" tab=\"Graphs\" layout=\"charts\">\n    <table object=\"wirelessStatsTxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.30\"/>\n    <table object=\"wirelessStatsRxThroughput\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.31\"/>\n    <table object=\"wirelessStatsDataTxTotalPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.4\"/>\n    <table object=\"wirelessStatsDataRxTotalPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.5\"/>\n    <table object=\"wirelessStatsDataTxUnicastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.8\"/>\n    <table object=\"wirelessStatsDataRxUnicastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.9\"/>\n    <table object=\"wirelessStatsDataTxMulticastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.6\"/>\n    <table object=\"wirelessStatsDataRxMulticastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.7\"/>\n    <table object=\"wirelessStatsDataTxBroadcastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.32\"/>\n    <table object=\"wirelessStatsDataRxBroadcastPackets\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.33\"/>\n    <table object=\"wirelessStatsCRCErrors\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.28\"/>\n    <table object=\"wirelessStatsFrameErrors\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.29\"/>\n    <table object=\"wirelessStatsRTXPercent\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.1.1.37\"/>\n    <table object=\"assocLocalSNRA1\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.13\"/>\n    <table object=\"assocLocalSNRA2\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.14\"/>\n    <table object=\"assocRemoteSNRA1\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.15\"/>\n    <table object=\"assocRemoteSNRA2\" widget=\"grid\" walk=\"bulk\" columns=\"auto\" oid=\".1.3.6.1.4.1.14125.123.1.3.3.1.16\"/>\n  </section>\n</screen>\n",
   "selectedObjects": [
     {
       "name": "vlanTblTvlanId",

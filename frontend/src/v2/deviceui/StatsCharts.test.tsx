@@ -54,6 +54,20 @@ describe('Monitor > Graphs', () => {
     render(<StatsCharts config={CONFIG} group="g1" fetcher={vi.fn().mockResolvedValue(EMPTY)} />);
     expect((await screen.findAllByText(/No history for this period yet/)).length).toBe(2);
   });
+  it('a chart with several parameters lets you pick which are drawn (one or several, all by default)', async () => {
+    render(<StatsCharts config={CONFIG} group="g1" fetcher={vi.fn().mockResolvedValue(EMPTY)} />);
+    const group = await screen.findByRole('group', { name: 'Throughput parameters' });
+    const [tx, rx] = Array.from(group.querySelectorAll('input')) as HTMLInputElement[];
+    expect(tx.checked && rx.checked).toBe(true);
+    expect(screen.queryByRole('group', { name: 'RTX parameters' })).toBeNull();   // a single-parameter chart has nothing to pick
+    fireEvent.click(tx);
+    expect(tx.checked).toBe(false);
+    expect(rx.checked).toBe(true);
+    fireEvent.click(rx);
+    expect(screen.getByText(/Select at least one parameter/)).toBeTruthy();
+    fireEvent.click(tx);
+    expect(screen.queryByText(/Select at least one parameter/)).toBeNull();
+  });
   it('a failed read says so', async () => {
     render(<StatsCharts config={CONFIG} group="g1" fetcher={vi.fn().mockRejectedValue(new Error('x'))} />);
     expect((await screen.findAllByText(/could not be loaded/)).length).toBe(2);

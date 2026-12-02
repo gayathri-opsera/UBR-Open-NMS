@@ -101,7 +101,10 @@ describe('built-in catalog (template independent)', () => {
   const h2 = require('../../src/live/statsHistory');
   test('targets cover the statistics rows and the links of both radios; old firmware root is used for 52619 units', () => {
     const t = h2.builtinTargets('1.3.6.1.4.1.14125.123');
-    expect(t.length).toBe(13 * 3 + 4 * 2 * 8);
+    expect(t.length).toBe(14 * 3 + 15 * 2 * 8);
+    expect(t.find((x) => x.param === 'wirelessStatsOBSS' && x.index === '2').oid).toBe('1.3.6.1.4.1.14125.123.1.3.1.1.39.2');
+    expect(t.find((x) => x.param === 'assocLocalAvgLatency' && x.index === '2.1').oid).toBe('1.3.6.1.4.1.14125.123.1.3.3.1.71.2.1');
+    expect(t.find((x) => x.param === 'assocRemoteMEMUsage' && x.index === '3.2').oid).toBe('1.3.6.1.4.1.14125.123.1.3.3.1.68.3.2');
     expect(t.find((x) => x.param === 'wirelessStatsTxThroughput' && x.index === '2').oid).toBe('1.3.6.1.4.1.14125.123.1.3.1.1.30.2');
     expect(t.find((x) => x.param === 'assocLocalSNRA1' && x.index === '3.1').oid).toBe('1.3.6.1.4.1.14125.123.1.3.3.1.13.3.1');
     expect(h2.builtinTargets('.1.3.6.1.4.1.52619')[0].oid.startsWith('1.3.6.1.4.1.52619.1.3.1.1.')).toBe(true);

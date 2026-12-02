@@ -244,14 +244,20 @@ const STATS_ROOT = '.1.3.6.1.4.1.14125.123';
 const OLD_ROOT = '.1.3.6.1.4.1.52619';   // older UBR650/655 firmware serves the same tree under this root (see oidAliases.js)
 /** Statistics table (one row per radio: 1 = 2.4 GHz, 2 = Radio 1, 3 = Radio 2) and link table columns; `rate` = counter → per-second rate. */
 const STATS_COLUMNS = [
-  ['wirelessStatsTxThroughput', 30], ['wirelessStatsRxThroughput', 31], ['wirelessStatsRTXPercent', 37],
+  ['wirelessStatsTxThroughput', 30], ['wirelessStatsRxThroughput', 31], ['wirelessStatsRTXPercent', 37], ['wirelessStatsOBSS', 39],
   ['wirelessStatsDataTxTotalPackets', 4, true], ['wirelessStatsDataRxTotalPackets', 5, true],
   ['wirelessStatsDataTxMulticastPackets', 6, true], ['wirelessStatsDataRxMulticastPackets', 7, true],
   ['wirelessStatsDataTxUnicastPackets', 8, true], ['wirelessStatsDataRxUnicastPackets', 9, true],
   ['wirelessStatsDataTxBroadcastPackets', 32, true], ['wirelessStatsDataRxBroadcastPackets', 33, true],
   ['wirelessStatsCRCErrors', 28, true], ['wirelessStatsFrameErrors', 29, true],
 ];
-const LINK_COLUMNS = [['assocLocalSNRA1', 13], ['assocLocalSNRA2', 14], ['assocRemoteSNRA1', 15], ['assocRemoteSNRA2', 16]];
+const LINK_COLUMNS = [
+  ['assocLocalSNRA1', 13], ['assocLocalSNRA2', 14], ['assocRemoteSNRA1', 15], ['assocRemoteSNRA2', 16],
+  // SkyPoint's graphs: latency, channel utilization, drop packets, CPU and memory of both ends of a link
+  ['assocLocalMinLatency', 69], ['assocLocalMaxLatency', 70], ['assocLocalAvgLatency', 71],
+  ['assocLocalChanUtil', 75], ['assocRemoteChanUtil', 74], ['assocTxDropPkts', 76], ['assocRxDropPkts', 77],
+  ['assocLocalCPUUsage', 72], ['assocRemoteCPUUsage', 67], ['assocLocalMemoryUsage', 73], ['assocRemoteMEMUsage', 68],
+];
 const STATS_ROWS = [1, 2, 3];
 const LINK_RADIOS = [2, 3];
 const LINKS_PER_RADIO = MAX_LINKS_BY_GET;
