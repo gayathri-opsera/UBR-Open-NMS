@@ -15,7 +15,14 @@ export type HistoryFetcher = (q: { group: string; range?: string; from?: string;
 /** Live stream: frequencies on offer (seconds), the one every chart starts with, and how many points a chart keeps (a rolling window). */
 export const LIVE_FREQUENCIES = [3, 5, 10];
 export const DEFAULT_LIVE_FREQ = 5;
-export const LIVE_MAX_POINTS = 61;   // like SkyPoint's live graphs (about 3 minutes at 3 s)
+export const LIVE_WINDOW_MS = 5 * 60_000;   // a live graph shows at most the last 5 minutes, whatever the frequency
+/** Readings newer than the window ending at `now` (older ones leave on the left). */
+export const trimLive = (points: [number, number][], now: number): [number, number][] => points.filter(([t]) => t >= now - LIVE_WINDOW_MS);
+/** x domain of a live graph: starts at its first reading (left edge) and fills to the right until it spans 5 minutes, then slides left with the newest reading. */
+export function liveDomain(first: number, latest: number): [number, number] {
+  const from = latest - first < LIVE_WINDOW_MS ? first : latest - LIVE_WINDOW_MS;
+  return [from, from + LIVE_WINDOW_MS];
+}
 export const SMOOTH_POINTS = 3;      // live values are plotted as a moving average of the last 3 readings
 const freqLabel = (s: number) => (s >= 60 ? `${s / 60} min` : `${s} s`);
 /** moving average of each point with the (up to) n-1 readings before it */
@@ -62,9 +69,10 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { char
     if (!isLive) return null;
     const series = Object.entries(live!.buffer ?? {}).filter(([k]) => chart.series.some((s) => s.param === k.slice(0, k.lastIndexOf('~'))))
       .map(([k, points]) => { const i = k.lastIndexOf('~'); return { param: k.slice(0, i), instance: k.slice(i + 1).replace(/-/g, '.'), points: smooth(points) }; });
-    const to = series.reduce((m, x) => Math.max(m, x.points[x.points.length - 1]?.[0] ?? 0), 0) || Date.now();
-    const first = series.reduce((m, x) => Math.min(m, x.points[0]?.[0] ?? to), to);
-    return { from: Math.max(first, to - LIVE_MAX_POINTS * live!.freq * 1000), to, bucketSeconds: live!.freq, source: 'live', samples: series.length, series };
+    const latest = series.reduce((m, x) => Math.max(m, x.points[x.points.length - 1]?.[0] ?? 0), 0) || Date.now();
+    const first = series.reduce((m, x) => Math.min(m, x.points[0]?.[0] ?? latest), latest);
+    const [from, to] = liveDomain(first, latest);
+    return { from, to, bucketSeconds: live!.freq, source: 'live', samples: series.length, series };
   }, [isLive, live, chart]);
   const shown = isLive ? liveData : data;
   // the parameters drawn: every one by default; the buttons next to the title switch each on or off (one or several)
@@ -145,6 +153,20 @@ export default function StatsCharts({ config, group, fetcher, liveFetcher }: { c
   const freqOf = (_id: string) => globalFreq;
   const lastAt = useRef<Record<string, number>>({});
 
+  // a graph that is not live (or whose frequency changed) forgets what it pulled: coming back to Live starts from an empty graph again
+  const liveKey = charts.filter((c) => rangeOf(c.id) === 'live').map((c) => c.id).join(',');
+  useEffect(() => {
+    setBuffers((prev) => {
+      const keep = liveKey ? liveKey.split(',') : [];
+      const gone = Object.keys(prev).filter((id) => !keep.includes(id));
+      if (!gone.length) return prev;
+      const next = { ...prev };
+      for (const id of gone) { delete next[id]; delete lastAt.current[id]; }
+      return next;
+    });
+  }, [liveKey]);
+  useEffect(() => { setBuffers({}); lastAt.current = {}; }, [liveFreq]);
+
   // one poller for the whole tab at the fastest frequency a live chart asks for; each chart keeps a reading only when its own frequency has passed
   const liveIds = charts.filter((c) => rangeOf(c.id) === 'live').map((c) => c.id);
   const minFreq = liveFetcher && liveIds.length ? Math.min(...liveIds.map(freqOf)) : 0;
@@ -173,7 +195,7 @@ export default function StatsCharts({ config, group, fetcher, liveFetcher }: { c
                 let any = false;
                 for (const [k, v] of Object.entries(s.values)) {
                   if (!params.has(k.slice(0, k.lastIndexOf('~')))) continue;
-                  buf[k] = [...(buf[k] ?? []), [s.ts, v] as [number, number]].slice(-LIVE_MAX_POINTS);
+                  buf[k] = trimLive([...(buf[k] ?? []), [s.ts, v] as [number, number]], s.ts);
                   any = true;
                 }
                 if (any) { next[c.id] = buf; lastAt.current[c.id] = s.ts; }

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import StatsCharts from './StatsCharts';
+import StatsCharts, { LIVE_WINDOW_MS, liveDomain, trimLive } from './StatsCharts';
 import type { UiChartsConfig } from '../../api/uiBuilder.api';
 
 const CONFIG: UiChartsConfig = { row: '2', charts: [
@@ -135,5 +135,30 @@ import { smooth } from './StatsCharts';
 describe('live smoothing', () => {
   it('plots each point as the average of itself and the two readings before it', () => {
     expect(smooth([[1, 0], [2, 6], [3, 3], [4, 9]])).toEqual([[1, 0], [2, 3], [3, 3], [4, 6]]);
+  });
+});
+
+describe('live window', () => {
+  it('starts at the first reading (left edge), fills to the right over 5 minutes, then slides left', () => {
+    expect(liveDomain(1_000, 1_000)).toEqual([1_000, 1_000 + LIVE_WINDOW_MS]);
+    expect(liveDomain(1_000, 1_000 + 120_000)).toEqual([1_000, 1_000 + LIVE_WINDOW_MS]);
+    const latest = 1_000 + LIVE_WINDOW_MS + 30_000;
+    expect(liveDomain(1_000, latest)).toEqual([latest - LIVE_WINDOW_MS, latest]);
+  });
+  it('keeps only the last 5 minutes of readings', () => {
+    const now = 10 * LIVE_WINDOW_MS;
+    expect(trimLive([[now - LIVE_WINDOW_MS - 1, 1], [now - LIVE_WINDOW_MS, 2], [now, 3]], now)).toEqual([[now - LIVE_WINDOW_MS, 2], [now, 3]]);
+  });
+  it('a graph taken off Live and back starts from an empty graph', async () => {
+    let t = 1_000_000;
+    const live = vi.fn().mockImplementation(async () => ({ ts: (t += 5000), values: { 'tx~2': 1, 'rx~2': 2 } }));
+    render(<StatsCharts config={CONFIG} group="g1" fetcher={vi.fn().mockResolvedValue(EMPTY)} liveFetcher={live} />);
+    const sel = screen.getByLabelText('Universal live frequency') as HTMLSelectElement;
+    await act(async () => { fireEvent.change(sel, { target: { value: 'live-5' } }); });
+    await waitFor(() => expect(document.querySelector('[data-chart="tp"] .dv-chart-foot')).not.toBeNull());
+    await act(async () => { fireEvent.click(document.querySelector('[data-chart="tp"] button[aria-pressed="false"]:not(:first-child)') as HTMLElement); });
+    await act(async () => { fireEvent.click(document.querySelector('[data-chart="tp"] .dv-chart-ranges button') as HTMLElement); });   // Live again
+    expect(document.querySelector('[data-chart="tp"] .dv-chart-foot')).toBeNull();
+    expect(screen.getAllByText(/Waiting for the first readings/).length).toBeGreaterThan(0);
   });
 });
