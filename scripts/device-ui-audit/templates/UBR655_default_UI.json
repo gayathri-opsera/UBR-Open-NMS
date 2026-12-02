@@ -8981,7 +8981,13 @@
                 "param": "wirelessStatsRxThroughput",
                 "label": "Rx"
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "latency",
@@ -9004,7 +9010,13 @@
                 "label": "Max",
                 "perLink": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "rtx",
@@ -9016,7 +9028,13 @@
                 "param": "wirelessStatsRTXPercent",
                 "label": "RTX %"
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "chanutil",
@@ -9034,7 +9052,13 @@
                 "label": "Remote",
                 "perLink": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "dropframes",
@@ -9052,7 +9076,13 @@
                 "label": "Remote (UL)",
                 "perLink": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "interference",
@@ -9064,7 +9094,13 @@
                 "param": "wirelessStatsOBSS",
                 "label": "Interference"
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "cpu",
@@ -9082,7 +9118,13 @@
                 "label": "Remote",
                 "perLink": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "memory",
@@ -9100,7 +9142,13 @@
                 "label": "Remote",
                 "perLink": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "packets",
@@ -9118,7 +9166,13 @@
                 "label": "Rx",
                 "rate": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "unicast",
@@ -9136,7 +9190,13 @@
                 "label": "Rx",
                 "rate": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "multicast",
@@ -9154,7 +9214,13 @@
                 "label": "Rx",
                 "rate": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "broadcast",
@@ -9172,7 +9238,13 @@
                 "label": "Rx",
                 "rate": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "errors",
@@ -9190,7 +9262,13 @@
                 "label": "Frame errors",
                 "rate": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "snr",
@@ -9218,7 +9296,13 @@
                 "label": "Remote A2",
                 "perLink": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           }
         ]
       },
@@ -9692,7 +9776,13 @@
                 "param": "wirelessStatsRxThroughput",
                 "label": "Rx"
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "latency",
@@ -9715,7 +9805,13 @@
                 "label": "Max",
                 "perLink": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "rtx",
@@ -9727,7 +9823,13 @@
                 "param": "wirelessStatsRTXPercent",
                 "label": "RTX %"
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "chanutil",
@@ -9745,7 +9847,13 @@
                 "label": "Remote",
                 "perLink": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "dropframes",
@@ -9763,7 +9871,13 @@
                 "label": "Remote (UL)",
                 "perLink": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "interference",
@@ -9775,7 +9889,13 @@
                 "param": "wirelessStatsOBSS",
                 "label": "Interference"
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "cpu",
@@ -9793,7 +9913,13 @@
                 "label": "Remote",
                 "perLink": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "memory",
@@ -9811,7 +9937,13 @@
                 "label": "Remote",
                 "perLink": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "packets",
@@ -9829,7 +9961,13 @@
                 "label": "Rx",
                 "rate": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "unicast",
@@ -9847,7 +9985,13 @@
                 "label": "Rx",
                 "rate": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "multicast",
@@ -9865,7 +10009,13 @@
                 "label": "Rx",
                 "rate": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "broadcast",
@@ -9883,7 +10033,13 @@
                 "label": "Rx",
                 "rate": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "errors",
@@ -9901,7 +10057,13 @@
                 "label": "Frame errors",
                 "rate": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           },
           {
             "id": "snr",
@@ -9929,7 +10091,13 @@
                 "label": "Remote A2",
                 "perLink": true
               }
-            ]
+            ],
+            "export": {
+              "formats": [
+                "csv",
+                "xlsx"
+              ]
+            }
           }
         ]
       },

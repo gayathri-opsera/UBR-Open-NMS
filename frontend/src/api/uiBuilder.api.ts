@@ -4,7 +4,7 @@ import type { MibObjectSummary } from './productDefinitions.api';
 export type { MibObjectSummary };
 
 /** one history chart: its series read the fields of the section by parameter name; `rate` = the device counter is stored as a per-second rate; `perLink` = one line per link (instance row 'radio.link') */
-export interface UiChartDef { id: string; title: string; unit?: string; decimals?: number; series: { param: string; label: string; rate?: boolean; perLink?: boolean }[] }
+export interface UiChartDef { id: string; title: string; unit?: string; decimals?: number; /** per-graph export of the stored data; absent = no export buttons */ export?: { formats: ('csv' | 'xlsx')[] }; series: { param: string; label: string; rate?: boolean; perLink?: boolean }[] }
 export interface UiChartsConfig { row: string; charts: UiChartDef[] }
 
 export interface UiDescriptorField {

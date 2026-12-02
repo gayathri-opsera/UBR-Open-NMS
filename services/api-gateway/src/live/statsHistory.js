@@ -182,13 +182,14 @@ async function store(deviceId, groupId, metrics, ts) {
  * The history of a device. Samples are read by device + metric, not by chart group: a metric is `param~instance`, so the history
  * survives a template change (new group ids) or a re-provision. `groupId` is accepted for compatibility and not used.
  */
-async function queryHistory({ deviceId, groupId, range, from, to, params }, nowMs = Date.now()) {
+async function queryHistory({ deviceId, groupId, range, from, to, params, full }, nowMs = Date.now()) {
   const r = resolveRange({ range, from, to }, nowMs);
   if (!r) return { error: 'BAD_RANGE' };
   const d = db();
   if (!d) return { error: 'NO_DATABASE' };
   const raw = r.from >= nowMs - RAW_QUERY_MS;
-  const bucketMs = pickBucket(r.to - r.from, raw ? 60_000 : HOUR_MS);
+  // full (export): every stored sample at its own resolution (1 minute raw, 1 hour hourly), not thinned to MAX_POINTS
+  const bucketMs = full ? (raw ? 60_000 : HOUR_MS) : pickBucket(r.to - r.from, raw ? 60_000 : HOUR_MS);
   const docs = raw
     ? await d.collection(RAW_COL).find({ d: deviceId, ts: { $gte: new Date(r.from), $lte: new Date(r.to) } }, { projection: { ts: 1, v: 1 } }).sort({ ts: 1 }).toArray()
     : await d.collection(HOURLY_COL).find({ d: deviceId, h: { $gte: new Date(Math.floor(r.from / HOUR_MS) * HOUR_MS), $lte: new Date(r.to) } }, { projection: { h: 1, sum: 1, cnt: 1 } }).sort({ h: 1 }).toArray();

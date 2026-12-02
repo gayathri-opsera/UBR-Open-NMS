@@ -173,3 +173,10 @@
 /* Monitor > Graphs: average / peak of each drawn parameter */
 .dv-root .dv-chart-avg { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 6px 4px 2px; font-size: 12px; color: #333; border-top: 1px solid #e3e6ea; }
 .dv-root .dv-chart-avg b { font-weight: 600; }
+
+.dv-root .dv-export button { font-size: 13px; padding: 3px 12px; border: 1px solid #1b6ec2; background: #1b6ec2; color: #fff; border-radius: 3px; cursor: pointer; }
+.dv-root .dv-export button:disabled { opacity: .6; cursor: default; }
+
+.dv-root .dv-chart-export { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 2px 0; font-size: 12px; color: #555; }
+.dv-root .dv-chart-export button { font-size: 12px; padding: 1px 10px; border: 1px solid #1b6ec2; background: #fff; color: #1b6ec2; border-radius: 3px; cursor: pointer; }
+.dv-root .dv-chart-export button:disabled { opacity: .45; cursor: not-allowed; }

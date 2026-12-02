@@ -69,7 +69,7 @@ const SectionSchema = new mongoose.Schema({
   uiHideWhenEmpty: Boolean,
   /** 'matrix' layout: { columns: [{ index, label }], hideEmptyColumns } — one column per table row (radio), rows = the section's fields. */
   uiMatrix:      mongoose.Schema.Types.Mixed,
-  /** layout 'charts' (Monitor > Graphs): { row, charts:[{ id, title, unit?, decimals?, series:[{ param, label, rate?, perLink? }] }] } — history charts of the fields of this section */
+  /** layout 'charts' (Monitor > Graphs): { row, charts:[{ id, title, unit?, decimals?, export?:{ formats:['csv','xlsx'] } (per-graph data export buttons), series:[{ param, label, rate?, perLink? }] }] } — history charts of the fields of this section */
   uiCharts:      mongoose.Schema.Types.Mixed,
   fields:        [FieldSchema],
   order:         Number,

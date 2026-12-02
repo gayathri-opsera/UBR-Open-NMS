@@ -82,3 +82,29 @@ export function liveTicks(from: number, to: number, stepMs = 15_000): number[] {
   for (let t = Math.ceil(from / stepMs) * stepMs; t <= to; t += stepMs) out.push(t);
   return out;
 }
+
+const two = (n: number) => String(n).padStart(2, '0');
+/** "2026-12-03 14:05:00" (local time) */
+export const exportTime = (ms: number): string => { const d = new Date(ms); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`; };
+
+/** Every charted parameter of every chart as a table: Timestamp + one column per chart / parameter (/ link); one row per stored sample time. */
+export function exportTable(charts: UiChartDef[], data: HistoryData | null, row = ''): { header: string[]; rows: (string | number)[][] } {
+  const cols: { key: string; head: string }[] = [];
+  for (const c of charts) {
+    for (const l of chartLines(c, data, row)) if (l.key.slice(-1) !== '~') cols.push({ key: l.key, head: `${c.title}${c.unit ? ` (${c.unit})` : ''} - ${l.label}` });
+  }
+  const byTime = new Map<number, Record<string, number>>();
+  for (const x of data?.series ?? []) {
+    const key = `${x.param}~${x.instance}`;
+    if (!cols.some((c) => c.key === key)) continue;
+    for (const [t, v] of x.points) { const r = byTime.get(t) ?? {}; r[key] = v; byTime.set(t, r); }
+  }
+  const times = [...byTime.keys()].sort((a, b) => a - b);
+  return { header: ['Timestamp', ...cols.map((c) => c.head)], rows: times.map((t) => [exportTime(t), ...cols.map((c) => { const v = byTime.get(t)![c.key]; return v === undefined ? '' : Math.round(v * 1e6) / 1e6; })]) };
+}
+
+/** RFC 4180 CSV (quotes cells with comma, quote or line break). */
+export function toCsv(header: string[], rows: (string | number)[][]): string {
+  const cell = (v: string | number) => { const t = String(v); return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  return [header, ...rows].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { HistoryData } from '../../api/nodeView.api';
 import type { UiChartDef } from '../../api/uiBuilder.api';
-import { RANGE_OPTIONS, bucketLabel, chartLines, chartRows, tickLabel } from './statsChartsModel';
+import { RANGE_OPTIONS, bucketLabel, chartLines, chartRows, exportTable, tickLabel, toCsv } from './statsChartsModel';
 
 const data = (series: HistoryData['series']): HistoryData => ({ from: 0, to: 1, bucketSeconds: 300, source: 'raw', samples: 3, series });
 const THROUGHPUT: UiChartDef = { id: 'tp', title: 'Throughput', series: [{ param: 'tx', label: 'Tx' }, { param: 'rx', label: 'Rx' }] };
@@ -57,5 +57,20 @@ describe('labels', () => {
     const t = new Date(2026, 10, 25, 14, 5).getTime();
     expect(tickLabel(t, 3600_000)).toBe('14:05');
     expect(tickLabel(t, 30 * 86400_000)).toBe('Nov 25');
+  });
+});
+
+describe('export', () => {
+  const charts = [{ id: 'tp', title: 'Throughput', unit: 'Mbps', series: [{ param: 'tx', label: 'Tx' }, { param: 'rx', label: 'Rx' }] }, { id: 'lat', title: 'Latency', unit: 'ms', series: [{ param: 'lat', label: 'Avg', perLink: true }] }];
+  const d = data([{ param: 'tx', instance: '2', points: [[Date.UTC(2026, 0, 1, 0, 0), 1.5], [Date.UTC(2026, 0, 1, 0, 1), 2]] }, { param: 'rx', instance: '2', points: [[Date.UTC(2026, 0, 1, 0, 1), 3]] }, { param: 'lat', instance: '2.1', points: [[Date.UTC(2026, 0, 1, 0, 0), 4]] }, { param: 'tx', instance: '3', points: [[0, 99]] }]);
+  it('one column per chart parameter (and link) and one row per sample time, only the chart radio', () => {
+    const { header, rows } = exportTable(charts, d, '2');
+    expect(header).toEqual(['Timestamp', 'Throughput (Mbps) - Tx', 'Throughput (Mbps) - Rx', 'Latency (ms) - Avg · link 1']);
+    expect(rows.length).toBe(2);
+    expect(rows[0].slice(1)).toEqual([1.5, '', 4]);
+    expect(rows[1].slice(1)).toEqual([2, 3, '']);
+  });
+  it('writes RFC 4180 csv', () => {
+    expect(toCsv(['a', 'b,c'], [[1, 'x"y']])).toBe('a,"b,c"\r\n1,"x""y"\r\n');
   });
 });

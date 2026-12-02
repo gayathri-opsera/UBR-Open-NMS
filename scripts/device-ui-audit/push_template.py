@@ -18,9 +18,11 @@ live = call('GET', '/ui-builder/descriptors', tok=tok)['data']
 shape = lambda d: sorted((s.get('uiPage'), s.get('uiParent'), s.get('uiTab'), tuple(f.get('label') for f in s['fields'])) for s in d['sections'])
 for path in args:
     f = json.load(open(path)); did = f['descriptorId']
-    same = [x for x in live if x.get('screenName') == f['screenName']]
-    if len(same) != 1 or same[0].get('descriptorId', same[0].get('id')) != did:
-        sys.exit(f"{path}: the NMS has {len(same)} templates named '{f['screenName']}' (ids {[x.get('descriptorId', x.get('id')) for x in same]}), the file is {did}: names must be unique and match; fix that first")
+    same = [x for x in live if x.get('descriptorId', x.get('id')) == did]
+    if len(same) != 1:
+        sys.exit(f"{path}: the NMS has no template with id {did} (it has {[x.get('descriptorId', x.get('id')) for x in live]}); fix that first")
+    if same[0].get('screenName') != f['screenName']:
+        print(f"{path}: note - the NMS template is named '{same[0].get('screenName')}' (file: '{f['screenName']}'); matched by id, the name is left as it is")
     cur = call('GET', f'/ui-builder/descriptors/{did}', tok=tok)['data']
     print(path, '| NMS copy', 'already matches' if shape(cur) == shape(f) else 'DIFFERS from the file')
     if CHECK: continue

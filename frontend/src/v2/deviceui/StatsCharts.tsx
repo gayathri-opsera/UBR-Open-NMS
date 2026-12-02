@@ -7,10 +7,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { UiChartDef, UiChartsConfig } from '../../api/uiBuilder.api';
 import type { HistoryData, LiveStatsSample } from '../../api/nodeView.api';
-import { RANGE_OPTIONS, bucketLabel, chartLines, chartRows, formatValue, liveTickLabel, liveTicks, tickLabel } from './statsChartsModel';
+import { RANGE_OPTIONS, bucketLabel, chartLines, chartRows, exportTable, formatValue, liveTickLabel, liveTicks, tickLabel, toCsv } from './statsChartsModel';
 
 export type LiveFetcher = (row: string) => Promise<LiveStatsSample | null>;
-export type HistoryFetcher = (q: { group: string; range?: string; from?: string; to?: string; params?: string[] }) => Promise<HistoryData | null>;
+export type HistoryFetcher = (q: { group: string; range?: string; from?: string; to?: string; params?: string[]; full?: boolean }) => Promise<HistoryData | null>;
 
 /** Live stream: frequencies on offer (seconds), the one every chart starts with, and how many points a chart keeps (a rolling window). */
 export const LIVE_FREQUENCIES = [3, 5, 10];
@@ -40,6 +40,36 @@ interface LiveProps {
   error: boolean;
 }
 
+function download(name: string, blob: Blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+type ExportFormat = 'csv' | 'xlsx';
+/** Fetch the stored samples of `charts` (every sample, never live) and download them as one CSV / Excel file; false when the period holds none. */
+async function exportCharts(o: { charts: UiChartDef[]; group: string; row: string; fetcher: HistoryFetcher; range: string; custom: { from: string; to: string }; format: ExportFormat; label: string }): Promise<boolean> {
+  const { charts, group, row, fetcher, range, custom, format, label } = o;
+  const params = [...new Set(charts.flatMap((c) => c.series.map((x) => x.param)))];
+  const q = range === 'custom' ? { group, from: new Date(custom.from).toISOString(), to: new Date(custom.to).toISOString(), params, full: true } : { group, range, params, full: true };
+  const data = await fetcher(q);
+  const { header, rows } = exportTable(charts, data, row);
+  if (!rows.length) return false;
+  const d = new Date();
+  const p2 = (n: number) => String(n).padStart(2, '0');
+  const name = `${label}_radio-row-${row || 'all'}_${range}_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}`;
+  if (format === 'csv') download(`${name}.csv`, new Blob(['\ufeff', toCsv(header, rows)], { type: 'text/csv;charset=utf-8' }));
+  else {
+    const XLSX = await import('xlsx');
+    const ws = XLSX.utils.aoa_to_sheet([header, ...rows]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, label.slice(0, 31));
+    download(`${name}.xlsx`, new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  }
+  return true;
+}
+
 /** Average (and peak) of each drawn line over what the graph shows. */
 function AverageBar({ lines, rows, unit, decimals }: { lines: { key: string; label: string }[]; rows: Record<string, number>[]; unit?: string; decimals: number }) {
   const stats = lines.map((l) => {
@@ -58,6 +88,7 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { char
   const [custom, setCustom] = useState({ from: toLocalInput(Date.now() - 86400_000), to: toLocalInput(Date.now()) });
   const [data, setData] = useState<HistoryData | null>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [exp, setExp] = useState<'idle' | 'busy' | 'empty' | 'error'>('idle');
   const seq = useRef(0);
   const params = useMemo(() => [...new Set(chart.series.map((s) => s.param))], [chart]);
 
@@ -119,6 +150,17 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { char
           <button type="button" onClick={() => load('custom', custom)} disabled={!custom.from || !custom.to || custom.from >= custom.to}>Apply</button>
         </div>
       )}
+      {fetcher && chart.export?.formats?.length ? (
+        <div className="dv-chart-export" role="group" aria-label={`${chart.title} export`}>
+          <span>Export this graph:</span>
+          {chart.export!.formats.map((f) => (
+            <button key={f} type="button" disabled={isLive || exp === 'busy'} title={isLive ? 'Live readings are not exported — pick a stored range (1 Hour … 6 Months)' : `Download ${chart.title} (${range === 'custom' ? 'custom range' : range}) as ${f === 'csv' ? 'CSV' : 'Excel'}`}
+              onClick={() => { setExp('busy'); exportCharts({ charts: [chart], group, row, fetcher, range, custom, format: f, label: chart.id }).then((ok) => setExp(ok ? 'idle' : 'empty')).catch(() => setExp('error')); }}>{f === 'csv' ? 'CSV' : 'Excel'}</button>
+          ))}
+          {exp === 'empty' && <small role="status">No stored data in this period.</small>}
+          {exp === 'error' && <small role="alert">The export failed.</small>}
+        </div>
+      ) : null}
       {chart.series.length > 1 && (
         <div className="dv-chart-params" role="group" aria-label={`${chart.title} parameters`}>
           {chart.series.map((sr) => (

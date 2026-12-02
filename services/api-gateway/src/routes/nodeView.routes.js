@@ -302,11 +302,11 @@ router.get(
   async (req, res) => {
     const group = String(req.query.group || '');   // optional: history is kept per device and metric, whatever screen drew it
     if (group && !/^[\w.-]{1,64}$/.test(group)) return res.status(400).json({ status: 'error', error: { code: 'BAD_REQUEST', message: 'group is not valid.' } });
-    const params = req.query.params ? String(req.query.params).split(',').map((x) => x.trim()).filter(Boolean).slice(0, 40) : null;
+    const params = req.query.params ? String(req.query.params).split(',').map((x) => x.trim()).filter(Boolean).slice(0, 60) : null;
     try {
       const device = await live.findDevice(req.params.deviceId);
       if (!device) return res.status(404).json({ status: 'error', error: { code: 'DEVICE_NOT_FOUND', message: 'Device not found.' } });
-      const out = await statsHistory.queryHistory({ deviceId: String(device._id), groupId: group, range: req.query.range, from: req.query.from, to: req.query.to, params });
+      const out = await statsHistory.queryHistory({ deviceId: String(device._id), groupId: group, range: req.query.range, from: req.query.from, to: req.query.to, params, full: req.query.export === '1' });
       if (out.error === 'BAD_RANGE') return res.status(400).json({ status: 'error', error: { code: 'BAD_RANGE', message: 'Use range=1h|1d|1w|1m|3m|6m, or from (and to) as ISO dates, from before to.' } });
       if (out.error) return res.status(503).json({ status: 'error', error: { code: out.error, message: 'History is not available right now.' } });
       res.set('Cache-Control', 'no-store');

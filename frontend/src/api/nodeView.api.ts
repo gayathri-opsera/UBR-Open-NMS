@@ -119,7 +119,7 @@ export interface HistoryData {
   samples: number;
   series: HistorySeries[];
 }
-export interface HistoryQuery { group: string; range?: string; from?: string; to?: string; params?: string[] }
+export interface HistoryQuery { group: string; range?: string; from?: string; to?: string; params?: string[]; /** export: every stored sample, not thinned for drawing */ full?: boolean }
 
 /** History of a chart group (Monitor > Graphs), up to 6 months — read from the NMS's stored samples, not from the device. */
 export async function fetchNodeViewHistory(deviceId: string, q: HistoryQuery, signal?: AbortSignal): Promise<HistoryData | null> {
@@ -128,6 +128,7 @@ export async function fetchNodeViewHistory(deviceId: string, q: HistoryQuery, si
   if (q.from) qs.set('from', q.from);
   if (q.to) qs.set('to', q.to);
   if (q.params?.length) qs.set('params', q.params.join(','));
+  if (q.full) qs.set('export', '1');
   const res = await apiClient.get<{ status: string; data?: HistoryData }>(`${BASE}/${encodeURIComponent(deviceId)}/history?${qs.toString()}`, { signal, validateStatus: (s) => s === 200 || s === 400 });
   return res.data.status === 'ok' && res.data.data ? res.data.data : null;
 }

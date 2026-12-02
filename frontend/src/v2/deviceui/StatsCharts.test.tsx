@@ -5,8 +5,8 @@ import StatsCharts, { LIVE_WINDOW_MS, liveDomain, trimLive } from './StatsCharts
 import type { UiChartsConfig } from '../../api/uiBuilder.api';
 
 const CONFIG: UiChartsConfig = { row: '2', charts: [
-  { id: 'tp', title: 'Throughput', unit: 'Mbps', series: [{ param: 'tx', label: 'Tx' }, { param: 'rx', label: 'Rx' }] },
-  { id: 'rtx', title: 'RTX', unit: '%', series: [{ param: 'rtx', label: 'RTX %' }] },
+  { id: 'tp', title: 'Throughput', unit: 'Mbps', export: { formats: ['csv', 'xlsx'] }, series: [{ param: 'tx', label: 'Tx' }, { param: 'rx', label: 'Rx' }] },
+  { id: 'rtx', title: 'RTX', unit: '%', export: { formats: ['csv'] }, series: [{ param: 'rtx', label: 'RTX %' }] },
 ] };
 const EMPTY = { from: 0, to: 1, bucketSeconds: 300, source: 'raw' as const, samples: 0, series: [] };
 
@@ -42,7 +42,7 @@ describe('Monitor > Graphs', () => {
     render(<StatsCharts config={CONFIG} group="g1" fetcher={fetcher} />);
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
     fetcher.mockClear();
-    await act(async () => { fireEvent.click(screen.getAllByText('Custom')[0]); });
+    await act(async () => { fireEvent.click(screen.getAllByRole('button', { name: 'Custom' })[0]); });
     const from = screen.getByLabelText(/From/) as HTMLInputElement;
     await act(async () => { fireEvent.change(from, { target: { value: '2026-06-01T08:00' } }); });
     await act(async () => { fireEvent.click(screen.getByText('Apply')); });
@@ -182,5 +182,39 @@ describe('averages', () => {
     expect(bar.textContent).toContain('Tx avg 3.00 Mbps · peak 4.00');
     expect(bar.textContent).toContain('Rx avg 1.00 Mbps · peak 1.00');
     expect(screen.getByText(/Collected every minute · each point is the average of the 1-minute samples in 5 min/)).toBeTruthy();
+  });
+});
+
+describe('export of one graph', () => {
+  it('each graph the template gives an export has its own buttons (only the formats it lists) that ask only for that graph’s parameters over its own range', async () => {
+    const fetcher = vi.fn().mockResolvedValue(EMPTY);
+    render(<StatsCharts config={CONFIG} group="g1" fetcher={fetcher} />);
+    await waitFor(() => expect(fetcher).toHaveBeenCalled());
+    fetcher.mockClear();
+    const rtx = screen.getByRole('group', { name: 'RTX export' });
+    expect(rtx.querySelectorAll('button').length).toBe(1);   // the template lists only CSV for RTX
+    await act(async () => { fireEvent.click(rtx.querySelector('button')!); });          // CSV of the RTX graph
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+    expect(fetcher.mock.calls[0][0]).toEqual({ group: 'g1', range: '1d', params: ['rtx'], full: true });
+    expect(await screen.findByText(/No stored data in this period/)).toBeTruthy();
+    fetcher.mockClear();
+    const tp = screen.getByRole('group', { name: 'Throughput export' });
+    await act(async () => { fireEvent.click(tp.querySelector('button')!); });
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+    expect(fetcher.mock.calls[0][0].params).toEqual(['tx', 'rx']);
+  });
+  it('a graph on Live cannot be exported', async () => {
+    render(<StatsCharts config={CONFIG} group="g1" fetcher={vi.fn().mockResolvedValue(EMPTY)} liveFetcher={vi.fn().mockResolvedValue(null)} />);
+    await act(async () => { fireEvent.change(screen.getByLabelText('Universal live frequency'), { target: { value: 'live-5' } }); });
+    const buttons = screen.getByRole('group', { name: 'Throughput export' }).querySelectorAll('button');
+    expect(Array.from(buttons).every((b) => (b as HTMLButtonElement).disabled)).toBe(true);
+  });
+});
+
+describe('export is a template setting', () => {
+  it('a graph without `export` in the template has no export buttons, and there is no export-all bar', () => {
+    render(<StatsCharts config={{ row: '2', charts: [{ id: 'x', title: 'Plain', series: [{ param: 'a', label: 'A' }, { param: 'b', label: 'B' }] }] }} group="g1" fetcher={vi.fn().mockResolvedValue(EMPTY)} />);
+    expect(screen.queryByRole('group', { name: 'Plain export' })).toBeNull();
+    expect(screen.queryByLabelText('Export format')).toBeNull();
   });
 });
