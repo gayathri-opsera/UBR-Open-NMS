@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { liveTickLabel, liveTicks } from './statsChartsModel';
 import StatsCharts, { LIVE_WINDOW_MS, liveDomain, trimLive } from './StatsCharts';
 import type { UiChartsConfig } from '../../api/uiBuilder.api';
 
@@ -160,5 +161,14 @@ describe('live window', () => {
     await act(async () => { fireEvent.click(document.querySelector('[data-chart="tp"] .dv-chart-ranges button') as HTMLElement); });   // Live again
     expect(document.querySelector('[data-chart="tp"] .dv-chart-foot')).toBeNull();
     expect(screen.getAllByText(/Waiting for the first readings/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('live axis', () => {
+  it('labels seconds like SkyPoint (h:mm:ss am/pm) with a tick every 15 s', () => {
+    expect(liveTickLabel(new Date(2026, 11, 2, 5, 49, 13).getTime())).toBe('5:49:13 am');
+    expect(liveTickLabel(new Date(2026, 11, 2, 0, 5, 0).getTime())).toBe('12:05:00 am');
+    expect(liveTickLabel(new Date(2026, 11, 2, 17, 0, 9).getTime())).toBe('5:00:09 pm');
+    expect(liveTicks(1_000, 61_000)).toEqual([15_000, 30_000, 45_000, 60_000]);
   });
 });

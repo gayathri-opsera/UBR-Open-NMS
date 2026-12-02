@@ -69,3 +69,16 @@ export function tickLabel(ms: number, spanMs: number): string {
 }
 
 export const formatValue = (v: number, decimals = 2): string => (Number.isInteger(v) && decimals === 0 ? String(v) : v.toFixed(decimals));
+
+/** Live graphs: "5:49:13 am" like SkyPoint's live axis (seconds scale). */
+export function liveTickLabel(ms: number): string {
+  const d = new Date(ms);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getHours() % 12 || 12}:${p(d.getMinutes())}:${p(d.getSeconds())} ${d.getHours() < 12 ? 'am' : 'pm'}`;
+}
+/** Tick positions of a live axis: one every `stepMs` (default 15 s) inside [from, to]. */
+export function liveTicks(from: number, to: number, stepMs = 15_000): number[] {
+  const out: number[] = [];
+  for (let t = Math.ceil(from / stepMs) * stepMs; t <= to; t += stepMs) out.push(t);
+  return out;
+}

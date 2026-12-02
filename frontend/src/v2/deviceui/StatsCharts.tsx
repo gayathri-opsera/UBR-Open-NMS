@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { UiChartDef, UiChartsConfig } from '../../api/uiBuilder.api';
 import type { HistoryData, LiveStatsSample } from '../../api/nodeView.api';
-import { RANGE_OPTIONS, bucketLabel, chartLines, chartRows, formatValue, tickLabel } from './statsChartsModel';
+import { RANGE_OPTIONS, bucketLabel, chartLines, chartRows, formatValue, liveTickLabel, liveTicks, tickLabel } from './statsChartsModel';
 
 export type LiveFetcher = (row: string) => Promise<LiveStatsSample | null>;
 export type HistoryFetcher = (q: { group: string; range?: string; from?: string; to?: string; params?: string[] }) => Promise<HistoryData | null>;
@@ -123,7 +123,9 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live }: { char
             <ResponsiveContainer width="100%" height={220}>
               <AreaChart data={rows} margin={{ top: 6, right: 14, bottom: 0, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e3e6ea" />
-                <XAxis dataKey="t" type="number" scale="time" domain={[shown?.from ?? 'dataMin', shown?.to ?? 'dataMax']} tickFormatter={(v: number) => tickLabel(v, span)} tick={{ fontSize: 11 }} />
+                {isLive && shown
+                  ? <XAxis dataKey="t" type="number" scale="time" domain={[shown.from, shown.to]} ticks={liveTicks(shown.from, shown.to)} interval={0} tickFormatter={liveTickLabel} tick={{ fontSize: 10 }} angle={-35} textAnchor="end" height={52} />
+                  : <XAxis dataKey="t" type="number" scale="time" domain={[shown?.from ?? 'dataMin', shown?.to ?? 'dataMax']} tickFormatter={(v: number) => tickLabel(v, span)} tick={{ fontSize: 11 }} />}
                 <YAxis domain={[0, 'auto']} tick={{ fontSize: 11 }} width={52} tickFormatter={(v: number) => formatValue(v, decimals > 1 ? 1 : decimals)} />
                 <Tooltip labelFormatter={(v) => new Date(Number(v)).toLocaleString()} formatter={(v) => (typeof v === 'number' ? `${formatValue(v, decimals)}${chart.unit ? ` ${chart.unit}` : ''}` : String(v))} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
