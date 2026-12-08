@@ -3,7 +3,7 @@
  * Turns a flat list of descriptor sections (each carrying an optional Page > Parent > Tab path) into the
  * navigation tree of the device web UI: Page (top menu) > Parent (sub menu) > Tab (tab row) > sections.
  */
-import type { UiDescriptorField, UiDescriptorSection } from '../../api/uiBuilder.api';
+import type { UiColumnMenu, UiDescriptorField, UiDescriptorSection } from '../../api/uiBuilder.api';
 
 export interface DeviceTab { name: string; sections: UiDescriptorSection[]; note: string }
 export interface DeviceParent { name: string; title: string; tabs: DeviceTab[] }
@@ -235,4 +235,39 @@ export function visibleSections(sections: UiDescriptorSection[], src: CellSource
   if (!src || !ready) return sections;
   // a section never read yet is unknown, not empty: it stays so it can be opened and read, and goes if it then proves empty
   return sections.filter((s) => !(s.uiHideWhenEmpty && src.sectionRead?.(s.sectionId) !== false && !sectionHasData(s, src)));
+}
+
+
+// ── ☰ View Options (the device's link-statistics column menu) ───────────────────────────────────────────────
+// Device: `<input type=checkbox value=KEY>` ↔ `[data-col=KEY]` on the th/td; toggleDropdown() opens the menu, initOptionalColumns()
+// applies the defaults, updateOptionalColumns() flips display, reapplyColumnVisibility() keeps it after each refresh.
+// Here a table column carries `uiColKey` (= the checkbox value) and the choice lives in state, so a refresh never resets it.
+
+/** keys ticked by default in the menu */
+export const columnMenuDefaults = (menu: UiColumnMenu | undefined | null): string[] => (menu?.options ?? []).filter((o) => o.default).map((o) => o.key);
+
+const colStoreKey = (scope: string, sectionId: string) => `nv-view-options:${scope}:${sectionId}`;
+
+/** the user's saved choice for a section (only keys the menu still offers), else the defaults */
+export function loadColumnSelection(scope: string, sectionId: string, menu: UiColumnMenu | undefined | null): string[] {
+  const known = new Set((menu?.options ?? []).map((o) => o.key));
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(colStoreKey(scope, sectionId)) : null;
+    if (raw) { const a = JSON.parse(raw); if (Array.isArray(a)) return a.filter((k) => typeof k === 'string' && known.has(k)); }
+  } catch { /* storage blocked: use the defaults */ }
+  return columnMenuDefaults(menu);
+}
+
+export function saveColumnSelection(scope: string, sectionId: string, keys: string[]): void {
+  try { if (typeof localStorage !== 'undefined') localStorage.setItem(colStoreKey(scope, sectionId), JSON.stringify(keys)); } catch { /* ignore */ }
+}
+
+/** tick / untick one checkbox */
+export const toggleColumnKey = (keys: string[], key: string, on: boolean): string[] => (on ? (keys.includes(key) ? keys : [...keys, key]) : keys.filter((k) => k !== key));
+
+/** table columns to draw: those without a uiColKey, or whose checkbox is ticked (no menu = all columns) */
+export function visibleTableColumns(fields: UiDescriptorField[], menu: UiColumnMenu | undefined | null, selected: string[]): UiDescriptorField[] {
+  if (!menu?.options?.length) return fields;
+  const keys = new Set(menu.options.map((o) => o.key));
+  return fields.filter((f) => !f.uiColKey || !keys.has(f.uiColKey) || selected.includes(f.uiColKey));
 }

@@ -46,6 +46,7 @@ export interface WireframeParameter {
   uiHideWhenEmpty?: boolean;
   uiShowWhen?:     { field: string; in?: string[]; notIn?: string[]; required?: boolean }[];
   uiHidden?:       boolean;
+  uiColKey?:       string;
   optionsFrom?:    string;
   optionsBy?: { dependsOn: string[]; table: Record<string, string>; defaults?: Record<string, string>; resetOnChange?: boolean; resetTo?: string };
   /** a LIST of numeric ids (VLAN trunk list): this object adds one id per SET, `deleteParam` removes one */
@@ -74,6 +75,7 @@ export interface WireframeGroup {
   uiHideWhenEmpty?: boolean;
   uiMatrix?: { columns: { index: string; label: string; map?: Record<string, string> }[]; hideEmptyColumns?: boolean } | null;
   uiCharts?: import('./uiBuilder.api').UiChartsConfig | null;
+  uiColumnMenu?: import('./uiBuilder.api').UiColumnMenu | null;
   layoutItems?: Array<{ fieldId: string; elementType: 'heading' | 'sub-heading' | 'divider'; label: string; uiOrder: number }>;
 }
 

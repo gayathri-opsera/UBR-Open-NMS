@@ -7,6 +7,8 @@ export type { MibObjectSummary };
 export type UiChartAxis = 'left' | 'right' | 'left2' | 'right2';
 export interface UiChartSeries { param: string; label: string; rate?: boolean; perLink?: boolean; /** overrides the chart's unit */ unit?: string; /** multiAxis charts: the Y axis the series is drawn on (default left) */ axis?: UiChartAxis; /** fixed line colour (#rgb / #rrggbb) */ color?: string }
 export interface UiChartDef { id: string; title: string; unit?: string; decimals?: number; /** per-graph export of the stored data; absent = no export buttons */ export?: { formats: ('csv' | 'xlsx')[] }; /** several Y scales: each series says its `axis` (and may carry its own `unit` / fixed `color`) */ multiAxis?: boolean; series: UiChartSeries[] }
+/** ☰ View Options of a table section: one checkbox per key; a column with the same `uiColKey` follows it (the device's data-col). */
+export interface UiColumnMenu { options: { key: string; label: string; default?: boolean }[] }
 export interface UiChartsConfig { row: string; charts: UiChartDef[] }
 
 export interface UiDescriptorField {
@@ -39,6 +41,8 @@ export interface UiDescriptorField {
   uiShowWhen?: { field: string; in?: string[]; notIn?: string[]; required?: boolean }[];
   /** Device layout: polled but never drawn (feeds "show when" rules and "options from"). */
   uiHidden?: boolean;
+  /** table column: key of the View Options checkbox that shows/hides it (absent = always shown) */
+  uiColKey?: string;
   /** Device layout: dropdown options come from this sibling field's value ("36( 5180 MHz ),37( 5185 MHz )…"), not the fixed list. */
   optionsFrom?: string;
   /** Device layout: options that follow sibling fields' current (even unsaved) values — table key = their raw values joined by '|', value = the device's own list ("36( 5180 MHz ),…"). resetOnChange: pick resetTo again whenever one of them changes. */
@@ -74,6 +78,8 @@ export interface UiDescriptorSection {
   uiMatrix?: { columns: { index: string; label: string; map?: Record<string, string> }[]; hideEmptyColumns?: boolean };
   /** layout 'charts': history charts of this section's fields (Monitor > Graphs). `row` = the radio's row of the statistics tables ('2' = Radio 1). */
   uiCharts?: UiChartsConfig;
+  /** layout 'table': ☰ View Options checkbox menu (like the device's link-statistics page) */
+  uiColumnMenu?: UiColumnMenu;
   fields: UiDescriptorField[];
   order: number;
 }

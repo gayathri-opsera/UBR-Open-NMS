@@ -40,6 +40,7 @@ export function wireframeToSections(groups: WireframeGroup[]): { sections: UiDes
         uiHideWhenEmpty: p.uiHideWhenEmpty || undefined,
         uiShowWhen: p.uiShowWhen?.length ? p.uiShowWhen : undefined,
         uiHidden: p.uiHidden || undefined,
+        uiColKey: p.uiColKey || undefined,
         optionsFrom: p.optionsFrom || undefined,
         optionsBy: p.optionsBy || undefined,
         idList: p.idList || undefined,
@@ -64,6 +65,7 @@ export function wireframeToSections(groups: WireframeGroup[]): { sections: UiDes
       uiHideWhenEmpty: g.uiHideWhenEmpty || undefined,
       uiMatrix: g.uiMatrix ?? undefined,
       uiCharts: g.uiCharts ?? undefined,
+      uiColumnMenu: g.uiColumnMenu ?? undefined,
       fields,
     };
   });
