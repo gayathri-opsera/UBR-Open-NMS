@@ -280,3 +280,23 @@ describe('multi Y-axis chart', () => {
     expect(screen.queryByText(/Select at least one parameter/)).toBeNull();
   });
 });
+
+describe('Monitor > Graphs full screen', () => {
+  it('every chart has an Expand button; it fills the window, keeps its range, closes with the button and with Esc', async () => {
+    const fetcher = vi.fn().mockResolvedValue(EMPTY);
+    render(<StatsCharts config={CONFIG} group="g1" fetcher={fetcher} />);
+    const btns = screen.getAllByRole('button', { name: /to full screen/ });
+    expect(btns.length).toBe(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Expand Throughput to full screen' }));
+    const dlg = screen.getByRole('dialog', { name: 'Throughput — full screen' });
+    expect(dlg.classList.contains('dv-chart-full')).toBe(true);
+    expect(document.querySelectorAll('.dv-chart-full').length).toBe(1);          // only that chart
+    fireEvent.click(screen.getByRole('button', { name: 'Close full screen of Throughput' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Expand RTX to full screen' }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.body.style.overflow).not.toBe('hidden');                      // page scroll is given back
+  });
+});

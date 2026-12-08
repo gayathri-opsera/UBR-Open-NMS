@@ -195,3 +195,12 @@
 .dv-root .column-menu { display: none; position: absolute; right: 0; top: 36px; background: #fff; border: 1px solid #ccc; padding: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); z-index: 1000; min-width: 180px; text-align: left; }
 .dv-root .column-menu label { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 14px; cursor: pointer; }
 .dv-root .column-menu label:last-child { margin-bottom: 0; }
+
+/* Monitor > Graphs: a chart expanded to full screen */
+.dv-root .dv-chart-expand { padding: 3px 10px; font-size: 12px; background: #fff; color: #1b489c; border: 1px solid #1b489c; border-radius: 2px; cursor: pointer; white-space: nowrap; }
+.dv-root .dv-chart-expand:hover { background: #1b489c; color: #fff; }
+.dv-root.dv-fs-layer { position: fixed; inset: 0; z-index: 3000; min-width: 0; min-height: 0; padding: 0; background: #fff; overflow: auto; }
+.dv-root .dv-chart.dv-chart-full { margin: 0; padding: 16px 24px 12px; border: 0; min-height: 100%; display: flex; flex-direction: column; grid-column: auto; }
+.dv-root .dv-chart.dv-chart-full .dv-chart-head h4 { font-size: 18px; }
+.dv-root .dv-chart.dv-chart-full .dv-chart-body { flex: 1 1 auto; min-height: 320px; }
+.dv-root .dv-chart.dv-chart-full .dv-chart-empty { height: 320px; }

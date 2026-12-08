@@ -4,6 +4,8 @@
  * for older ranges); a chart with no samples yet says so instead of drawing an empty frame.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { UiChartDef, UiChartsConfig } from '../../api/uiBuilder.api';
 import type { HistoryData, LiveStatsSample } from '../../api/nodeView.api';
@@ -90,6 +92,18 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live, onEdit }
   const [data, setData] = useState<HistoryData | null>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
   const [exp, setExp] = useState<'idle' | 'busy' | 'empty' | 'error'>('idle');
+  // full screen: the same card (so range, selection and live data stay) fills the window; Esc or the button closes it
+  const [full, setFull] = useState(false);
+  const [vh, setVh] = useState(() => (typeof window === 'undefined' ? 800 : window.innerHeight));
+  useEffect(() => {
+    if (!full) return undefined;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFull(false); };
+    const onSize = () => setVh(window.innerHeight);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey); window.addEventListener('resize', onSize); onSize();
+    return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onSize); };
+  }, [full]);
   const seq = useRef(0);
   const params = useMemo(() => [...new Set(chart.series.map((s) => s.param))], [chart]);
 
@@ -142,10 +156,15 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live, onEdit }
   const unitOfKey = (k: string) => { const sr = seriesOfKey(chart, k); return sr ? getEffectiveUnit(sr, chart) : (chart.unit ?? ''); };
   const colorOf = (key: string, i: number) => seriesOfKey(chart, key)?.color || COLORS[i % COLORS.length];
 
-  return (
-    <section className="dv-chart" data-chart={chart.id} data-multi={chart.multiAxis ? 'true' : undefined}>
+  // the page wrapper is transformed (page animation), which would pin a fixed child inside it: the expanded card goes to <body>
+  const frame = (card: ReactElement) => (full && typeof document !== 'undefined' ? createPortal(<div className="dv-root dv-fs-layer">{card}</div>, document.body) : card);
+  return frame(
+    <section className={`dv-chart${full ? ' dv-chart-full' : ''}`} data-chart={chart.id} data-multi={chart.multiAxis ? 'true' : undefined}
+      {...(full ? { role: 'dialog', 'aria-modal': true, 'aria-label': `${chart.title} — full screen` } : {})}>
       <header className="dv-chart-head">
         <h4>{onEdit ? <Ed value={chart.title} onCommit={(v) => onEdit({ title: v.trim() || chart.title })} /> : chart.title}{onEdit ? <small> (<Ed value={chart.unit ?? ''} placeholder="unit" onCommit={(v) => onEdit({ unit: v.trim() || undefined })} />)</small> : chart.unit ? <small> ({chart.unit})</small> : null}</h4>
+        <button type="button" className="dv-chart-expand" aria-expanded={full} aria-label={full ? `Close full screen of ${chart.title}` : `Expand ${chart.title} to full screen`}
+          title={full ? 'Close full screen (Esc)' : 'Expand to full screen'} onClick={() => setFull((v) => !v)}>{full ? '✕ Close' : '⛶ Expand'}</button>
         <div className="dv-chart-ranges" role="group" aria-label={`${chart.title} range`}>
           {live && <button type="button" className={range === 'live' ? 'on' : ''} aria-pressed={range === 'live'} onClick={() => setRange('live')}>Live</button>}
           {RANGE_OPTIONS.map((o) => (
@@ -196,7 +215,7 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live, onEdit }
           : state === 'error' ? <div className="dv-chart-empty">The history could not be loaded.</div>
           : empty ? <div className="dv-chart-empty">{state === 'loading' ? 'Loading…' : 'No history for this period yet — a sample is stored every minute.'}</div>
           : (
-            <ResponsiveContainer width="100%" height={chart.multiAxis ? 320 : 220}>
+            <ResponsiveContainer width="100%" height={full ? Math.max(320, vh - 330) : chart.multiAxis ? 320 : 220}>
               <AreaChart data={rows} margin={{ top: 6, right: 14, bottom: 0, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e3e6ea" />
                 {isLive && shown
@@ -222,7 +241,7 @@ function ChartCard({ chart, group, row, fetcher, range, setRange, live, onEdit }
       {shown && !empty && <footer className="dv-chart-foot">{shown.source === 'live'
         ? `Live · a reading every ${freqLabel(shown.bucketSeconds)} · each point is the average of the last ${SMOOTH_POINTS} readings`
         : `Collected every minute · each point is the average of the ${shown.source === 'raw' ? '1-minute samples' : 'hourly averages'} in ${bucketLabel(shown.bucketSeconds)}`}</footer>}
-    </section>
+    </section>,
   );
 }
 
