@@ -115,18 +115,44 @@ input, select, textarea { font-family: inherit; }
   color: var(--accent-light) !important;
 }
 
-/* ── Leaflet tooltip reset — ensure our custom content controls styling ── */
-.leaflet-tooltip {
-  background: #ffffff !important;
-  border: 1px solid #d1d5db !important;
-  border-radius: 8px !important;
-  padding: 10px 14px !important;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15) !important;
-  color: #111827 !important;
+/* ── Leaflet device tooltip: a clean themed card. The selector is deliberately specific: Leaflet gives the tooltip role="tooltip" and
+   the theme's generic `html[data-theme="light"] [role="tooltip"]` rule (dark slate, !important) would otherwise paint a black frame. ── */
+html[data-theme] .leaflet-tooltip[role="tooltip"],
+html[data-theme] .leaflet-tooltip {
+  background: var(--vf-surface, #ffffff) !important;
+  color: var(--vf-text-primary, #111827) !important;
+  border: 1px solid var(--vf-border-subtle, #e2e8f0) !important;
+  border-radius: 14px !important;
+  padding: 12px 16px !important;
+  box-shadow: 0 10px 30px rgba(15,23,42,0.18), 0 2px 6px rgba(15,23,42,0.08) !important;
   font-size: 12px !important;
   opacity: 1 !important;
   max-width: 340px !important;
 }
 .leaflet-tooltip::before {
   display: none !important;
+}
+
+/* ── Leaflet map chrome: modern, follows the theme (zoom buttons, attribution) ── */
+.leaflet-container { font-family: inherit; background: #e8eef5; }
+.leaflet-bar { border: 1px solid var(--vf-border-subtle, #e2e8f0) !important; border-radius: 12px !important; box-shadow: 0 4px 16px rgba(15,23,42,0.14) !important; overflow: hidden; }
+.leaflet-bar a, .leaflet-bar a:hover { background: var(--vf-surface, #fff); color: var(--vf-text-primary, #0f172a); border-bottom: 1px solid var(--vf-border-subtle, #e2e8f0); width: 34px; height: 34px; line-height: 34px; font-size: 18px; transition: background .15s, color .15s; }
+.leaflet-bar a:hover { background: var(--vf-surface-raised, #f1f5f9); color: var(--vf-accent, #4f46e5); }
+.leaflet-bar a:last-child { border-bottom: 0; }
+.leaflet-bar a.leaflet-disabled { color: var(--vf-text-dim, #94a3b8); background: var(--vf-surface, #fff); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--vf-surface, #fff) 82%, transparent) !important; color: var(--vf-text-muted, #475569) !important; border-radius: 10px 0 0 0; padding: 2px 8px !important; font-size: 10px !important; backdrop-filter: blur(6px); }
+.leaflet-control-attribution a { color: var(--vf-accent, #4f46e5) !important; }
+
+/* ── Leaflet markers: the clicked/focused marker box got the browser's thick dark focus outline (a big black frame
+   around icon + label). Drop it; keyboard users get a soft rounded accent ring instead. ── */
+.leaflet-marker-icon:focus,
+.leaflet-marker-icon:active,
+.leaflet-interactive:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.leaflet-marker-icon:focus-visible {
+  outline: 2px solid var(--vf-accent, #3b82f6) !important;
+  outline-offset: 2px !important;
+  border-radius: 16px;
 }

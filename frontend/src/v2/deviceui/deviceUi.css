@@ -167,7 +167,14 @@
 .dv-root .dv-chart-params { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 6px 2px 2px; font-size: 13px; color: #333; }
 .dv-root .dv-chart-params label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .dv-root .dv-chart-params input { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin: 0; border: 2px solid #8a9199; border-radius: 50%; background: #fff; cursor: pointer; }
-.dv-root .dv-chart-params input:checked { border-color: #1b6ec2 !important; background-color: #1b6ec2 !important; background-image: none !important; box-shadow: inset 0 0 0 2px #fff; }
+.dv-root .dv-chart-params input:checked,
+.dv-root .dv-chart-params input:checked:focus,
+.dv-root .dv-chart-params input:checked:hover { border-color: #1b6ec2 !important; background-color: #1b6ec2 !important; background-image: none !important; box-shadow: inset 0 0 0 2px #fff !important; }
+/* the app-wide `input:focus` rule (v2-premium.css) paints a glow over every input's shadow: after a click a re-enabled toggle lost its white ring and turned into a solid disc */
+.dv-root .dv-chart-params input:not(:checked):focus { border-color: rgb(209, 213, 219) !important; background-color: rgb(249, 250, 251) !important; box-shadow: none !important; }
+/* buttons keep their look when focused (a click leaves focus on them); keyboard focus still gets an outline */
+.dv-root button:focus { box-shadow: none !important; }
+.dv-root button:focus-visible { outline: 2px solid #1b6ec2; outline-offset: 2px; }
 .dv-root .dv-chart-params input:focus-visible { outline: 2px solid #1b6ec2; outline-offset: 2px; }
 
 /* Monitor > Graphs: average / peak of each drawn parameter */

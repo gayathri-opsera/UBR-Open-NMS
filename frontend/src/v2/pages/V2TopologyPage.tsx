@@ -29,6 +29,7 @@ import { Select } from '../components/common/Select';
 import { LoadingState, EmptyState } from '../components/common/States';
 import { useToast } from '../components/common/Toast';
 import { logger } from '../utils/logger';
+import { useTheme } from '../../contexts/ThemeContext';
 import { deleteDevice } from '../../api/devices.api';
 
 // ── India city fallbacks ──────────────────────────────────────────────────────
@@ -89,6 +90,14 @@ const TYPE_GLYPH: Record<string, string> = {
 const TYPE_SHAPE_RADIUS: Record<string, string> = { BTS: '50%', CPE: '8px', IDU: '3px', GENERIC: '50%' };
 const TYPE_SIZE: Record<string, number> = { BTS: 30, CPE: 26, IDU: 26, GENERIC: 24 };
 
+/** floating panels over the map / graph: the theme's own surface, slightly see-through */
+const OVERLAY_BG = 'color-mix(in srgb, var(--vf-surface) 92%, transparent)';
+
+/** colours of the force-directed graph canvas, per theme (glow = how strongly nodes/edges glow: dark backgrounds glow, light ones stay crisp) */
+interface GraphPalette { bg: string; dot: string; dimEdge: string; label: string; labelActive: string; labelBg: string; edgeAlpha: number; glow: number }
+const GRAPH_DARK: GraphPalette = { bg: '#0a0f1a', dot: 'rgba(255,255,255,0.025)', dimEdge: 'rgba(255,255,255,0.04)', label: 'rgba(255,255,255,0.88)', labelActive: '#ffffff', labelBg: 'rgba(10,15,26,0.7)', edgeAlpha: 0.3, glow: 1 };
+const GRAPH_LIGHT: GraphPalette = { bg: '#f6f8fc', dot: 'rgba(15,23,42,0.08)', dimEdge: 'rgba(15,23,42,0.07)', label: '#1e293b', labelActive: '#0f172a', labelBg: 'rgba(255,255,255,0.88)', edgeAlpha: 0.6, glow: 0.3 };
+
 function makeDeviceIcon(node: TopologyNode, highlighted = false): L.DivIcon {
   const type = TYPE_GLYPH[node.deviceType] ? node.deviceType : 'GENERIC';
   const base = DOT_COL[type] ?? '#94a3b8';
@@ -105,22 +114,24 @@ function makeDeviceIcon(node: TopologyNode, highlighted = false): L.DivIcon {
       <div style="
         width:${dia}px;height:${dia}px;border-radius:${TYPE_SHAPE_RADIUS[type]};
         background:${col};
-        border:${highlighted ? `3px solid #fff` : `2px solid rgba(255,255,255,0.55)`};
-        box-shadow:0 1px 4px rgba(0,0,0,0.55);
+        border:${highlighted ? `3px solid #fff` : `2px solid #fff`};
+        box-shadow:0 2px 8px rgba(15,23,42,0.28)${highlighted ? `,0 0 0 4px ${col}40` : ''};
         display:flex;align-items:center;justify-content:center;
         flex-shrink:0;
       "><svg viewBox="0 0 24 24" width="${dia - 8}" height="${dia - 8}" aria-hidden="true">${TYPE_GLYPH[type]}</svg></div>
       <div style="
-        background:rgba(15,20,35,0.82);
-        color:#f1f5f9;
-        padding:1px 5px;
-        border-radius:4px;
+        background:rgba(255,255,255,0.96);
+        color:#0f172a;
+        padding:2px 8px;
+        border-radius:999px;
         font-size:10px;
         font-weight:600;
         white-space:nowrap;
-        font-family:ui-monospace,monospace;
+        font-family:'Inter',system-ui,sans-serif;
         line-height:1.5;
-        border-left:2px solid ${col};
+        box-shadow:0 1px 4px rgba(15,23,42,0.22);
+        border:1px solid rgba(15,23,42,0.06);
+        border-left:3px solid ${col};
       ">${label}</div>
     </div>`;
 
@@ -185,9 +196,9 @@ function DeviceTooltip({ node, hideClickHint }: { node: TopologyNode; hideClickH
 
   const row = (label: string, val: string | number | null | undefined) =>
     val != null && val !== '' ? (
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0 16px', padding: '5px 0', borderBottom: '1px solid #e2e8f0' }}>
-        <span style={{ color: '#374151', fontSize: 12, fontWeight: 500 }}>{label}</span>
-        <span style={{ fontWeight: 700, color: '#111827', fontSize: 12, textAlign: 'right', fontFamily: 'ui-monospace,monospace' }}>{val}</span>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0 16px', padding: '5px 0', borderBottom: '1px solid var(--vf-border-subtle)' }}>
+        <span style={{ color: 'var(--vf-text-secondary)', fontSize: 12, fontWeight: 500 }}>{label}</span>
+        <span style={{ fontWeight: 700, color: 'var(--vf-text-primary)', fontSize: 12, textAlign: 'right', fontFamily: 'ui-monospace,monospace' }}>{val}</span>
       </div>
     ) : null;
 
@@ -198,11 +209,11 @@ function DeviceTooltip({ node, hideClickHint }: { node: TopologyNode; hideClickH
       maxWidth: 320,
       maxHeight: 'min(420px, 65vh)',
       overflowY: 'auto',
-      background: '#ffffff',
-      color: '#111827',
+      background: 'transparent',
+      color: 'var(--vf-text-primary)',
     }}>
       {/* Status header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, paddingBottom: 8, borderBottom: '2px solid #e2e8f0' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, paddingBottom: 8, borderBottom: '2px solid var(--vf-border-subtle)' }}>
         <span style={{ width: 11, height: 11, borderRadius: '50%', background: hc, flexShrink: 0 }} />
         <span style={{ color: hc, fontWeight: 800, fontSize: 14 }}>{statusLabel}</span>
       </div>
@@ -222,7 +233,7 @@ function DeviceTooltip({ node, hideClickHint }: { node: TopologyNode; hideClickH
       {row('Uptime',              node.uptime)}
 
       {!hideClickHint && (
-        <div style={{ marginTop: 8, paddingTop: 6, borderTop: '1px solid #e2e8f0', fontSize: 11, color: '#2563eb', textAlign: 'center', fontWeight: 600 }}>
+        <div style={{ marginTop: 8, paddingTop: 6, borderTop: '1px solid var(--vf-border-subtle)', fontSize: 11, color: 'var(--vf-accent)', textAlign: 'center', fontWeight: 600 }}>
           Click to open detail panel →
         </div>
       )}
@@ -721,28 +732,29 @@ function IndiaMapView({ nodes, edges, onNodeClick, gpsResult, mapHeight }: {
 
       {/* Legend */}
       <div style={{
-        position: 'absolute', bottom: 20, left: 10, zIndex: 1000,
-        background: 'rgba(6,14,27,0.9)', border: '1px solid rgba(77,158,255,0.2)',
-        borderRadius: 8, padding: '10px 13px', backdropFilter: 'blur(6px)', pointerEvents: 'none',
+        position: 'absolute', bottom: 24, left: 12, zIndex: 1000,
+        background: OVERLAY_BG, border: '1px solid var(--vf-border-subtle)',
+        borderRadius: 12, padding: '10px 14px', backdropFilter: 'blur(8px)', pointerEvents: 'none',
+        boxShadow: '0 4px 16px rgba(15,23,42,0.14)',
       }}>
-        <div style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', marginBottom: 6 }}>Connection</div>
+        <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--vf-text-dim)', marginBottom: 6 }}>Connection</div>
         {[['Good', '#22c55e', '——'], ['Fair', '#f59e0b', '- -'], ['Down', '#ef4444', '···']].map(([l, c, s]) => (
           <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, marginBottom: 3 }}>
             <span style={{ color: c, fontFamily: 'monospace', fontWeight: 700, fontSize: 12 }}>{s}</span>
-            <span style={{ color: '#cbd5e1' }}>{l}</span>
+            <span style={{ color: 'var(--vf-text-secondary)' }}>{l}</span>
           </div>
         ))}
-        <div style={{ borderTop: '1px solid rgba(77,158,255,0.15)', marginTop: 6, paddingTop: 6, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', marginBottom: 5 }}>Health</div>
+        <div style={{ borderTop: '1px solid var(--vf-border-subtle)', marginTop: 6, paddingTop: 6, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--vf-text-dim)', marginBottom: 5 }}>Health</div>
         {Object.entries(HEALTH_COLOR).map(([h, c]) => (
           <div key={h} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, marginBottom: 2 }}>
             <span style={{ width: 8, height: 8, borderRadius: '50%', border: `2px solid ${c}`, display: 'inline-block' }} />
-            <span style={{ color: '#cbd5e1' }}>{h}</span>
+            <span style={{ color: 'var(--vf-text-secondary)' }}>{h}</span>
           </div>
         ))}
       </div>
 
       {/* Node counts */}
-      <div style={{ position: 'absolute', top: 8, right: 8, zIndex: 1000, background: 'rgba(6,14,27,0.88)', border: '1px solid rgba(77,158,255,0.15)', borderRadius: 6, padding: '5px 11px', fontSize: 11, color: '#94a3b8', backdropFilter: 'blur(4px)', pointerEvents: 'none', lineHeight: 1.8 }}>
+      <div style={{ position: 'absolute', top: 12, right: 12, zIndex: 1000, background: OVERLAY_BG, border: '1px solid var(--vf-border-subtle)', borderRadius: 12, padding: '7px 13px', fontSize: 11, color: 'var(--vf-text-muted)', backdropFilter: 'blur(8px)', boxShadow: '0 4px 16px rgba(15,23,42,0.14)', pointerEvents: 'none', lineHeight: 1.8 }}>
         <div>{nodes.length} nodes · {edges.length} links</div>
         <div style={{ display: 'flex', gap: 10 }}>
           <span style={{ color: '#3b82f6' }}>🗼 {nodes.filter((n) => n.deviceType === 'BTS').length} BTS</span>
@@ -775,6 +787,11 @@ function TopologyGraphView({ nodes, edges, onNodeClick, mapHeight }: {
   });
   // Trigger React re-render only for tooltip card
   const [tooltipNode, setTooltipNode] = useState<TopologyNode | null>(null);
+  // the canvas follows the theme: palette read at draw time through a ref, redrawn when the theme changes
+  const { isDark } = useTheme();
+  const palRef = useRef<GraphPalette>(isDark ? GRAPH_DARK : GRAPH_LIGHT);
+  palRef.current = isDark ? GRAPH_DARK : GRAPH_LIGHT;
+  useEffect(() => { stateRef.current.draw(); }, [isDark]);
 
   const NODE_R: Record<string, number> = { BTS: 13, CPE: 6, IDU: 4 };
   const NODE_COL: Record<string, string> = { BTS: '#3b82f6', CPE: '#22c55e', IDU: '#f59e0b' };
@@ -782,12 +799,14 @@ function TopologyGraphView({ nodes, edges, onNodeClick, mapHeight }: {
   const getCol = (t: string) => NODE_COL[t] ?? '#64748b';
 
   // WIRED (IDU→CPE, Ethernet+PoE): muted steel; WIRELESS (CPE→BTS): quality-coded green/amber/red
-  const edgeBaseCol = (lq?: string, lt?: string) =>
-    lt === 'WIRED' ? 'rgba(148,163,184,0.25)'  // steel-gray, dimmer for wired
-    : lq === 'GOOD'  ? 'rgba(34,197,94,0.3)'
-    : lq === 'FAIR'  ? 'rgba(245,158,11,0.3)'
-    : lq === 'POOR'  ? 'rgba(239,68,68,0.3)'
-    : 'rgba(100,116,139,0.18)';
+  const edgeBaseCol = (lq?: string, lt?: string) => {
+    const a = palRef.current.edgeAlpha;   // light background needs stronger lines than the dark one
+    return lt === 'WIRED' ? `rgba(148,163,184,${a * 0.85})`  // steel-gray, dimmer for wired
+    : lq === 'GOOD'  ? `rgba(34,197,94,${a})`
+    : lq === 'FAIR'  ? `rgba(245,158,11,${a})`
+    : lq === 'POOR'  ? `rgba(239,68,68,${a})`
+    : `rgba(100,116,139,${a * 0.6})`;
+  };
 
   const edgeHLCol = (lq?: string, lt?: string) =>
     lt === 'WIRED' ? '#94a3b8'   // steel-gray highlight for wired
@@ -859,10 +878,11 @@ function TopologyGraphView({ nodes, edges, onNodeClick, mapHeight }: {
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, W, H);
 
-      // Dark base + subtle dot grid
-      ctx.fillStyle = '#0a0f1a';
+      // Themed base + subtle dot grid
+      const pal = palRef.current;
+      ctx.fillStyle = pal.bg;
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(255,255,255,0.025)';
+      ctx.fillStyle = pal.dot;
       const gs = 40 * k;
       const ox = ((x % gs) + gs) % gs, oy = ((y % gs) + gs) % gs;
       for (let gx = ox - gs; gx < W + gs; gx += gs)
@@ -898,16 +918,16 @@ function TopologyGraphView({ nodes, edges, onNodeClick, mapHeight }: {
         if (isConn && hl) {
           const c = edgeHLCol(e.lq, e.lt);
           ctx.strokeStyle = c; ctx.lineWidth = isWired ? 1 : 2;
-          ctx.shadowColor = c; ctx.shadowBlur = isWired ? 4 : 12;
+          ctx.shadowColor = c; ctx.shadowBlur = (isWired ? 4 : 12) * pal.glow;
           ctx.globalAlpha = 1;
         } else if (!hl) {
           ctx.strokeStyle = edgeBaseCol(e.lq, e.lt);
           ctx.lineWidth = isWired ? 0.8 : 1;
           ctx.shadowColor = edgeHLCol(e.lq, e.lt);
-          ctx.shadowBlur = isWired ? 2 : 4;
+          ctx.shadowBlur = (isWired ? 2 : 4) * pal.glow;
           ctx.globalAlpha = 1;
         } else {
-          ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+          ctx.strokeStyle = pal.dimEdge;
           ctx.lineWidth = 0.5; ctx.shadowBlur = 0; ctx.globalAlpha = 1;
           ctx.setLineDash([]);
         }
@@ -929,7 +949,7 @@ function TopologyGraphView({ nodes, edges, onNodeClick, mapHeight }: {
         if (isActive || (isConn && hl)) {
           ctx.beginPath(); ctx.arc(n.x, n.y, r + (isActive ? 7 : 4), 0, Math.PI * 2);
           ctx.strokeStyle = rawCol + '55'; ctx.lineWidth = isActive ? 3 : 2;
-          ctx.shadowColor = rawCol; ctx.shadowBlur = isActive ? 30 : 16;
+          ctx.shadowColor = rawCol; ctx.shadowBlur = (isActive ? 30 : 16) * pal.glow;
           ctx.stroke(); ctx.shadowBlur = 0;
         }
 
@@ -937,12 +957,12 @@ function TopologyGraphView({ nodes, edges, onNodeClick, mapHeight }: {
         ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
         ctx.fillStyle = rawCol;
         ctx.shadowColor = rawCol;
-        ctx.shadowBlur = isActive ? 28 : hl && isConn ? 16 : 8;
+        ctx.shadowBlur = (isActive ? 28 : hl && isConn ? 16 : 8) * pal.glow;
         ctx.fill(); ctx.shadowBlur = 0;
 
         // Bright core dot
         ctx.beginPath(); ctx.arc(n.x, n.y, r * 0.4, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${isActive ? 0.7 : 0.35})`;
+        ctx.fillStyle = `rgba(255,255,255,${isActive ? 0.85 : 0.5})`;
         ctx.fill();
 
         // Label — always for BTS, only on active for CPE/IDU
@@ -951,9 +971,9 @@ function TopologyGraphView({ nodes, edges, onNodeClick, mapHeight }: {
           ctx.font = `${isActive ? 700 : 500} ${fs}px system-ui,sans-serif`;
           ctx.textAlign = 'center'; ctx.textBaseline = 'top';
           const tw = ctx.measureText(n.name).width;
-          ctx.fillStyle = 'rgba(10,15,26,0.7)';
+          ctx.fillStyle = pal.labelBg;
           ctx.fillRect(n.x - tw / 2 - 3, n.y + r + 3, tw + 6, fs + 4);
-          ctx.fillStyle = isActive ? '#fff' : 'rgba(255,255,255,0.88)';
+          ctx.fillStyle = isActive ? pal.labelActive : pal.label;
           ctx.fillText(n.name, n.x, n.y + r + 5);
           ctx.textBaseline = 'alphabetic';
         }
@@ -1058,34 +1078,34 @@ function TopologyGraphView({ nodes, edges, onNodeClick, mapHeight }: {
   }, [nodes.length, edges.length, mapHeight]);
 
   return (
-    <div style={{ position: 'relative', height: mapHeight, background: '#0a0f1a', overflow: 'hidden' }}>
+    <div style={{ position: 'relative', height: mapHeight, background: isDark ? GRAPH_DARK.bg : GRAPH_LIGHT.bg, overflow: 'hidden' }}>
       <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: '100%' }} />
 
       {/* Tooltip / detail card */}
       {tooltipNode && (
         <div style={{
           position: 'absolute', top: 12, right: 12, zIndex: 20,
-          background: 'rgba(10,15,26,0.95)', backdropFilter: 'blur(12px)',
-          border: `1px solid ${HEALTH_COLOR[tooltipNode.health]}55`,
+          background: OVERLAY_BG, backdropFilter: 'blur(12px)',
+          border: `1px solid ${HEALTH_COLOR[tooltipNode.health]}66`,
           borderRadius: 12, padding: '14px 16px', minWidth: 240,
-          boxShadow: `0 0 30px ${HEALTH_COLOR[tooltipNode.health]}22`,
+          boxShadow: `0 8px 28px rgba(15,23,42,0.18), 0 0 0 3px ${HEALTH_COLOR[tooltipNode.health]}14`,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <div style={{ width: 10, height: 10, borderRadius: '50%', background: HEALTH_COLOR[tooltipNode.health], boxShadow: `0 0 8px ${HEALTH_COLOR[tooltipNode.health]}` }} />
-              <span style={{ fontWeight: 700, fontSize: 13, color: '#fff' }}>
+              <span style={{ fontWeight: 700, fontSize: 13, color: 'var(--vf-text-primary)' }}>
                 {tooltipNode.deviceName ?? tooltipNode.serialNumber}
               </span>
             </div>
             <button onClick={() => { setTooltipNode(null); stateRef.current.selectedId = null; stateRef.current.draw(); }}
-              style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', fontSize: 16 }}>×</button>
+              style={{ background: 'none', border: 'none', color: 'var(--vf-text-muted)', cursor: 'pointer', fontSize: 16 }}>×</button>
           </div>
           <DeviceTooltip node={tooltipNode} hideClickHint />
           <button onClick={() => onNodeClick(tooltipNode)}
             style={{ marginTop: 10, width: '100%', padding: '7px 0', fontSize: 12, fontWeight: 700,
               background: 'linear-gradient(135deg,#3b82f6,#2563eb)', color: '#fff',
               border: 'none', borderRadius: 8, cursor: 'pointer',
-              boxShadow: '0 0 12px rgba(59,130,246,0.5)' }}>
+              boxShadow: '0 2px 8px rgba(37,99,235,0.35)' }}>
             View Device Details →
           </button>
         </div>
@@ -1094,35 +1114,36 @@ function TopologyGraphView({ nodes, edges, onNodeClick, mapHeight }: {
       {/* Legend */}
       <div style={{
         position: 'absolute', bottom: 16, left: 16, zIndex: 10,
-        background: 'rgba(10,15,26,0.9)', backdropFilter: 'blur(10px)',
-        border: '1px solid rgba(255,255,255,0.07)', borderRadius: 12, padding: '12px 16px',
+        background: OVERLAY_BG, backdropFilter: 'blur(10px)',
+        border: '1px solid var(--vf-border-subtle)', borderRadius: 12, padding: '12px 16px',
+        boxShadow: '0 4px 16px rgba(15,23,42,0.12)',
       }}>
-        <div style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.35)', marginBottom: 8 }}>Node Type</div>
+        <div style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--vf-text-dim)', marginBottom: 8 }}>Node Type</div>
         {([['BTS', '#3b82f6', 13], ['CPE', '#22c55e', 6], ['IDU', '#f59e0b', 4]] as const).map(([t, c, r]) => (
           <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-            <div style={{ width: r * 2, height: r * 2, borderRadius: '50%', background: c, boxShadow: `0 0 8px ${c}`, flexShrink: 0 }} />
-            <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.65)' }}>{t}</span>
+            <div style={{ width: r * 2, height: r * 2, borderRadius: '50%', background: c, boxShadow: `0 0 0 3px ${c}26`, flexShrink: 0 }} />
+            <span style={{ fontSize: 11, color: 'var(--vf-text-secondary)' }}>{t}</span>
           </div>
         ))}
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', marginTop: 8, paddingTop: 8 }}>
-          <div style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.35)', marginBottom: 6 }}>Link Type</div>
+        <div style={{ borderTop: '1px solid var(--vf-border-subtle)', marginTop: 8, paddingTop: 8 }}>
+          <div style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--vf-text-dim)', marginBottom: 6 }}>Link Type</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
             <svg width="20" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#22c55e" strokeWidth="2" strokeDasharray="0" /></svg>
-            <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.5)' }}>Wireless (CPE→BTS)</span>
+            <span style={{ fontSize: 10, color: 'var(--vf-text-muted)' }}>Wireless (CPE→BTS)</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
             <svg width="20" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4,3" /></svg>
-            <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.5)' }}>Wired/PoE (IDU→CPE)</span>
+            <span style={{ fontSize: 10, color: 'var(--vf-text-muted)' }}>Wired/PoE (IDU→CPE)</span>
           </div>
-          <div style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.35)', marginBottom: 6 }}>Link Quality</div>
+          <div style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--vf-text-dim)', marginBottom: 6 }}>Link Quality</div>
           {([['#22c55e', 'GOOD'], ['#f59e0b', 'FAIR'], ['#ef4444', 'POOR']] as const).map(([c, l]) => (
             <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-              <div style={{ width: 18, height: 2, background: c, borderRadius: 1, boxShadow: `0 0 4px ${c}`, opacity: 0.85 }} />
-              <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.5)' }}>{l}</span>
+              <div style={{ width: 18, height: 2, background: c, borderRadius: 1, opacity: 0.9 }} />
+              <span style={{ fontSize: 10, color: 'var(--vf-text-muted)' }}>{l}</span>
             </div>
           ))}
         </div>
-        <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.25)', marginTop: 6, textAlign: 'center' }}>
+        <div style={{ fontSize: 10, color: 'var(--vf-text-dim)', marginTop: 6, textAlign: 'center' }}>
           Scroll · zoom &nbsp;|&nbsp; Drag · pan &amp; move
         </div>
       </div>
@@ -1130,18 +1151,19 @@ function TopologyGraphView({ nodes, edges, onNodeClick, mapHeight }: {
       {/* Stats badge */}
       <div style={{
         position: 'absolute', top: 12, left: 12, zIndex: 10,
-        background: 'rgba(10,15,26,0.9)', backdropFilter: 'blur(10px)',
-        border: '1px solid rgba(255,255,255,0.07)', borderRadius: 8,
-        padding: '6px 14px', display: 'flex', gap: 14,
+        background: OVERLAY_BG, backdropFilter: 'blur(10px)',
+        border: '1px solid var(--vf-border-subtle)', borderRadius: 999,
+        boxShadow: '0 4px 16px rgba(15,23,42,0.10)',
+        padding: '6px 16px', display: 'flex', gap: 14,
       }}>
         {([['BTS', '#3b82f6'], ['CPE', '#22c55e'], ['IDU', '#f59e0b']] as const).map(([t, c]) => (
-          <span key={t} style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>
+          <span key={t} style={{ fontSize: 12, color: 'var(--vf-text-muted)' }}>
             <span style={{ color: c, fontWeight: 700, marginRight: 3 }}>
               {nodes.filter((n) => n.deviceType === t).length}
             </span>{t}
           </span>
         ))}
-        <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.3)' }}>· {edges.length} links</span>
+        <span style={{ fontSize: 12, color: 'var(--vf-text-dim)' }}>· {edges.length} links</span>
       </div>
     </div>
   );
@@ -1602,7 +1624,7 @@ export default function V2TopologyPage() {
         />
       ) : (
         <>
-        <div style={{ display: 'flex', height: contentHeight, borderRadius: 12, overflow: 'hidden', border: '1px solid var(--vf-border-subtle)' }}>
+        <div style={{ display: 'flex', height: contentHeight, borderRadius: 14, overflow: 'hidden', border: '1px solid var(--vf-border-subtle)', boxShadow: 'var(--vf-shadow-low)' }}>
           {/* Visualization */}
           <div style={{ flex: 1, minWidth: 0, height: contentHeight }}>
             {view === 'map' ? (
