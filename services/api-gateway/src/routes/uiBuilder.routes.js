@@ -229,6 +229,7 @@ function descriptorToWireframe(descriptor) {
             ...(Array.isArray(f.emptyValues) ? { emptyValues: f.emptyValues } : {}),
             ...(f.uiHideWhenEmpty ? { uiHideWhenEmpty: true } : {}),
             ...(f.uiHidden ? { uiHidden: true } : {}),
+            ...(f.uiColKey ? { uiColKey: String(f.uiColKey).slice(0, 40) } : {}),
             ...(f.optionsFrom ? { optionsFrom: String(f.optionsFrom) } : {}),
             ...(f.optionsBy && Array.isArray(f.optionsBy.dependsOn) && f.optionsBy.table && typeof f.optionsBy.table === 'object' ? { optionsBy: {
               dependsOn: f.optionsBy.dependsOn.map(String),
@@ -287,6 +288,9 @@ function descriptorToWireframe(descriptor) {
         ...(section.uiLayout === 'matrix' && section.uiMatrix ? { uiMatrix: {
           hideEmptyColumns: section.uiMatrix.hideEmptyColumns !== false,
           columns: (section.uiMatrix.columns || []).filter((c) => c && String(c.index) !== '').map((c) => ({ index: String(c.index), label: String(c.label || c.index), ...(c.map && typeof c.map === 'object' ? { map: c.map } : {}) })),
+        } } : {}),
+        ...(section.uiLayout === 'table' && section.uiColumnMenu && Array.isArray(section.uiColumnMenu.options) ? { uiColumnMenu: {
+          options: section.uiColumnMenu.options.filter((o) => o && o.key).map((o) => ({ key: String(o.key).slice(0, 40), label: String(o.label || o.key).slice(0, 80), default: !!o.default })),
         } } : {}),
         ...(section.uiLayout === 'charts' && section.uiCharts && Array.isArray(section.uiCharts.charts) ? { uiCharts: {
           row: String(section.uiCharts.row ?? ''),

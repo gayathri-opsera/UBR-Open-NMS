@@ -300,3 +300,47 @@ describe('Home (Summary) page and Quick Start tabs', () => {
     expect(onActive).toHaveBeenCalledWith({ page: 'Summary', parent: 'Summary', tab: 'Summary' });
   });
 });
+
+describe('☰ View Options on a link-statistics table', () => {
+  const k = (id: string, label: string, uiColKey?: string): UiDescriptorField => ({ ...col(id, label), uiColKey });
+  const secs: UiDescriptorSection[] = [{
+    sectionId: 'links', title: 'Links', columns: 2, order: 0, uiPage: 'Quick Start', uiParent: 'Quick Start', uiTab: 'Link Statistics', uiLayout: 'table',
+    fields: [k('idx', 'Index'), k('sys', 'System Name', 'system'), k('mac', 'MAC Address', 'mac'), k('a1', 'Local A1', 'snr'), k('a2', 'Remote A1', 'snr'), k('cpu', 'CPU', 'cpu')],
+    uiColumnMenu: { options: [{ key: 'system', label: 'System Name', default: true }, { key: 'mac', label: 'MAC Address' }, { key: 'snr', label: 'Per Chain RSSI (dBm)', default: true }, { key: 'cpu', label: 'CPU (%)' }] },
+  }];
+  const rt = (): DeviceUiRuntime => ({ ...runtimeFor(['2.1', '2.2']), rows: (_s, f) => ['2.1', '2.2'].map((i) => ({ index: i, text: `${f.fieldId}@${i}` })) });
+  const mount = (r: DeviceUiRuntime) => render(<DeviceUiView screenName="Dual Radio" sections={secs} active={{ page: 'Quick Start', parent: 'Quick Start', tab: 'Link Statistics' }} onActiveChange={() => undefined} runtime={r} />);
+  const heads = (c: HTMLElement) => [...c.querySelectorAll('.dv-table th')].map((h) => h.textContent);
+  const cells = (c: HTMLElement) => [...c.querySelectorAll('.dv-table tbody tr:first-child td')].map((h) => h.textContent);
+
+  it('starts with the device defaults; the menu is closed', () => {
+    try { localStorage.clear(); } catch { /* ignore */ }
+    const { container } = mount(rt());
+    expect(heads(container)).toEqual(['Index', 'System Name', 'Local A1', 'Remote A1']);
+    expect((container.querySelector('.column-menu') as HTMLElement).style.display).toBe('none');
+    expect(screen.getByText(/View Options/)).toBeTruthy();
+  });
+  it('opens the menu, ticking a box adds that column with its own values, unticking removes header and cells together', () => {
+    try { localStorage.clear(); } catch { /* ignore */ }
+    const { container } = mount(rt());
+    fireEvent.click(screen.getByText(/View Options/));
+    expect((container.querySelector('.column-menu') as HTMLElement).style.display).toBe('block');
+    fireEvent.click(screen.getByLabelText('MAC Address'));
+    expect(heads(container)).toEqual(['Index', 'System Name', 'MAC Address', 'Local A1', 'Remote A1']);
+    expect(cells(container)).toEqual(['idx@2.1', 'sys@2.1', 'mac@2.1', 'a1@2.1', 'a2@2.1']);
+    fireEvent.click(screen.getByLabelText('Per Chain RSSI (dBm)'));      // one checkbox, both RSSI columns
+    expect(heads(container)).toEqual(['Index', 'System Name', 'MAC Address']);
+    expect(cells(container)).toEqual(['idx@2.1', 'sys@2.1', 'mac@2.1']);
+  });
+  it('the choice survives a statistics refresh (new values, same component) and a reopen', () => {
+    try { localStorage.clear(); } catch { /* ignore */ }
+    const { container, rerender } = mount(rt());
+    fireEvent.click(screen.getByText(/View Options/));
+    fireEvent.click(screen.getByLabelText('CPU (%)'));
+    const fresh: DeviceUiRuntime = { ...rt(), rows: (_s, f) => ['2.1', '2.2'].map((i) => ({ index: i, text: `${f.fieldId}#new${i}` })) };
+    rerender(<DeviceUiView screenName="Dual Radio" sections={secs} active={{ page: 'Quick Start', parent: 'Quick Start', tab: 'Link Statistics' }} onActiveChange={() => undefined} runtime={fresh} />);
+    expect(heads(container)).toContain('CPU');
+    expect(cells(container).at(-1)).toBe('cpu#new2.1');
+    expect(screen.getByLabelText('CPU (%)')).toHaveProperty('checked', true);
+  });
+});

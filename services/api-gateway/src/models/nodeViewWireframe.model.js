@@ -48,6 +48,7 @@ const ParameterSpecSchema = new mongoose.Schema({
   uiHideWhenEmpty: { type: Boolean, default: false },
   uiShowWhen:      { type: mongoose.Schema.Types.Mixed, default: undefined },
   uiHidden:        { type: Boolean, default: false },
+  uiColKey:        { type: String, default: undefined },
   optionsFrom:     { type: String, default: undefined },
   optionsBy:       { type: mongoose.Schema.Types.Mixed, default: undefined },
   idList:          { type: mongoose.Schema.Types.Mixed, default: undefined },
@@ -77,6 +78,7 @@ const GroupSpecSchema = new mongoose.Schema({
   uiHideWhenEmpty: { type: Boolean, default: false },
   uiMatrix: { type: mongoose.Schema.Types.Mixed, default: null },
   uiCharts: { type: mongoose.Schema.Types.Mixed, default: null },
+  uiColumnMenu: { type: mongoose.Schema.Types.Mixed, default: null },
   // headings / sub-headings / dividers of the section, ordered together with the parameters (uiOrder)
   layoutItems: { type: [mongoose.Schema.Types.Mixed], default: [] },
 }, { _id: false });

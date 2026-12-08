@@ -37,6 +37,8 @@ const FieldSchema = new mongoose.Schema({
   uiShowWhen:    mongoose.Schema.Types.Mixed,
   /** Device layout: polled like any field but never drawn (feeds "show when" rules and "options from"). */
   uiHidden:      Boolean,
+  /** Table column: key of the "View Options" checkbox that shows/hides this column (the device's data-col). Absent = always shown. */
+  uiColKey:      String,
   /** Device layout: dropdown options taken from a sibling field's value (the device's own list, "36( 5180 MHz ),37( 5185 MHz )…") instead of the fixed enumMap. */
   optionsFrom:   String,
   /** Device layout: options that depend on sibling fields' (pending) values — { dependsOn:[fieldId…], table:{ 'raw1|raw2': "36( 5180 MHz ),…" }, resetOnChange?, resetTo? }. */
@@ -71,6 +73,8 @@ const SectionSchema = new mongoose.Schema({
   uiMatrix:      mongoose.Schema.Types.Mixed,
   /** layout 'charts' (Monitor > Graphs): { row, charts:[{ id, title, unit?, decimals?, export?:{ formats:['csv','xlsx'] } (per-graph data export buttons), multiAxis?, series:[{ param, label, rate?, perLink?, unit?, axis?: left|right|left2|right2, color? }] }] } — history charts of the fields of this section */
   uiCharts:      mongoose.Schema.Types.Mixed,
+  /** layout 'table': "☰ View Options" checkbox menu like the device's link-statistics page — { options: [{ key, label, default }] }; columns join a checkbox through their uiColKey. */
+  uiColumnMenu:  mongoose.Schema.Types.Mixed,
   fields:        [FieldSchema],
   order:         Number,
 });

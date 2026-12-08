@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { UiDescriptorField, UiDescriptorSection } from '../../api/uiBuilder.api';
-import { buildDeviceTree, cascadeOptionResets, checkIdList, diffIdList, parseIdList, planIdListChanges, optionsByList, matrixCell, parseOptionList, rowVisible, sectionHasData, visibleMatrixColumns, visibleSections } from './deviceUiModel';
+import { buildDeviceTree, cascadeOptionResets, checkIdList, diffIdList, parseIdList, planIdListChanges, optionsByList, matrixCell, parseOptionList, rowVisible, sectionHasData, visibleMatrixColumns, visibleSections, columnMenuDefaults, loadColumnSelection, saveColumnSelection, toggleColumnKey, visibleTableColumns } from './deviceUiModel';
 import type { CellSource } from './deviceUiModel';
 
 const f = (id: string, label = id): UiDescriptorField => ({ fieldId: id, elementType: 'table-block', label, mibObject: id, access: 'read-only', order: 0 });
@@ -211,5 +211,33 @@ describe('VLAN trunk list (id list, up to 100)', () => {
     const before = Array.from({ length: 100 }, (_, i) => String(i + 1));
     const after = Array.from({ length: 100 }, (_, i) => String(i + 1001));
     expect(planIdListChanges('g', 'vlanTrunkId', '', cfg, before, after).changes).toHaveLength(200);
+  });
+});
+
+describe('☰ View Options (column menu)', () => {
+  const menu = { options: [{ key: 'system', label: 'System Name', default: true }, { key: 'mac', label: 'MAC Address' }, { key: 'snr', label: 'Per Chain RSSI (dBm)', default: true }] };
+  const f = (id: string, colKey?: string) => ({ fieldId: id, elementType: 'table-block' as const, label: id, uiColKey: colKey });
+  const fields = [f('idx'), f('sys', 'system'), f('mac', 'mac'), f('a1', 'snr'), f('a2', 'snr'), f('other', 'unlisted')] as never[];
+
+  it('defaults tick the device-default keys', () => { expect(columnMenuDefaults(menu)).toEqual(['system', 'snr']); expect(columnMenuDefaults(undefined)).toEqual([]); });
+  it('draws columns without a key, and columns whose checkbox is ticked (all columns of a key together)', () => {
+    expect(visibleTableColumns(fields, menu, ['system', 'snr']).map((x) => x.fieldId)).toEqual(['idx', 'sys', 'a1', 'a2', 'other']);
+    expect(visibleTableColumns(fields, menu, ['mac']).map((x) => x.fieldId)).toEqual(['idx', 'mac', 'other']);
+    expect(visibleTableColumns(fields, menu, []).map((x) => x.fieldId)).toEqual(['idx', 'other']);
+  });
+  it('no menu = every column', () => { expect(visibleTableColumns(fields, undefined, []).length).toBe(6); });
+  it('toggle adds / removes one key', () => {
+    expect(toggleColumnKey(['system'], 'mac', true)).toEqual(['system', 'mac']);
+    expect(toggleColumnKey(['system', 'mac'], 'mac', false)).toEqual(['system']);
+    expect(toggleColumnKey(['system'], 'system', true)).toEqual(['system']);
+  });
+  it('the saved choice survives a reload; unknown keys are dropped; no save = defaults', () => {
+    const store: Record<string, string> = {};
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } });
+    expect(loadColumnSelection('Dual Radio', 's1', menu)).toEqual(['system', 'snr']);
+    saveColumnSelection('Dual Radio', 's1', ['mac', 'gone']);
+    expect(loadColumnSelection('Dual Radio', 's1', menu)).toEqual(['mac']);
+    expect(loadColumnSelection('Single Radio', 's1', menu)).toEqual(['system', 'snr']);
+    vi.unstubAllGlobals();
   });
 });

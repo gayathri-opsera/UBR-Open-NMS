@@ -10,7 +10,7 @@ import { hasSource } from './headerPreview';
 import type { ActivePath } from './deviceUiModel';
 import { Ed } from './InlineEdit';
 import StatsCharts, { type HistoryFetcher, type LiveFetcher } from './StatsCharts';
-import { buildDeviceTree, cascadeOptionResets, checkIdList, formatIdList, parseIdList, controlKind, optionsByList, enumOptions, isBindable, matrixCell, parseOptionList, resolvePath, rowVisible, visibleMatrixColumns, visibleSections } from './deviceUiModel';
+import { buildDeviceTree, cascadeOptionResets, checkIdList, formatIdList, parseIdList, controlKind, optionsByList, enumOptions, isBindable, matrixCell, parseOptionList, resolvePath, rowVisible, visibleMatrixColumns, visibleSections, loadColumnSelection, saveColumnSelection, toggleColumnKey, visibleTableColumns } from './deviceUiModel';
 
 const Svg: React.FC<{ d: string; className?: string; vb?: string }> = ({ d, className, vb = '0 0 24 24' }) => (
   <svg className={className} viewBox={vb} aria-hidden="true"><path d={d} /></svg>
@@ -165,6 +165,15 @@ export const DeviceUiView: React.FC<DeviceUiViewProps> = ({
   const tree = buildDeviceTree(screenName, viewSections);
   const path = resolvePath(tree, active);
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  // ☰ View Options: ticked column keys per table section (kept here, so a statistics refresh never resets them) and the open menu
+  const [colSel, setColSel] = useState<Record<string, string[]>>({});
+  const [colMenuOpen, setColMenuOpen] = useState<string | null>(null);
+  useEffect(() => {
+    if (!colMenuOpen) return undefined;
+    const close = () => setColMenuOpen(null);
+    document.addEventListener('click', close);
+    return () => document.removeEventListener('click', close);
+  }, [colMenuOpen]);
   // accordion, like the device's own menu: only the section of the selected page is expanded
   useEffect(() => { setOpen({ [path.page]: true }); }, [path.page]);
 
@@ -379,7 +388,10 @@ export const DeviceUiView: React.FC<DeviceUiViewProps> = ({
     }
     const fields = [...sec.fields].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).filter(isBindable);
     const forms = fields.filter((f) => f.elementType === 'field-label');
-    const tables = fields.filter((f) => f.elementType === 'table-block');
+    const allTables = fields.filter((f) => f.elementType === 'table-block');
+    const colMenu = sec.uiLayout === 'table' && sec.uiColumnMenu?.options?.length ? sec.uiColumnMenu : null;
+    const colSelected = colMenu ? (colSel[sec.sectionId] ?? loadColumnSelection(screenName, sec.sectionId, colMenu)) : [];
+    const tables = visibleTableColumns(allTables, colMenu, colSelected);
     const cls = selectedSectionId === sec.sectionId && design ? 'sel-section' : '';
     return (
       <div key={sec.sectionId} data-dv-section={sec.sectionId} className={cls}
@@ -402,6 +414,18 @@ export const DeviceUiView: React.FC<DeviceUiViewProps> = ({
             </div>
           );
         })}
+        {colMenu && (
+          <div className="column-dropdown" data-dv-colmenu={sec.sectionId}>
+            <button type="button" className="column-dropdown-btn" aria-expanded={colMenuOpen === sec.sectionId}
+              onClick={(e) => { e.stopPropagation(); setColMenuOpen(colMenuOpen === sec.sectionId ? null : sec.sectionId); }}>&#9776; View Options</button>
+            <div className="column-menu" id={`column-menu-${sec.sectionId}`} style={{ display: colMenuOpen === sec.sectionId ? 'block' : 'none' }} onClick={(e) => e.stopPropagation()}>
+              {colMenu.options.map((o) => (
+                <label key={o.key}><input type="checkbox" value={o.key} checked={colSelected.includes(o.key)}
+                  onChange={(e) => { const next = toggleColumnKey(colSelected, o.key, e.target.checked); setColSel((m) => ({ ...m, [sec.sectionId]: next })); saveColumnSelection(screenName, sec.sectionId, next); }} /> {o.label}</label>
+              ))}
+            </div>
+          </div>
+        )}
         {tables.length > 0 && (
           <div className="dv-tablewrap">
             <table className="dv-table">
