@@ -140,3 +140,41 @@ describe('liveSample (Monitor > Graphs live stream)', () => {
     spy.mockRestore();
   });
 });
+
+describe('template-mapped graph OIDs', () => {
+  const sh = require('../../src/live/statsHistory');
+  const group = (row, params, series) => ({ uiCharts: { row, charts: [{ id: 'c', title: 'c', series }] }, parameters: params.map(([parameterId, snmpOid]) => ({ parameterId, snmpOid })) });
+  const IF = '.1.3.6.1.4.1.14125.123.1.3.1.1';
+  const LK = '.1.3.6.1.4.1.14125.123.1.3.3.1';
+
+  it('reads each charted parameter at its own OID + the radio row (per-link series: row.1..N)', () => {
+    const t = sh.templateTargets([group('2', [['tx', `${IF}.30`], ['snr', `${LK}.13`]], [{ param: 'tx', label: 'Tx' }, { param: 'snr', label: 'S', perLink: true }])], '.1.3.6.1.4.1.14125.123');
+    expect(t.find((x) => x.param === 'tx')).toMatchObject({ index: '2', oid: '1.3.6.1.4.1.14125.123.1.3.1.1.30.2' });
+    expect(t.filter((x) => x.param === 'snr').map((x) => x.index)).toEqual(expect.arrayContaining(['2.1', '2.2']));
+    expect(t.find((x) => x.param === 'snr' && x.index === '2.1').oid).toBe('1.3.6.1.4.1.14125.123.1.3.3.1.13.2.1');
+  });
+  it('ignores parameters with no OID and sections without a row', () => {
+    expect(sh.templateTargets([group('2', [['tx', '']], [{ param: 'tx' }])], '')).toEqual([]);
+    expect(sh.templateTargets([group('', [['tx', `${IF}.30`]], [{ param: 'tx' }])], '')).toEqual([]);
+  });
+  it('older firmware root is used for the template OIDs too', () => {
+    const t = sh.templateTargets([group('2', [['tx', `${IF}.30`]], [{ param: 'tx' }])], '.1.3.6.1.4.1.52619.1');
+    expect(t[0].oid).toBe('1.3.6.1.4.1.52619.1.3.1.1.30.2');
+  });
+  it('a changed template OID replaces the catalog one (catalog stays as fallback); a new parameter is added; an equal OID changes nothing', () => {
+    const builtin = [{ param: 'tx', index: '2', oid: '1.3.6.1.4.1.14125.123.1.3.1.1.30.2', rate: false }];
+    const m = sh.mergeTargets(builtin, [
+      { param: 'tx', index: '2', oid: '1.3.6.1.4.1.14125.123.1.3.3.1.12.2', rate: false, fromTemplate: true },
+      { param: 'extra', index: '2', oid: '1.3.6.1.4.1.14125.123.1.3.1.1.99.2', rate: true, fromTemplate: true },
+    ]);
+    expect(m.find((x) => x.param === 'tx')).toMatchObject({ oid: '1.3.6.1.4.1.14125.123.1.3.3.1.12.2', alt: '1.3.6.1.4.1.14125.123.1.3.1.1.30.2' });
+    expect(m.find((x) => x.param === 'extra').rate).toBe(true);
+    expect(sh.mergeTargets(builtin, [{ param: 'tx', index: '2', oid: builtin[0].oid, fromTemplate: true }])).toEqual(builtin);
+  });
+  it('a reading comes from the template OID, or from the catalog OID while the template one answers nothing', () => {
+    const targets = [{ param: 'tx', index: '2', oid: 'a.1', alt: 'b.1', rate: false }, { param: 'rx', index: '2', oid: 'c.1', alt: 'd.1', rate: false }];
+    const s = sh.sampleFromCatalog(targets, [{ oid: '.a.1', value: '5' }, { oid: 'd.1', value: '7' }, { oid: 'c.1', value: 'noSuchInstance' }], Date.now(), null);
+    expect(s.metrics['tx~2']).toBe(5);
+    expect(s.metrics['rx~2']).toBe(7);
+  });
+});

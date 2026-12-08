@@ -3,8 +3,10 @@
 /**
  * Statistics history — the numbers behind the Monitor > Graphs tab (up to 6 months).
  *
- * What is collected: a built-in catalog (statistics + link SNR) of every UBR650/655/660, whatever template the device uses; the
- * Graphs charts of a template only choose which of these metrics to draw. Read with SNMP GETs only.
+ * What is collected: a built-in catalog (statistics + link SNR) of every UBR650/655/660, whatever template the device uses, PLUS what
+ * the device's template maps: each Graphs section (layout 'charts') names its parameters with an OID (the section's fields) and its
+ * charts draw them (series). A template OID that differs from the catalog's wins for that parameter, the catalog OID stays as a
+ * fallback while the template one answers nothing; a parameter the catalog lacks is collected from the template OID. Read with SNMP GETs only.
  * Counters are stored as per-second rates. A template's `uiCharts` says which of these metrics a chart draws and which statistics
  * row belongs to its radio. Nothing is written to a device.
  *
@@ -17,6 +19,7 @@
  */
 
 const mongoose = require('mongoose');
+const NodeViewWireframe = require('../models/nodeViewWireframe.model').NodeViewWireframe;
 const logger = require('../utils/logger');
 
 const RAW_COL = 'stats_raw';
@@ -274,14 +277,90 @@ function builtinTargets(sysObjectID) {
   return out;
 }
 
-/** Raw readings [{ oid, value }] of the catalog → { metrics, counters } (counters become per-second rates against `last`). */
+// ── template-mapped targets: the OIDs of a template's Graphs sections ──────────────────────────────────────────────────────
+
+const norm = (o) => String(o || '').replace(/^\./, '');
+
+/**
+ * Pure: the targets a template's Graphs sections ask for — [{ param, index, oid, rate, fromTemplate }]. `groups` = wireframe groups
+ * ({ uiCharts, parameters:[{ parameterId, snmpOid }] }). A series' parameter is read at the section's `row` (the radio's statistics row),
+ * or at `row.1 … row.N` when the series is per-link. `sysObjectID` of an older firmware moves the OIDs to its own root.
+ */
+function templateTargets(groups, sysObjectID) {
+  const old = /^\.?1\.3\.6\.1\.4\.1\.52619/.test(String(sysObjectID || ''));
+  const out = [];
+  for (const g of groups || []) {
+    const cfg = g && g.uiCharts;
+    if (!cfg || !Array.isArray(cfg.charts)) continue;
+    const row = String(cfg.row ?? '');
+    const oidOf = new Map((g.parameters || []).map((p) => [p.parameterId, norm(p.snmpOid)]));
+    const seen = new Set();
+    for (const c of cfg.charts) {
+      for (const sr of c.series || []) {
+        let base = oidOf.get(sr.param);
+        if (!base || !row) continue;
+        if (old) base = base.replace(/^1\.3\.6\.1\.4\.1\.14125\.123/, norm(OLD_ROOT));
+        const links = sr.perLink ? Array.from({ length: LINKS_PER_RADIO }, (_, i) => i + 1) : [null];
+        for (const k of links) {
+          const index = k == null ? row : `${row}.${k}`;
+          const key = `${sr.param}~${index}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          out.push({ param: sr.param, index, oid: `${base}.${index}`, rate: !!sr.rate, fromTemplate: true });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/** Catalog + template targets: a template target replaces the catalog's for the same metric (the catalog OID stays as `alt`), others are added. */
+function mergeTargets(builtin, fromTemplate) {
+  const map = new Map(builtin.map((t) => [`${t.param}~${t.index}`, t]));
+  for (const t of fromTemplate || []) {
+    const key = `${t.param}~${t.index}`;
+    const cur = map.get(key);
+    if (cur && cur.oid === t.oid) continue;
+    map.set(key, cur ? { ...t, alt: cur.oid, rate: t.rate || cur.rate } : t);
+  }
+  return [...map.values()];
+}
+
+const GROUPS_TTL_MS = 60_000;
+const groupsCache = new Map();   // productDefinitionId → { at, groups }
+/** The device's template Graphs sections (wireframe groups with a uiCharts config); [] when it has none. Cached for a minute. */
+async function chartGroups(productDefinitionId) {
+  if (!productDefinitionId) return [];
+  const hit = groupsCache.get(String(productDefinitionId));
+  if (hit && Date.now() - hit.at < GROUPS_TTL_MS) return hit.groups;
+  let groups = [];
+  try {
+    const w = await NodeViewWireframe.findOne({ productDefinitionId, status: 'ACTIVE' }).sort({ updatedAt: -1 }).lean();
+    groups = ((w && w.wireframe && w.wireframe.groups) || []).filter((g) => g && g.uiCharts && Array.isArray(g.uiCharts.charts));
+  } catch (e) { logger.warn({ msg: 'stats history: template charts not read', err: e.message }); }
+  groupsCache.set(String(productDefinitionId), { at: Date.now(), groups });
+  return groups;
+}
+
+/** The targets to read for a device: the catalog merged with what its template maps. */
+async function deviceTargets(device) {
+  const builtin = builtinTargets(device.sysObjectID);
+  const groups = await chartGroups(device.productDefinitionId);
+  return groups.length ? mergeTargets(builtin, templateTargets(groups, device.sysObjectID)) : builtin;
+}
+
+/** OIDs to GET for these targets (template OID + the catalog fallback). */
+const oidsOf = (targets) => [...new Set(targets.flatMap((t) => (t.alt ? [t.oid, t.alt] : [t.oid])))];
+
+/** Raw readings [{ oid, value }] of the targets → { metrics, counters } (counters become per-second rates against `last`). */
 function sampleFromCatalog(targets, got, nowMs, last) {
   const byOid = new Map((got || []).map((r) => [String(r.oid || '').replace(/^\./, ''), r.value]));
   const metrics = {};
   const counters = {};
   for (const t of targets) {
-    if (!byOid.has(t.oid)) continue;
-    const n = numeric(byOid.get(t.oid));
+    const oid = numeric(byOid.get(t.oid)) !== null ? t.oid : (t.alt && numeric(byOid.get(t.alt)) !== null ? t.alt : null);   // template OID first, catalog fallback
+    if (!oid) continue;
+    const n = numeric(byOid.get(oid));
     if (n === null) continue;
     const key = encodeKey(t.param, t.index);
     if (t.rate) {
@@ -302,11 +381,12 @@ const HISTORY_KEY = 'device';     // samples are stored per device, not per temp
 async function collectDevice(live, device) {
   if (!isUbr(device.sysObjectID) || !device.snmpCommunity) return 0;
   const { getOids } = require('./snmpWalk');
-  const targets = builtinTargets(device.sysObjectID);
+  const targets = await deviceTargets(device);
+  const oids = oidsOf(targets);
   const { host, port } = live.splitHostPort(device);
   const got = [];
-  for (let i = 0; i < targets.length; i += 40) {
-    got.push(...(await getOids({ host, port, community: device.snmpCommunity, oids: targets.slice(i, i + 40).map((t) => t.oid), timeoutMs: 2000, retries: 1 }).catch(() => [])));
+  for (let i = 0; i < oids.length; i += 40) {
+    got.push(...(await getOids({ host, port, community: device.snmpCommunity, oids: oids.slice(i, i + 40), timeoutMs: 2000, retries: 1 }).catch(() => [])));
   }
   const ms = Date.now();
   const sample = sampleFromCatalog(targets, got, ms, lastByDevice.get(String(device._id)));
@@ -332,11 +412,12 @@ function liveSample(live, device, row) {
   const promise = (async () => {
     if (!isUbr(device.sysObjectID) || !device.snmpCommunity) return null;
     const { getOids } = require('./snmpWalk');
-    const targets = builtinTargets(device.sysObjectID).filter((t) => instanceMatches(t.index, row));
+    const targets = (await deviceTargets(device)).filter((t) => instanceMatches(t.index, row));
+    const oids = oidsOf(targets);
     const { host, port } = live.splitHostPort(device);
     const got = [];
-    for (let i = 0; i < targets.length; i += 40) {
-      got.push(...(await getOids({ host, port, community: device.snmpCommunity, oids: targets.slice(i, i + 40).map((t) => t.oid), timeoutMs: 2000, retries: 0 }).catch(() => [])));
+    for (let i = 0; i < oids.length; i += 40) {
+      got.push(...(await getOids({ host, port, community: device.snmpCommunity, oids: oids.slice(i, i + 40), timeoutMs: 2000, retries: 0 }).catch(() => [])));
     }
     const ms = Date.now();
     const sample = sampleFromCatalog(targets, got, ms, liveLast.get(key));
@@ -382,6 +463,6 @@ module.exports = {
   // pure
   encodeKey, decodeKey, instanceMatches, numeric, rateOf, chartedParams, extractSample, resolveRange, pickBucket, rawToBuckets, hourlyToBuckets, toSeries,
   // io
-  store, queryHistory, liveSample, readByGet, builtinTargets, sampleFromCatalog, isUbr, collectDevice, collectAll, startCollector,
+  store, queryHistory, liveSample, readByGet, builtinTargets, templateTargets, mergeTargets, deviceTargets, sampleFromCatalog, isUbr, collectDevice, collectAll, startCollector,
   RANGES, MAX_POINTS, RAW_QUERY_MS,
 };
