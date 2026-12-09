@@ -1,0 +1,12 @@
+==================================================
+UBR Open NMS Deployment - New VM
+VM IP: 10.0.150.127
+==================================================
+
+Step 3: Building Docker images (this takes 10-15 minutes)...
+Building backend services...
+unknown shorthand flag: 'f' in -f
+
+Usage:  docker [OPTIONS] COMMAND [ARG...]
+
+Run 'docker --help' for more information
