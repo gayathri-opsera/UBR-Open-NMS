@@ -1,0 +1,195 @@
+/**
+ * templateScorer.ts — REQ-03 weighted template recommendation engine.
+ *
+ * Pure functions only — no React, no side effects, no API calls.
+ * Follows the same architectural pattern as radioFit.ts in this directory.
+ *
+ * Scoring algorithm (additive, highest wins):
+ *   +40  sysObjectID prefix match  — descriptor.sysObjectId is a prefix of device.sysObjectID
+ *   +30  deviceProfile exact match — case-sensitive equality after trim
+ *   +20  sysDescr substring match  — case-insensitive includes()
+ *   +10  mibModule name match      — device mibModules list includes descriptor.mibModule
+ *
+ * Tie-breaking: more recently published (updatedAt descending) wins.
+ * Stable: when scores AND updatedAt are equal, original array order is preserved.
+ */
+
+import type { UiDescriptorSummary } from '../../../api/uiBuilder.api';
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+/**
+ * Device-side MIB-II context used for scoring.
+ * All fields are optional — missing / undefined fields contribute 0 points.
+ */
+export interface TemplateScorerInput {
+  /** Device sysObjectID as reported by SNMP (e.g. ".1.3.6.1.4.1.41112.1.4"). */
+  sysObjectID?: string;
+  /** Device sysDescr as reported by SNMP (free-text, may include firmware version). */
+  sysDescr?: string;
+  /** Device profile identifier resolved from product definition (e.g. "airMAX-AC"). */
+  deviceProfile?: string;
+  /** List of MIB module names known to be loaded on the device. */
+  mibModules?: string[];
+}
+
+/**
+ * Per-criterion breakdown so callers can display a "why was this recommended?" tooltip.
+ */
+export interface TemplateMatchDetails {
+  sysObjectIdMatch: boolean;
+  deviceProfileMatch: boolean;
+  sysDescrMatch: boolean;
+  mibModuleMatch: boolean;
+}
+
+/**
+ * A descriptor with its computed relevance score.
+ */
+export interface ScoredTemplate {
+  descriptorId: string;
+  totalScore: number;
+  matchDetails: TemplateMatchDetails;
+}
+
+/**
+ * Local augmentation for the sysObjectId field that WO-014 will add to
+ * UiDescriptorSummary. Declared here so the scorer is fully typed without
+ * breaking existing callers who pass plain UiDescriptorSummary arrays.
+ */
+export interface ScoredTemplateDescriptor extends UiDescriptorSummary {
+  /** Device-class sysObjectID prefix (e.g. ".1.3.6.1.4.1.41112.1.4"). Added by WO-014. */
+  sysObjectId?: string;
+  /**
+   * Optional keyword used for sysDescr substring matching (+20 pts).
+   * When absent, falls back to screenName for backward compatibility.
+   * Allows template authors to supply a more precise match string without
+   * changing the screenName (e.g. "airMAX AC" vs "airMAX AC Base Station Template").
+   */
+  sysDescrKeyword?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Scoring weights (REQ-03 specification)
+// ---------------------------------------------------------------------------
+
+const WEIGHT_SYS_OBJECT_ID: number = 40;
+const WEIGHT_DEVICE_PROFILE: number = 30;
+const WEIGHT_SYS_DESCR: number = 20;
+const WEIGHT_MIB_MODULE: number = 10;
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/**
+ * Normalises a sysObjectID string for consistent prefix comparison:
+ *   - trims leading/trailing whitespace
+ *   - ensures the OID starts with a leading dot so that
+ *     "1.3.6.1.4.1.41112" and ".1.3.6.1.4.1.41112" compare correctly.
+ *
+ * Returns an empty string for undefined / empty input so callers can
+ * use the result directly in startsWith() without null checks.
+ */
+export function normalizeOid(oid: string | undefined | null): string {
+  if (!oid) return '';
+  const trimmed = oid.trim();
+  return trimmed.startsWith('.') ? trimmed : `.${trimmed}`;
+}
+
+/**
+ * Returns true when descriptorOid is a valid non-empty prefix of deviceOid,
+ * after both are normalised.  A descriptor whose sysObjectId exactly equals
+ * the device OID is also considered a prefix match (most specific possible).
+ */
+function isPrefixMatch(deviceOid: string | undefined, descriptorOid: string | undefined): boolean {
+  const dev = normalizeOid(deviceOid);
+  const desc = normalizeOid(descriptorOid);
+  if (!dev || !desc) return false;
+  // Require the prefix to end at an OID arc boundary (or be an exact match)
+  // to avoid ".1.3.6.1.4.1.4" matching ".1.3.6.1.4.1.41112".
+  return dev === desc || dev.startsWith(`${desc}.`);
+}
+
+/**
+ * Returns true when sysDescr contains the given keyword.
+ * Uses includes() — NOT regex — so special characters in sysDescr are safe.
+ */
+function isSubstringMatch(haystack: string | undefined, needle: string | undefined): boolean {
+  if (!haystack || !needle) return false;
+  return haystack.toLowerCase().includes(needle.toLowerCase());
+}
+
+// ---------------------------------------------------------------------------
+// Core scoring function
+// ---------------------------------------------------------------------------
+
+/**
+ * Scores each descriptor in the given array against the device's MIB-II context
+ * and returns a new array sorted by relevance descending.
+ *
+ * Rules:
+ *  - Zero-score descriptors are included (filtering is the caller's responsibility).
+ *  - Sort is stable: equal score + equal updatedAt → original array order preserved.
+ *  - Never throws: undefined / empty MIB-II fields contribute 0 points.
+ *
+ * @param device     MIB-II context extracted from the DiscoveryHostResult.
+ * @param descriptors Published (or all) descriptors from listDescriptors().
+ * @returns          Descriptors sorted by totalScore desc, then updatedAt desc.
+ */
+export function scoreTemplates(
+  device: TemplateScorerInput,
+  descriptors: ScoredTemplateDescriptor[],
+): ScoredTemplate[] {
+  const scored: ScoredTemplate[] = descriptors.map((descriptor) => {
+    const sysObjectIdMatch = isPrefixMatch(device.sysObjectID, descriptor.sysObjectId);
+    const deviceProfileMatch =
+      !!device.deviceProfile &&
+      !!descriptor.deviceProfile &&
+      device.deviceProfile.trim() === descriptor.deviceProfile.trim();
+    // sysDescr keyword match: does the device's sysDescr (free-text firmware string)
+    // contain the descriptor's screenName as a case-insensitive substring?
+    // screenName is used because it carries the human-readable device-class label
+    // (e.g. "airMAX AC BTS"), which vendors typically embed in sysDescr.
+    // A dedicated sysDescrKeyword field may be added to ScoredTemplateDescriptor
+    // in future; fall back to screenName when absent.
+    const sysDescrKeyword = descriptor.sysDescrKeyword ?? descriptor.screenName;
+    const sysDescrMatch = isSubstringMatch(device.sysDescr, sysDescrKeyword);
+    const mibModuleMatch =
+      !!descriptor.mibModule &&
+      Array.isArray(device.mibModules) &&
+      device.mibModules.includes(descriptor.mibModule);
+
+    const totalScore =
+      (sysObjectIdMatch ? WEIGHT_SYS_OBJECT_ID : 0) +
+      (deviceProfileMatch ? WEIGHT_DEVICE_PROFILE : 0) +
+      (sysDescrMatch ? WEIGHT_SYS_DESCR : 0) +
+      (mibModuleMatch ? WEIGHT_MIB_MODULE : 0);
+
+    return {
+      descriptorId: descriptor.descriptorId,
+      totalScore,
+      matchDetails: {
+        sysObjectIdMatch,
+        deviceProfileMatch,
+        sysDescrMatch,
+        mibModuleMatch,
+      },
+    };
+  });
+
+  // Sort: totalScore descending, then updatedAt descending for tie-breaking.
+  // Array.prototype.sort is stable in V8 (ES2019+) so equal score + equal date
+  // preserves original order.
+  return scored.sort((a, b) => {
+    if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+    // Tie-break by updatedAt: find the original descriptor for each
+    const descA = descriptors.find((d) => d.descriptorId === a.descriptorId);
+    const descB = descriptors.find((d) => d.descriptorId === b.descriptorId);
+    const timeA = descA ? new Date(descA.updatedAt).getTime() : 0;
+    const timeB = descB ? new Date(descB.updatedAt).getTime() : 0;
+    return timeB - timeA;
+  });
+}
