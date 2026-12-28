@@ -1,0 +1,164 @@
+# mib2_filter_fields.yaml — Discovery filter field catalogue (REQ-02)
+#
+# Purpose:
+#   Defines the set of MIB-II (and credential) fields that operators may use
+#   as additional filter criteria when creating or scheduling a discovery run.
+#   The filter engine in discovery-service applies these criteria post-SNMP-walk
+#   using AND logic — a device must match ALL active filters to appear in results.
+#
+# Schema for each entry:
+#   field_key     (string)  — snake_case identifier used in API payloads and Go structs
+#   display_name  (string)  — human-readable label shown in the UI filter row dropdown
+#   oid           (string|null) — MIB-II OID or null when not MIB-II sourced
+#   value_type    (string)  — one of: string | integer | enum
+#   operators     (list)    — valid operator keys for this field's value_type:
+#                               string  → contains, starts_with, equals, in_range
+#                               integer → gt, lt, eq
+#                               enum    → equals, not_equals
+#   enum_values   (list)    — only present when value_type is "enum"; lists valid values
+#
+# How to add a new filter field (no code changes required):
+#   1. Append a new entry to the filter_fields list below.
+#   2. Choose a unique snake_case field_key.
+#   3. Set oid to the relevant MIB-II OID string, or null if not MIB-II sourced.
+#   4. Set value_type to string, integer, or enum.
+#   5. List only the operators that make semantic sense for the value type.
+#   6. If value_type is enum, provide enum_values listing all valid choices.
+#   7. The Go YAML loader (mib2_filter_loader.go) will pick up the new field
+#      automatically on next service restart — no struct changes needed.
+#
+# Operator key reference (snake_case to align with Go naming conventions):
+#   equals       — exact string or enum match (case-insensitive for strings)
+#   not_equals   — inverse of equals
+#   contains     — substring match (case-insensitive)
+#   starts_with  — prefix match (case-insensitive)
+#   in_range     — CIDR or numeric range inclusion check
+#   gt           — numeric greater-than
+#   lt           — numeric less-than
+#   eq           — numeric equal (use 'equals' for string/enum; 'eq' for integer)
+
+filter_fields:
+
+  # ── Existing scope input (always present as the first filter row) ──────────
+  - field_key: ip_cidr
+    display_name: "IP / CIDR"
+    # ip_cidr is not a MIB-II OID — it maps to the existing ScopeEntry.Value field
+    # used for IP address or CIDR range matching. Always rendered as the first
+    # (non-removable) filter row in the UI.
+    oid: null
+    value_type: string
+    operators:
+      - equals
+      - in_range
+
+  # ── MIB-II System Group (RFC 1213 — sysObjectID 1.3.6.1.2.1.1.2) ─────────
+  - field_key: device_type
+    display_name: "Device Type"
+    # sysObjectID (.1.3.6.1.2.1.1.2) — the vendor's authoritative OID for the
+    # specific hardware model. The filter engine matches the leading OID prefix
+    # against known vendor family OIDs to classify device type. Enum values
+    # reflect the UBR platform's device taxonomy; expand as needed.
+    oid: "1.3.6.1.2.1.1.2"
+    value_type: enum
+    operators:
+      - equals
+      - not_equals
+    enum_values:
+      - CPE
+      - BTS
+      - IDU
+      - Switch
+      - Router
+      - AOS
+
+  # ── SNMP credential (not a MIB-II OID — matched against walk credential) ──
+  - field_key: community_string
+    display_name: "Community String"
+    # community_string references the SNMP v1/v2c community string used during
+    # the discovery walk — it is NOT a MIB-II OID. The filter engine compares
+    # the community string supplied in the discovery run against this value.
+    # This field is intentionally credential-free in results (the value is never
+    # stored in DiscoveryHostResult); it filters which hosts were reachable with
+    # the specified community.
+    oid: null
+    value_type: string
+    operators:
+      - equals
+
+  # ── MIB-II System Group — sysDescr (1.3.6.1.2.1.1.1) ────────────────────
+  - field_key: sys_descr
+    display_name: "System Description (sysDescr)"
+    # sysDescr (.1.3.6.1.2.1.1.1) — free-text string identifying the device
+    # hardware, OS, and firmware version as reported by the device itself.
+    # Useful for filtering by firmware substring (e.g. "v8.7") or OS family.
+    oid: "1.3.6.1.2.1.1.1"
+    value_type: string
+    operators:
+      - contains
+      - starts_with
+
+  # ── MIB-II System Group — sysName (1.3.6.1.2.1.1.5) ─────────────────────
+  - field_key: sys_name
+    display_name: "System Name (sysName)"
+    # sysName (.1.3.6.1.2.1.1.5) — the administratively assigned hostname of
+    # the device. Useful for filtering by site naming conventions (e.g. "bts-mh").
+    oid: "1.3.6.1.2.1.1.5"
+    value_type: string
+    operators:
+      - contains
+      - starts_with
+
+  # ── MIB-II System Group — sysLocation (1.3.6.1.2.1.1.6) ─────────────────
+  - field_key: sys_location
+    display_name: "System Location (sysLocation)"
+    # sysLocation (.1.3.6.1.2.1.1.6) — a free-text string set by the operator
+    # to describe the physical location of the device. May also contain GPS
+    # coordinates in some vendor implementations (REQ-04 uses this for reverse
+    # geocode tag suggestion).
+    oid: "1.3.6.1.2.1.1.6"
+    value_type: string
+    operators:
+      - contains
+      - starts_with
+
+  # ── MIB-II Interfaces Group — ifNumber (1.3.6.1.2.1.2.1) ────────────────
+  - field_key: interface_count
+    display_name: "Interface Count (ifNumber)"
+    # ifNumber (.1.3.6.1.2.1.2.1) — the total number of network interfaces
+    # (regardless of their current state) present on the device. Integer type;
+    # use gt/lt/eq for range-based filtering (e.g. gt:2 to exclude single-NIC hosts).
+    oid: "1.3.6.1.2.1.2.1"
+    value_type: integer
+    operators:
+      - gt
+      - lt
+      - eq
+
+  # ── Vendor-specific: SSID ─────────────────────────────────────────────────
+  - field_key: ssid
+    display_name: "SSID"
+    # SSID is a vendor-specific OID declared in each device's Product Definition
+    # profile — there is no universal MIB-II OID for SSID. The filter engine
+    # resolves the OID at runtime by looking up the device's matched product
+    # definition. If the product definition does not declare an SSID OID, the
+    # filter is skipped for that device (treated as non-matching).
+    oid: null  # resolved at runtime from device product definition profile
+    value_type: string
+    operators:
+      - equals
+      - contains
+
+  # ── Firmware version ──────────────────────────────────────────────────────
+  - field_key: firmware_version
+    display_name: "Firmware Version"
+    # Firmware version can be sourced from two locations (resolved in priority order):
+    #   1. A vendor-specific firmware OID declared in the device's product definition.
+    #   2. A substring extraction from sysDescr (.1.3.6.1.2.1.1.1) when no vendor
+    #      OID is declared (most common for Ubiquiti airMAX and similar devices).
+    # The filter engine uses whichever source is available; if neither resolves,
+    # the filter is skipped for that device.
+    oid: null  # see sourcing notes above — primary: vendor OID; fallback: sysDescr
+    value_type: string
+    operators:
+      - contains
+      - starts_with
