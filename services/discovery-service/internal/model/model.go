@@ -213,6 +213,51 @@ type SweepProgress struct {
 	WorkerCount      int        `json:"workerCount,omitempty"`
 }
 
+// ── WO-001: MIB-II Universal Discovery Foundation ────────────────────────────
+
+// DiscoveryProtocol identifies which discovery protocol was used to obtain
+// identity data for a given host. All new discovery adapters must set this field.
+// Legacy results produced before WO-001 will carry an empty string; consumers
+// must treat an empty string as equivalent to ProtocolUnknown.
+type DiscoveryProtocol string
+
+const (
+	ProtocolSNMP    DiscoveryProtocol = "snmp"
+	ProtocolRestAPI DiscoveryProtocol = "rest_api"
+	ProtocolNetconf DiscoveryProtocol = "netconf"
+	ProtocolTR069   DiscoveryProtocol = "tr069"
+	ProtocolUnknown DiscoveryProtocol = "unknown"
+)
+
+// Mib2Data holds the core MIB-II (RFC 1213) scalar values retrieved during SNMP
+// discovery. All fields are populated by the SnmpAdapter after a successful
+// MIB-II walk. Fields remain at their zero values when the walk fails or is
+// skipped (e.g. for non-SNMP protocols).
+//
+// IfDescriptions: populated from ifTable (ifDescr column). Initialise to
+// make([]string, 0) in constructors so JSON output is [] rather than null.
+type Mib2Data struct {
+	SysDescr       string   `json:"sysDescr"`
+	SysObjectID    string   `json:"sysObjectID"`
+	SysName        string   `json:"sysName"`
+	SysLocation    string   `json:"sysLocation"`
+	SysContact     string   `json:"sysContact"`
+	IfCount        int      `json:"ifCount"`
+	IfDescriptions []string `json:"ifDescriptions"`
+}
+
+// DeviceInfoNormalized is the protocol-agnostic device identity extracted by any
+// discovery adapter. SNMP adapters derive these from MIB-II + vendor OIDs; REST
+// or NETCONF adapters map their response payloads to the same fields so that
+// downstream services (inventory, provisioning) see a consistent shape regardless
+// of how the device was discovered.
+type DeviceInfoNormalized struct {
+	Vendor      string `json:"vendor"`
+	Model       string `json:"model"`
+	DeviceType  string `json:"deviceType"`
+	Description string `json:"description"`
+}
+
 // DiscoveryHostResult is the per-host API result returned to the UI (WO-001, WO-016).
 type DiscoveryHostResult struct {
 	IP                   string `json:"ip"`
@@ -275,6 +320,25 @@ type DiscoveryHostResult struct {
 	MatchConfidence float64 `json:"matchConfidence,omitempty"`
 	// MatchEvidence is a credential-free summary of the matched selector (set on MATCHED).
 	MatchEvidence string `json:"matchEvidence,omitempty"`
+
+	// ── WO-001: MIB-II Universal Discovery Foundation fields ─────────────────
+	// Protocol is the discovery method used to obtain identity data for this host.
+	// Constrained to ProtocolSNMP / ProtocolRestAPI / ProtocolNetconf /
+	// ProtocolTR069 / ProtocolUnknown. Empty string must be treated as
+	// ProtocolUnknown by consumers (backward-compat with pre-WO-001 results).
+	Protocol DiscoveryProtocol `json:"protocol,omitempty"`
+	// Mib2Capable is true when the device responded to the core MIB-II scalar
+	// walk (sysDescr, sysObjectID, sysName, sysLocation, sysContact) with at
+	// least one non-empty value. Always false for non-SNMP protocols.
+	// The zero value (false) is correct for legacy results and non-SNMP hosts.
+	Mib2Capable bool `json:"mib2Capable"`
+	// Mib2 holds the structured MIB-II values retrieved during SNMP discovery.
+	// All sub-fields are zero-value when Mib2Capable is false.
+	Mib2 Mib2Data `json:"mib2"`
+	// DeviceInfo is the protocol-agnostic normalised identity derived by the
+	// discovery adapter. SNMP adapters derive it from MIB-II + vendor OIDs;
+	// REST/NETCONF adapters map their response payloads to the same shape.
+	DeviceInfo DeviceInfoNormalized `json:"deviceInfo"`
 }
 
 // DiscoveryRun represents a stored discovery run record (WO-011, WO-008).
