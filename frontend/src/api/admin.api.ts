@@ -264,3 +264,33 @@ export async function updateSsoConfig(config: Partial<TenantSsoConfig>): Promise
   const res = await apiClient.put('/auth/sso/config', config);
   return unwrap<TenantSsoConfig>(res.data);
 }
+
+// ── WO-007: KPI platform settings ─────────────────────────────────────────────
+
+export interface KpiSettingsDto {
+  kpiMaxPerDevice: number;
+  taggingEnforcementLevel: 'warn' | 'block';
+  isDefault?: boolean;
+  updatedBy?: string | null;
+  updatedAt?: string;
+}
+
+/**
+ * Fetch the current platform-wide KPI settings.
+ * Returns the server default ({kpiMaxPerDevice: 5}) when no document has been saved yet.
+ */
+export async function fetchKpiSettings(): Promise<KpiSettingsDto> {
+  const res = await apiClient.get('/admin/kpi-settings');
+  return unwrap<KpiSettingsDto>(res.data);
+}
+
+/**
+ * Update platform-wide KPI settings (admin only).
+ * kpiMaxPerDevice must be an integer 1–11.
+ */
+export async function updateKpiSettings(
+  patch: Partial<Pick<KpiSettingsDto, 'kpiMaxPerDevice' | 'taggingEnforcementLevel'>>,
+): Promise<KpiSettingsDto> {
+  const res = await apiClient.put('/admin/kpi-settings', patch);
+  return unwrap<KpiSettingsDto>(res.data);
+}

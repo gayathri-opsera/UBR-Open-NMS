@@ -31,9 +31,9 @@ const KpiSettingsSchema = new mongoose.Schema(
      */
     kpiMaxPerDevice: {
       type:    Number,
-      default: 10,
+      default: 5,
       min:     [1, 'kpiMaxPerDevice must be at least 1'],
-      max:     [50, 'kpiMaxPerDevice must be at most 50'],
+      max:     [11, 'kpiMaxPerDevice must be at most 11'],
     },
 
     /**

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   fetchUsers, createUser, updateUser, deleteUser, resetPassword,
@@ -7,8 +7,9 @@ import {
   fetchNorthboundConfig, updateNorthboundConfig,
   fetchRedundancyStatus, forceSyncRedundancy, triggerManualSwitchover,
   getSsoConfig, updateSsoConfig,
+  fetchKpiSettings, updateKpiSettings,
 } from '../../api/admin.api';
-import type { TenantSsoConfig } from '../../api/admin.api';
+import type { TenantSsoConfig, KpiSettingsDto } from '../../api/admin.api';
 import type {
   NmsUser, UserRole, UserSession, SystemHealth, ServiceStatus,
   AuditEntry, BackupRecord, NorthboundConfig, RedundancyStatus, RedundancySite,
@@ -87,7 +88,8 @@ import { ProductDefinitionAdminPage } from './ProductDefinitionAdminPage';
 import { logger } from '../utils/logger';
 
 // WO-003: added 'product-definitions' tab for Admin/SuperAdmin roles
-type AdminTab = 'users' | 'sessions' | 'health' | 'hierarchy' | 'audit' | 'backup' | 'northbound' | 'redundancy' | 'security' | 'product-definitions';
+// WO-007: added 'kpi-settings' tab for admin-only KPI platform configuration
+type AdminTab = 'users' | 'sessions' | 'health' | 'hierarchy' | 'audit' | 'backup' | 'northbound' | 'redundancy' | 'security' | 'product-definitions' | 'kpi-settings';
 
 const ROLE_OPTIONS = [
   { value: 'admin',            label: 'Admin' },
@@ -121,7 +123,8 @@ function getVisibleTabs(role: string | undefined): AdminTab[] {
   if (r === 'operator' || r === 'network_engineer' || r === 'noc_operator') {
     return ['sessions', 'health', 'hierarchy', 'audit', 'northbound', 'redundancy'];
   }
-  return ['users', 'sessions', 'health', 'hierarchy', 'audit', 'backup', 'northbound', 'redundancy', 'security', 'product-definitions'];
+  // WO-007: kpi-settings tab is admin-only
+  return ['users', 'sessions', 'health', 'hierarchy', 'audit', 'backup', 'northbound', 'redundancy', 'security', 'product-definitions', 'kpi-settings'];
 }
 
 interface UserFormState {
@@ -1313,6 +1316,128 @@ function SecurityTab() {
   );
 }
 
+// ══ WO-007: KPI Settings Tab ══════════════════════════════════════════════════
+// Follows the NorthboundTab pattern: fetch on mount → local state → save via API.
+// Range: 1–11 (matches 11 canonical KPI params). Default: 5.
+function KpiSettingsTab() {
+  const [settings, setSettings] = useState<KpiSettingsDto | null>(null);
+  const [kpiMax, setKpiMax] = useState<number>(5);
+  const [enforcement, setEnforcement] = useState<'warn' | 'block'>('warn');
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  useEffect(() => {
+    fetchKpiSettings().then((s) => {
+      setSettings(s);
+      setKpiMax(s.kpiMaxPerDevice);
+      setEnforcement(s.taggingEnforcementLevel);
+    }).catch(() => {
+      setSettings({ kpiMaxPerDevice: 5, taggingEnforcementLevel: 'warn', isDefault: true });
+    });
+  }, []);
+
+  const kpiMaxValid = Number.isInteger(kpiMax) && kpiMax >= 1 && kpiMax <= 11;
+
+  async function handleSave() {
+    if (!kpiMaxValid) return;
+    setSaving(true);
+    setMsg(null);
+    try {
+      const updated = await updateKpiSettings({ kpiMaxPerDevice: kpiMax, taggingEnforcementLevel: enforcement });
+      setSettings(updated);
+      setMsg({ type: 'success', text: 'KPI settings saved.' });
+    } catch {
+      setMsg({ type: 'error', text: 'Failed to save KPI settings.' });
+    } finally {
+      setSaving(false);
+      setTimeout(() => setMsg(null), 3000);
+    }
+  }
+
+  const sectionStyle: React.CSSProperties = { marginBottom: 24 };
+  const inputStyle: React.CSSProperties = {
+    background: 'var(--vf-elevated)', border: '1px solid var(--vf-border)', borderRadius: 6,
+    color: 'var(--vf-text-primary)', padding: '7px 10px', fontSize: 13, width: '100%',
+  };
+  const badgeBg = msg?.type === 'success' ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)';
+  const badgeColor = msg?.type === 'success' ? '#22c55e' : '#ef4444';
+
+  return (
+    <>
+      <div style={{ marginBottom: 20 }}>
+        <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--vf-text-primary)', margin: 0 }}>KPI Platform Settings</h2>
+        <p style={{ fontSize: 13, color: 'var(--vf-text-muted)', marginTop: 6 }}>
+          Controls platform-wide KPI display limits and device tagging enforcement. Changes take effect immediately.
+        </p>
+      </div>
+
+      {settings?.isDefault && (
+        <div style={{ padding: '10px 14px', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 8, marginBottom: 20, fontSize: 12, color: 'var(--vf-text-muted)' }}>
+          No custom settings saved yet — showing platform defaults.
+        </div>
+      )}
+
+      <div style={sectionStyle}>
+        <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--vf-text-secondary)', marginBottom: 6 }}>
+          Max KPI Metrics per Device (1–11)
+        </label>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <input
+            type="number"
+            min={1} max={11} step={1}
+            value={kpiMax}
+            onChange={(e) => setKpiMax(Number(e.target.value))}
+            style={{ ...inputStyle, width: 100 }}
+          />
+          <span style={{ fontSize: 12, color: kpiMaxValid ? 'var(--vf-text-muted)' : '#ef4444' }}>
+            {kpiMaxValid ? `Users can pin up to ${kpiMax} metric${kpiMax === 1 ? '' : 's'} per device.` : 'Value must be between 1 and 11.'}
+          </span>
+        </div>
+      </div>
+
+      <div style={sectionStyle}>
+        <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--vf-text-secondary)', marginBottom: 6 }}>
+          Tagging Enforcement Level
+        </label>
+        <select
+          value={enforcement}
+          onChange={(e) => setEnforcement(e.target.value as 'warn' | 'block')}
+          style={{ ...inputStyle, width: 220 }}
+        >
+          <option value="warn">Warn — missing tags show a warning banner</option>
+          <option value="block">Block — missing tags prevent device creation</option>
+        </select>
+      </div>
+
+      {msg && (
+        <div style={{ padding: '10px 14px', background: badgeBg, border: `1px solid ${badgeColor}`, borderRadius: 8, marginBottom: 16, fontSize: 13, color: badgeColor }}>
+          {msg.text}
+        </div>
+      )}
+
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button
+          onClick={handleSave}
+          disabled={!kpiMaxValid || saving}
+          style={{
+            padding: '8px 20px', borderRadius: 6, border: 'none', cursor: kpiMaxValid && !saving ? 'pointer' : 'not-allowed',
+            background: kpiMaxValid && !saving ? 'var(--vf-accent)' : 'rgba(255,255,255,0.1)',
+            color: '#fff', fontWeight: 600, fontSize: 13,
+          }}
+        >
+          {saving ? 'Saving…' : 'Save KPI Settings'}
+        </button>
+        <button
+          onClick={() => { setKpiMax(settings?.kpiMaxPerDevice ?? 5); setEnforcement(settings?.taggingEnforcementLevel ?? 'warn'); setMsg(null); }}
+          style={{ padding: '8px 16px', borderRadius: 6, border: '1px solid var(--vf-border)', background: 'transparent', color: 'var(--vf-text-muted)', cursor: 'pointer', fontSize: 13 }}
+        >
+          Reset
+        </button>
+      </div>
+    </>
+  );
+}
+
 // ═══════════════════════════════════════════════════════════════════════════════
 // Main Admin Page
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -1383,6 +1508,8 @@ export default function V2AdminPage() {
     northbound: 'Northbound', redundancy: 'Redundancy', security: 'Security / SSO',
     // WO-003: Product Definition Control Plane workspace
     'product-definitions': 'Product Definitions',
+    // WO-007: KPI platform settings (admin only)
+    'kpi-settings': 'KPI Settings',
   };
 
   return (
@@ -1412,6 +1539,8 @@ export default function V2AdminPage() {
       {tab === 'security'   && visibleTabs.includes('security')   && <SecurityTab />}
       {/* WO-003: Product Definition Control Plane workspace — admin/super_admin only */}
       {tab === 'product-definitions' && visibleTabs.includes('product-definitions') && <ProductDefinitionAdminPage />}
+      {/* WO-007: KPI platform settings — admin only */}
+      {tab === 'kpi-settings' && visibleTabs.includes('kpi-settings') && <KpiSettingsTab />}
     </div>
   );
 }

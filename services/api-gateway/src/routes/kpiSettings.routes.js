@@ -20,7 +20,7 @@ const logger                  = require('../utils/logger');
 const router = Router();
 
 /** Default settings returned when no document exists yet (first boot). */
-const DEFAULTS = { kpiMaxPerDevice: 10, taggingEnforcementLevel: 'warn' };
+const DEFAULTS = { kpiMaxPerDevice: 5, taggingEnforcementLevel: 'warn' };
 
 // ── GET /api/v1/admin/kpi-settings ───────────────────────────────────────────
 router.get('/', async (req, res) => {
@@ -65,10 +65,10 @@ router.put('/', async (req, res) => {
       });
     }
     const n = Number(kpiMaxPerDevice);
-    if (!Number.isInteger(n) || n < 1 || n > 50) {
+    if (!Number.isInteger(n) || n < 1 || n > 11) {
       return res.status(400).json({
         code: 'VALIDATION_ERROR',
-        message: 'kpiMaxPerDevice must be an integer between 1 and 50.',
+        message: 'kpiMaxPerDevice must be an integer between 1 and 11.',
       });
     }
   }
