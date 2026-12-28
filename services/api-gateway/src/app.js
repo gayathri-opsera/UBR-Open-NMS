@@ -35,7 +35,9 @@ const authStub                    = require('./routes/auth.stub');
 const deviceTypeCombinationsStub  = require('./routes/deviceTypeCombinations.stub');
 // Alarms router — proxies to local alarm-service when ALARM_SERVICE_URL is local,
 // otherwise serves stub data to avoid CORS/auth issues with the external Opsera dev env.
-const alarmsRoutes    = require('./routes/alarms.routes');
+const alarmsRoutes        = require('./routes/alarms.routes');
+const kpiSettingsRoutes   = require('./routes/kpiSettings.routes');   // WO-007
+const kpiPrefRoutes       = require('./routes/kpiPreferences.routes'); // WO-008
 
 function createApp(redisClient) {
   const app = express();
@@ -68,6 +70,10 @@ function createApp(redisClient) {
   // Alarms — proxies to local alarm-service (with stub fallback for external envs).
   app.use('/api/v1/alarms',        alarmsRoutes);
   app.use('/api/v1/admin',         adminStub);
+  // WO-007: KPI platform settings — admin-only write; compliance/auditor read
+  app.use('/api/v1/admin/kpi-settings', kpiSettingsRoutes);
+  // WO-008: Per-user KPI preferences — any authenticated user
+  app.use('/api/v1/kpi',           kpiPrefRoutes);
   app.use('/api/v1/organizations', hierarchyStub);
   app.use('/api/v1/groups',        groupsStub);
   // Custom dashboards — persisted to MongoDB so they survive browser/device changes

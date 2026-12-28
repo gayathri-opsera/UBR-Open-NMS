@@ -177,4 +177,44 @@ describe('WO-007: checkActionPermission — full role×action matrix', () => {
     expect(checkActionPermission('discovery.mode.manage', { role: 'Admin' })).toBe(false); // 'Admin' !== 'admin'
     expect(checkActionPermission('discovery.mode.manage', { role: 'admin' })).toBe(true);
   });
+
+  // ── WO-011: Admin platform settings action permissions ───────────────────────
+  describe('WO-011 admin.settings permissions', () => {
+    it('admin can read admin.settings', () => {
+      expect(checkActionPermission('admin.settings.read', { role: 'admin' })).toBe(true);
+    });
+    it('compliance can read admin.settings', () => {
+      expect(checkActionPermission('admin.settings.read', { role: 'compliance' })).toBe(true);
+    });
+    it('auditor can read admin.settings', () => {
+      expect(checkActionPermission('admin.settings.read', { role: 'auditor' })).toBe(true);
+    });
+    it('operator cannot read admin.settings', () => {
+      expect(checkActionPermission('admin.settings.read', { role: 'operator' })).toBe(false);
+    });
+    it('viewer cannot read admin.settings', () => {
+      expect(checkActionPermission('admin.settings.read', { role: 'viewer' })).toBe(false);
+    });
+    it('admin can write admin.settings', () => {
+      expect(checkActionPermission('admin.settings.write', { role: 'admin' })).toBe(true);
+    });
+    it('compliance cannot write admin.settings', () => {
+      expect(checkActionPermission('admin.settings.write', { role: 'compliance' })).toBe(false);
+    });
+    it('auditor cannot write admin.settings', () => {
+      expect(checkActionPermission('admin.settings.write', { role: 'auditor' })).toBe(false);
+    });
+    it('admin can write admin.kpi_max', () => {
+      expect(checkActionPermission('admin.kpi_max.write', { role: 'admin' })).toBe(true);
+    });
+    it('network_engineer cannot write admin.kpi_max', () => {
+      expect(checkActionPermission('admin.kpi_max.write', { role: 'network_engineer' })).toBe(false);
+    });
+    it('admin can write admin.tagging_enforcement', () => {
+      expect(checkActionPermission('admin.tagging_enforcement.write', { role: 'admin' })).toBe(true);
+    });
+    it('noc_operator cannot write admin.tagging_enforcement', () => {
+      expect(checkActionPermission('admin.tagging_enforcement.write', { role: 'noc_operator' })).toBe(false);
+    });
+  });
 });

@@ -102,6 +102,15 @@ const ACTION_PERMISSIONS = {
   'user.manage':                      new Set(['admin']),
   'user.mfa.reset':                   new Set(['admin']),
   'idp.config.manage':                new Set(['admin']),
+  // ── WO-011: Admin platform settings (REQ-04 enforcement, REQ-07 KPI limits) ──
+  // Read platform settings — admin, compliance, auditor (read-only roles need visibility)
+  'admin.settings.read':              new Set(['admin', 'compliance', 'auditor']),
+  // Write platform settings — admin only; operator cannot change platform-wide policy
+  'admin.settings.write':             new Set(['admin']),
+  // KPI-specific limit setting — admin only
+  'admin.kpi_max.write':              new Set(['admin']),
+  // Tagging enforcement level (warning vs block) — admin only
+  'admin.tagging_enforcement.write':  new Set(['admin']),
 };
 
 /**

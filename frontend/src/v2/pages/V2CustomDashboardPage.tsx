@@ -31,11 +31,25 @@ interface Widget {
   span: 1 | 2;
 }
 
+/** WO-005/WO-012: Tag-based scope filter stored per dashboard. */
+interface TagFilter {
+  /** Tag key (e.g. "circle", "city", "site"). */
+  key: string;
+  /** Tag value to match (e.g. "Mumbai", "Delhi-North"). */
+  value: string;
+}
+
 interface Dashboard {
   id: string;
   name: string;
   description: string;
+  /** Legacy scope field — preserved for backward compat; prefer tagFilters for new dashboards. */
   scope: DashboardScope;
+  /**
+   * WO-005: Tag-based scope filters.  An empty array means "all devices".
+   * Filters are ANDed: a device must match ALL filters to appear in this dashboard.
+   */
+  tagFilters: TagFilter[];
   widgets: Widget[];
   isDefault: boolean;
   updatedAt: string;
@@ -664,6 +678,8 @@ function fromApi(d: Record<string, unknown>): Dashboard {
     name:        String(d.name ?? ''),
     description: String(d.description ?? ''),
     scope:       (d.scope as Dashboard['scope']) ?? 'BOTH',
+    // WO-005/WO-012: tagFilters — new canonical scoping field (empty array = all devices)
+    tagFilters:  Array.isArray(d.tagFilters) ? (d.tagFilters as TagFilter[]) : [],
     widgets:     (d.widgets as Dashboard['widgets']) ?? [],
     isDefault:   Boolean(d.isDefault),
     updatedAt:   String(d.updatedAt ?? new Date().toISOString()),
@@ -795,8 +811,9 @@ export default function V2CustomDashboardPage(): React.ReactElement {
     setTimeout(() => setSaveMsg(null), 2500);
   };
 
-  const handleCreate = (data: { name: string; description: string; scope: DashboardScope }) => {
-    apiClient.post('/dashboards', { ...data, widgets: [], isDefault: false, filters: {} })
+  // WO-005: include tagFilters (may be [] from the dialog — backend accepts it)
+  const handleCreate = (data: { name: string; description: string; scope: DashboardScope; tagFilters?: TagFilter[] }) => {
+    apiClient.post('/dashboards', { ...data, tagFilters: data.tagFilters ?? [], widgets: [], isDefault: false, filters: {} })
       .then((res) => {
         const newDash = fromApi(res.data as Record<string, unknown>);
         const next = [...dashboards, newDash];

@@ -89,6 +89,11 @@ const ACTION_PERMISSIONS = {
   'user.manage':                      new Set(['admin']),
   'user.mfa.reset':                   new Set(['admin']),
   'idp.config.manage':                new Set(['admin']),
+  // ── WO-011: Admin platform settings (REQ-04 enforcement, REQ-07 KPI limits) ──
+  'admin.settings.read':              new Set(['admin', 'compliance', 'auditor']),
+  'admin.settings.write':             new Set(['admin']),
+  'admin.kpi_max.write':              new Set(['admin']),
+  'admin.tagging_enforcement.write':  new Set(['admin']),
 };
 
 /**

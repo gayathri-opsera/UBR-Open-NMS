@@ -1,0 +1,100 @@
+replicaCount: 2
+
+image:
+  repository: ubrnms/ai-agent-service
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8095
+
+containerPort: 8095
+
+resources:
+  requests:
+    cpu: "200m"
+    memory: "512Mi"
+  limits:
+    cpu: "1"
+    memory: "1Gi"
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+probes:
+  liveness:
+    path: /healthz
+    initialDelaySeconds: 20
+    periodSeconds: 15
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    path: /readyz
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 5
+
+namespace: ubr-platform
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations: {}
+  hosts: []
+  tls: []
+
+env:
+  - name: SERVICE_NAME
+    value: "ai-agent-service"
+  - name: LOG_LEVEL
+    value: "info"
+  - name: DEBUG
+    value: "false"
+  - name: INVENTORY_SERVICE_URL
+    value: "http://inventory-service:8080"
+  - name: KPI_QUERY_SERVICE_URL
+    value: "http://kpi-query-service:8089"
+
+# JWT public key — injected as a volume from a Kubernetes Secret.
+# Secret must be created before deploying:
+#   kubectl create secret generic ai-agent-jwt-pubkey \
+#     --from-file=jwt_public_key.pem=<path/to/auth-service-public.pem> \
+#     -n ubr-platform
+jwtPublicKey:
+  secretName: "ai-agent-jwt-pubkey"
+  mountPath: "/run/secrets"
+  keyFile: "jwt_public_key.pem"
+
+networkPolicy:
+  enabled: true
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ubr-platform
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ubr-ingress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ubr-platform

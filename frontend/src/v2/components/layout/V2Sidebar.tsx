@@ -40,6 +40,17 @@ const NAV_GROUPS: NavGroup[] = [
       // Config, Troubleshoot, Reports, Release Validation, Compliance, Onboarding hidden
     ],
   },
+  // ── WO-006: KPIs navigation group (REQ-07) ──────────────────────────────────
+  // Routes already exist in V2App.tsx (lines 108-110). Group is visible to all
+  // logged-in users; KPI pages are not role-restricted.
+  {
+    label: 'KPIs',
+    items: [
+      { path: '/v2/kpi',            label: 'KPI Overview',       icon: <ChartIcon /> },
+      { path: '/v2/kpi/operations', label: 'Operations Summary', icon: <ChartIcon /> },
+      { path: '/v2/kpi/drilldown',  label: 'KPI Drilldown',      icon: <ChartIcon /> },
+    ],
+  },
   {
     label: 'Admin',
     items: [

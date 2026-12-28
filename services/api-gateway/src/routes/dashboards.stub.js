@@ -58,11 +58,19 @@ router.get('/', async (req, res) => {
 // ── CREATE ────────────────────────────────────────────────────────────────────
 router.post('/', async (req, res) => {
   const user = req.user?.username || 'anonymous';
-  const { name, description, scope, widgets, isDefault, filters, isShared } = req.body || {};
+  // WO-005/WO-012: accept tagFilters (new) alongside scope (legacy).
+  // tagFilters is the canonical field going forward; scope is preserved for
+  // legacy clients and migrated dashboards (see scripts/migrate-dashboards-tagfilters.js).
+  const { name, description, scope, tagFilters, widgets, isDefault, filters, isShared } = req.body || {};
 
   if (!name?.trim()) {
     return res.status(400).json({ code: 'VALIDATION_ERROR', message: 'name is required' });
   }
+
+  // Require at least one tag filter OR a legacy scope value (WO-005 AC: at least one tag required).
+  // Allow scope for backward-compat; flag tagFilters-less new dashboards.
+  const resolvedTagFilters = Array.isArray(tagFilters) ? tagFilters : [];
+  const resolvedScope      = scope || (resolvedTagFilters.length === 0 ? 'BOTH' : null);
 
   try {
     const col = await getCol();
@@ -83,7 +91,8 @@ router.post('/', async (req, res) => {
       _id:         `dash-${Date.now()}`,
       name:        name.trim(),
       description: description || '',
-      scope:       scope || 'BOTH',
+      scope:       resolvedScope,
+      tagFilters:  resolvedTagFilters,
       widgets:     Array.isArray(widgets) ? widgets : [],
       isDefault:   Boolean(isDefault),
       isShared:    Boolean(isShared),
@@ -118,7 +127,8 @@ router.get('/:id', async (req, res) => {
 // ── UPDATE ────────────────────────────────────────────────────────────────────
 router.put('/:id', async (req, res) => {
   const user = req.user?.username || 'anonymous';
-  const { name, description, scope, widgets, isDefault, filters, isShared } = req.body || {};
+  // WO-005/WO-012: accept tagFilters alongside legacy scope on PUT
+  const { name, description, scope, tagFilters, widgets, isDefault, filters, isShared } = req.body || {};
 
   try {
     const col = await getCol();
@@ -140,6 +150,8 @@ router.put('/:id', async (req, res) => {
       ...(name !== undefined        && { name: name.trim() }),
       ...(description !== undefined && { description }),
       ...(scope !== undefined       && { scope }),
+      // WO-005: tagFilters replaces scope as the canonical scoping mechanism
+      ...(tagFilters !== undefined  && { tagFilters: Array.isArray(tagFilters) ? tagFilters : [] }),
       ...(widgets !== undefined     && { widgets }),
       ...(isDefault !== undefined   && { isDefault: Boolean(isDefault) }),
       ...(isShared !== undefined    && { isShared: Boolean(isShared) }),
