@@ -23,6 +23,8 @@ import {
 } from '../../../api/discovery.api';
 import type { CreateScheduleRequest, DiscoveryRunSummary, DiscoverySchedule } from '../../../api/discovery.api';
 import { logger } from '../../utils/logger';
+// WO-059: Filter preset persistence
+import { loadFilterPresets, applyPresetToForm, type FilterPreset } from './discoveryResultFilters';
 
 const CRON_PRESETS = [
   { value: '0 2 * * *', label: 'Daily at 02:00 UTC' },
@@ -336,6 +338,51 @@ export function DiscoverySchedules() {
           submitting={submitting}
         />
       </Modal>
+
+      {/* WO-059: Saved Filter Presets Panel */}
+      <SavedFilterPresetsPanel />
+    </div>
+  );
+}
+
+// WO-059: Saved filter presets display
+function SavedFilterPresetsPanel() {
+  const [presets, setPresets] = useState<FilterPreset[]>([]);
+
+  useEffect(() => {
+    setPresets(loadFilterPresets());
+  }, []);
+
+  if (presets.length === 0) return null;
+
+  return (
+    <div style={{ marginTop: 24 }}>
+      <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 12px', color: 'var(--vf-text-primary)' }}>
+        Saved Filter Presets ({presets.length})
+      </h3>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {presets.map((p) => (
+          <div key={p.id} style={{ background: 'var(--vf-surface)', border: '1px solid var(--vf-border-subtle)', borderRadius: 8, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 600, fontSize: 13 }}>{p.name}</div>
+              {p.description && <div style={{ fontSize: 11, color: 'var(--vf-text-muted)' }}>{p.description}</div>}
+              <div style={{ fontSize: 10, color: 'var(--vf-text-dim)', marginTop: 2 }}>
+                {p.filters.length} filter{p.filters.length !== 1 ? 's' : ''} · saved {new Date(p.createdAt).toLocaleDateString()}
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                const filters = applyPresetToForm(p);
+                // Show a summary of the loaded filters
+                alert(`Loaded "${p.name}" with ${filters.length} filter(s).\n\nFilters:\n${filters.map((f) => `${f.field} ${f.operator} "${f.value}"`).join('\n')}\n\nUse these in the Discovery Trigger Form.`);
+              }}
+              style={{ fontSize: 11, padding: '4px 10px', borderRadius: 5, background: 'var(--vf-accent-subtle)', color: 'var(--vf-accent)', border: '1px solid rgba(99,102,241,0.3)', cursor: 'pointer', fontWeight: 600 }}
+            >
+              Load
+            </button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

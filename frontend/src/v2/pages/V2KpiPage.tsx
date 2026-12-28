@@ -8,9 +8,10 @@
  */
 import { useEffect, useState, useCallback } from 'react';
 import { fetchDevices } from '../../api/devices.api';
-import { fetchDeviceKpi, fetchThresholds, createThreshold, updateThreshold, deleteThreshold } from '../../api/kpi.api';
+import { fetchDeviceKpi, fetchThresholds, createThreshold, updateThreshold, deleteThreshold, fetchKpiPreferences, updateKpiPreferences } from '../../api/kpi.api';
 import type { Device } from '../../api/devices.types';
 import type { KpiSeries, TimeRange, KpiParam, KpiThreshold } from '../../api/kpi.types';
+import { fetchKpiSettings } from '../../api/admin.api';
 import { KPI_PARAMS, timeRangeToGranularity, timeRangeToMs } from '../../api/kpi.types';
 import { KpiMiniChart } from '../components/kpi/KpiMiniChart';
 import { Card } from '../components/common/Card';
@@ -105,6 +106,10 @@ export default function V2KpiPage() {
   const [kpiData, setKpiData] = useState<KpiSeries[]>([]);
   const [loading, setLoading] = useState(false);
   const [devicesLoading, setDevicesLoading] = useState(true);
+  // WO-020: Platform KPI limit and persisted metric preferences
+  const [kpiMaxPerDevice, setKpiMaxPerDevice] = useState<number>(5);
+  const [persistedMetrics, setPersistedMetrics] = useState<KpiParam[]>([]);
+  const [limitWarning, setLimitWarning] = useState<string | null>(null);
 
   // ── Threshold state ───────────────────────────────────────────────────────
   const [thresholds, setThresholds] = useState<KpiThreshold[]>([]);
@@ -143,6 +148,35 @@ export default function V2KpiPage() {
       .catch((e) => logger.error('Devices fetch failed', e))
       .finally(() => setDevicesLoading(false));
   }, []);
+
+  // WO-020: Load KPI settings and per-device metric preferences
+  useEffect(() => {
+    fetchKpiSettings()
+      .then((s) => setKpiMaxPerDevice(s.kpiMaxPerDevice))
+      .catch(() => setKpiMaxPerDevice(5));
+  }, []);
+
+  useEffect(() => {
+    if (!selectedDeviceId) return;
+    fetchKpiPreferences(selectedDeviceId)
+      .then((pref) => {
+        const metrics = pref.selectedMetrics;
+        if (metrics.length > 0) {
+          setPersistedMetrics(metrics);
+          setSelectedParams(new Set(metrics));
+        } else {
+          // Fall back to first 5 KPI_PARAMS
+          const defaults = KPI_PARAMS.slice(0, 5);
+          setPersistedMetrics([...defaults]);
+          setSelectedParams(new Set(defaults));
+        }
+      })
+      .catch(() => {
+        const defaults = KPI_PARAMS.slice(0, 5);
+        setPersistedMetrics([...defaults]);
+        setSelectedParams(new Set(defaults));
+      });
+  }, [selectedDeviceId]);
 
   const loadKpi = useCallback(async () => {
     if (!selectedDeviceId) return;
@@ -303,20 +337,51 @@ export default function V2KpiPage() {
               onChange={(e) => setTimeRange(e.target.value as TimeRange)} style={{ width: 140 }} />
           </div>
 
-          {/* Parameter toggle chips */}
-          <Card title="Metrics">
+          {/* WO-020: KPI limit warning banner */}
+          {persistedMetrics.length > kpiMaxPerDevice && (
+            <div style={{ padding: '10px 14px', background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 8, fontSize: 12, color: '#f59e0b', marginBottom: 8 }}>
+              ⚠ Your KPI limit has been reduced to {kpiMaxPerDevice}. Please disable {persistedMetrics.length - kpiMaxPerDevice} metric{persistedMetrics.length - kpiMaxPerDevice !== 1 ? 's' : ''}.
+            </div>
+          )}
+
+          {/* WO-020: Metric selector as checkbox list */}
+          <Card title={`Metrics (${selectedParams.size}/${kpiMaxPerDevice} max)`}>
+            {limitWarning && (
+              <div style={{ marginBottom: 8, fontSize: 11, color: '#ef4444', fontWeight: 600 }}>{limitWarning}</div>
+            )}
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {KPI_PARAMS.map((p) => (
-                <button key={p} onClick={() => toggleParam(p)} style={{
-                  padding: '4px 10px', borderRadius: 'var(--vf-radius-sm)',
-                  background: selectedParams.has(p) ? 'var(--vf-accent-subtle)' : 'var(--vf-elevated)',
-                  color: selectedParams.has(p) ? 'var(--vf-accent)' : 'var(--vf-text-muted)',
-                  border: `1px solid ${selectedParams.has(p) ? 'var(--vf-accent)' : 'var(--vf-border-subtle)'}`,
-                  cursor: 'pointer', fontSize: 12, fontFamily: 'var(--vf-font-sans)', fontWeight: 600,
-                }}>
-                  {p}
-                </button>
-              ))}
+              {KPI_PARAMS.map((p) => {
+                const checked = selectedParams.has(p);
+                const wouldExceed = !checked && selectedParams.size >= kpiMaxPerDevice;
+                return (
+                  <label key={p} style={{ display: 'flex', alignItems: 'center', gap: 5, cursor: wouldExceed ? 'not-allowed' : 'pointer', opacity: wouldExceed ? 0.5 : 1 }}>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={wouldExceed}
+                      onChange={async () => {
+                        if (wouldExceed) {
+                          setLimitWarning(`You can select at most ${kpiMaxPerDevice} metrics for this device.`);
+                          setTimeout(() => setLimitWarning(null), 3000);
+                          return;
+                        }
+                        const next = new Set(selectedParams);
+                        checked ? next.delete(p) : next.add(p);
+                        setSelectedParams(next);
+                        setLimitWarning(null);
+                        // WO-020: Auto-save via updateKpiPreferences
+                        if (selectedDeviceId) {
+                          const metrics = Array.from(next);
+                          setPersistedMetrics(metrics);
+                          await updateKpiPreferences(selectedDeviceId, metrics).catch(() => {/* best-effort */});
+                        }
+                      }}
+                      style={{ accentColor: 'var(--vf-accent)' }}
+                    />
+                    <span style={{ fontSize: 12, color: checked ? 'var(--vf-accent)' : 'var(--vf-text-muted)', fontWeight: checked ? 600 : 400 }}>{p}</span>
+                  </label>
+                );
+              })}
             </div>
           </Card>
 

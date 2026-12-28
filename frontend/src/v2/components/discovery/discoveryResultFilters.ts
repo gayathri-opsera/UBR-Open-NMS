@@ -78,3 +78,51 @@ export function uniqueFilterOptions(
   }
   return Array.from(seen).sort((a, b) => a.localeCompare(b));
 }
+
+// ── WO-059: Filter preset persistence ────────────────────────────────────────
+
+const FILTER_PRESETS_KEY = 'nms:discovery:filter-presets';
+
+/** A saved set of DiscoveryFilter rows with a user-visible name. */
+export interface FilterPreset {
+  id: string;
+  name: string;
+  description: string;
+  filters: DiscoveryFilter[];
+  createdAt: string;
+}
+
+/** Save a filter preset to localStorage. */
+export function saveFilterPreset(preset: Omit<FilterPreset, 'id' | 'createdAt'>): FilterPreset {
+  const existing = loadFilterPresets();
+  const created: FilterPreset = {
+    ...preset,
+    id: `preset-${Date.now()}`,
+    createdAt: new Date().toISOString(),
+  };
+  const updated = [...existing.filter((p) => p.name !== preset.name), created];
+  try { localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify(updated)); } catch { /* storage full */ }
+  return created;
+}
+
+/** Load all saved filter presets from localStorage. */
+export function loadFilterPresets(): FilterPreset[] {
+  try {
+    const raw = localStorage.getItem(FILTER_PRESETS_KEY);
+    if (!raw) return [];
+    return JSON.parse(raw) as FilterPreset[];
+  } catch {
+    return [];
+  }
+}
+
+/** Delete a filter preset by id. */
+export function deleteFilterPreset(id: string): void {
+  const updated = loadFilterPresets().filter((p) => p.id !== id);
+  try { localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify(updated)); } catch { /* ignore */ }
+}
+
+/** Returns the DiscoveryFilter[] from a preset, ready to pass to a form. */
+export function applyPresetToForm(preset: FilterPreset): DiscoveryFilter[] {
+  return [...preset.filters];
+}

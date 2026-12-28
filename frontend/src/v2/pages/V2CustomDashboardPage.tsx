@@ -11,6 +11,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { apiClient } from '../../api/client';
+import { WidgetStudioPanel } from '../components/dashboard/WidgetStudioPanel';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -264,10 +265,12 @@ function WidgetCard({ widget, stats, dashScope, onRemove, onResize }: {
 }) {
   const typeIcon: Record<ChartType, string> = { numeric: '🔢', line: '📈', bar: '📊', pie: '🥧', alarm: '🔔' };
   const scopeColor = SCOPE_COLOR[dashScope];
+  // WO-040: Use weight (1–4) for CSS grid column span, fall back to span
+  const colSpan = Math.min(4, Math.max(1, (widget as unknown as Record<string,number>).weight ?? widget.span ?? 1));
 
   return (
     <div style={{
-      gridColumn: `span ${widget.span}`,
+      gridColumn: `span ${colSpan}`,
       background: 'var(--vf-surface)',
       border: '1px solid var(--vf-border-subtle)',
       borderRadius: 10,
@@ -564,21 +567,44 @@ function DashboardView({ dash, stats, onBack, onUpdate, onSave }: {
 }) {
   const [showAddWidget, setShowAddWidget] = useState(false);
   const [saved, setSaved] = useState(false);
+  // WO-034: Exclude untagged devices toggle
+  const [excludeUntagged, setExcludeUntagged] = useState(false);
+  // WO-038: Widget studio panel state
+  const [selectedWidgetForStudio, setSelectedWidgetForStudio] = useState<string | null>(null);
 
   // Live scope toggle — updates dash.scope and immediately re-renders all widgets
   const handleScopeChange = (s: DashboardScope) => onUpdate({ ...dash, scope: s });
 
   const handleAddWidgets = (newWidgets: Omit<Widget, 'id'>[]) => {
-    const stamped = newWidgets.map((w, i) => ({ ...w, id: `w-${Date.now()}-${i}` }));
+    const stamped = newWidgets.map((w, i) => ({
+      ...w,
+      id: `w-${Date.now()}-${i}`,
+      // WO-019: defaults for new fields
+      weight:     (w as unknown as Record<string,number>).weight ?? w.span ?? 1,
+      formula:    (w as unknown as Record<string,string>).formula ?? '',
+      thresholds: (w as unknown as Record<string,null>).thresholds ?? null,
+      grain:      (w as unknown as Record<string,null>).grain ?? null,
+      dateRange:  (w as unknown as Record<string,null>).dateRange ?? null,
+      layoutType: (w as unknown as Record<string,string>).layoutType ?? 'chart',
+    }));
     onUpdate({ ...dash, widgets: [...dash.widgets, ...stamped] });
     setShowAddWidget(false);
   };
 
-  const handleRemove = (id: string) => onUpdate({ ...dash, widgets: dash.widgets.filter((w) => w.id !== id) });
+  const handleRemove = (id: string) => {
+    onUpdate({ ...dash, widgets: dash.widgets.filter((w) => w.id !== id) });
+    if (selectedWidgetForStudio === id) setSelectedWidgetForStudio(null);
+  };
 
   const handleResize = (id: string) => onUpdate({
     ...dash,
-    widgets: dash.widgets.map((w) => w.id === id ? { ...w, span: w.span === 1 ? 2 : 1 } : w) as Widget[],
+    // WO-040: Cycle weight 1→2→3→4→1
+    widgets: dash.widgets.map((w) => {
+      if (w.id !== id) return w;
+      const curWeight = (w as unknown as Record<string,number>).weight ?? w.span ?? 1;
+      const nextWeight = curWeight >= 4 ? 1 : curWeight + 1;
+      return { ...w, weight: nextWeight, span: nextWeight } as Widget;
+    }),
   });
 
   const handleSaveClick = () => {
@@ -639,7 +665,67 @@ function DashboardView({ dash, stats, onBack, onUpdate, onSave }: {
         </div>
       </div>
 
-      {/* Widget grid */}
+      {/* WO-034: Exclude untagged devices toggle */}
+      <div style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, cursor: 'pointer', color: 'var(--vf-text-secondary)' }}>
+          <input
+            type="checkbox"
+            checked={excludeUntagged}
+            onChange={(e) => setExcludeUntagged(e.target.checked)}
+            style={{ accentColor: 'var(--vf-accent)' }}
+          />
+          Exclude untagged devices from widget counts
+        </label>
+      </div>
+
+      {/* WO-051: Tag filter builder (replaces scope dropdown) */}
+      <div style={{ marginBottom: 14 }}>
+        <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--vf-text-muted)', marginBottom: 6 }}>
+          Tag Filters
+          <span style={{ marginLeft: 8, fontWeight: 400, textTransform: 'none', fontSize: 10, color: 'var(--vf-text-dim)' }}>
+            e.g. category: type, value: BTS
+          </span>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {(dash.tagFilters ?? []).map((tf, idx) => (
+            <div key={idx} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+              <input
+                type="text"
+                placeholder="category (e.g. type)"
+                value={tf.category}
+                onChange={(e) => {
+                  const next = dash.tagFilters.map((f, i) => i === idx ? { ...f, category: e.target.value } : f);
+                  onUpdate({ ...dash, tagFilters: next });
+                }}
+                style={{ flex: 1, padding: '5px 8px', borderRadius: 5, border: '1px solid var(--vf-border-subtle)', background: 'var(--vf-surface)', color: 'var(--vf-text-primary)', fontSize: 12 }}
+              />
+              <input
+                type="text"
+                placeholder="value (e.g. BTS)"
+                value={tf.value}
+                onChange={(e) => {
+                  const next = dash.tagFilters.map((f, i) => i === idx ? { ...f, value: e.target.value } : f);
+                  onUpdate({ ...dash, tagFilters: next });
+                }}
+                style={{ flex: 1, padding: '5px 8px', borderRadius: 5, border: '1px solid var(--vf-border-subtle)', background: 'var(--vf-surface)', color: 'var(--vf-text-primary)', fontSize: 12 }}
+              />
+              <button
+                onClick={() => onUpdate({ ...dash, tagFilters: dash.tagFilters.filter((_, i) => i !== idx) })}
+                style={{ background: 'none', border: 'none', color: 'var(--vf-danger)', cursor: 'pointer', fontSize: 14, padding: '2px 4px', lineHeight: 1 }}
+                title="Remove filter"
+              >×</button>
+            </div>
+          ))}
+          <button
+            onClick={() => onUpdate({ ...dash, tagFilters: [...(dash.tagFilters ?? []), { category: '', value: '' }] })}
+            style={{ fontSize: 11, padding: '4px 10px', borderRadius: 5, background: 'var(--vf-accent-subtle)', color: 'var(--vf-accent)', border: '1px solid rgba(99,102,241,0.3)', cursor: 'pointer', fontWeight: 600, alignSelf: 'flex-start' }}
+          >
+            + Add Filter
+          </button>
+        </div>
+      </div>
+
+      {/* Widget grid — WO-040: use widget.weight for CSS grid column span */}
       {dash.widgets.length === 0 ? (
         <div style={{ background: 'var(--vf-surface)', border: '2px dashed var(--vf-border-subtle)', borderRadius: 12, padding: 60, textAlign: 'center' }}>
           <div style={{ fontSize: 40, marginBottom: 12 }}>📊</div>
@@ -652,12 +738,51 @@ function DashboardView({ dash, stats, onBack, onUpdate, onSave }: {
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14 }}>
-          {dash.widgets.map((w) => (
-            <WidgetCard key={w.id} widget={w} stats={stats} dashScope={dash.scope}
-              onRemove={() => handleRemove(w.id)}
-              onResize={() => handleResize(w.id)}
-            />
-          ))}
+          {dash.widgets.map((w) => {
+            // WO-040: Use weight (1-4) for CSS grid column span
+            const colSpan = Math.min(4, Math.max(1, w.weight ?? w.span ?? 1));
+            // WO-055: table layout
+            if ((w as unknown as Record<string,string>).layoutType === 'table') {
+              return (
+                <div key={w.id} style={{ gridColumn: `span ${colSpan}`, background: 'var(--vf-surface)', border: '1px solid var(--vf-border-subtle)', borderRadius: 10, padding: 16 }}>
+                  <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span>{w.title}</span>
+                    <button onClick={() => handleRemove(w.id!)} style={{ background: 'none', border: 'none', color: 'var(--vf-text-dim)', cursor: 'pointer', fontSize: 14, padding: '2px 4px' }}>×</button>
+                  </div>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                    <thead><tr>{['Device','Group','Site','Value','Band'].map((h) => (
+                      <th key={h} style={{ padding: '6px 8px', textAlign: 'left', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: 'var(--vf-text-muted)', borderBottom: '1px solid var(--vf-border-subtle)' }}>{h}</th>
+                    ))}</tr></thead>
+                    <tbody><tr><td colSpan={5} style={{ padding: '12px 8px', textAlign: 'center', color: 'var(--vf-text-muted)', fontSize: 11 }}>No data available</td></tr></tbody>
+                  </table>
+                </div>
+              );
+            }
+            return (
+              <div key={w.id} style={{ gridColumn: `span ${colSpan}` }}>
+                <WidgetCard widget={w} stats={stats} dashScope={dash.scope}
+                  onRemove={() => handleRemove(w.id!)}
+                  onResize={() => handleResize(w.id!)}
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* WO-038: Widget Studio Panel for editing selected widget */}
+      {selectedWidgetForStudio && (
+        <div style={{ marginTop: 20 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8, color: 'var(--vf-text-primary)' }}>
+            🎛 Widget Studio — {dash.widgets.find((w) => w.id === selectedWidgetForStudio)?.title ?? 'Editing Widget'}
+            <button onClick={() => setSelectedWidgetForStudio(null)} style={{ marginLeft: 10, background: 'none', border: 'none', color: 'var(--vf-text-muted)', cursor: 'pointer', fontSize: 12 }}>Close</button>
+          </div>
+          <WidgetStudioPanel
+            widget={dash.widgets.find((w) => w.id === selectedWidgetForStudio) ?? {}}
+            onChange={(patch) => {
+              onUpdate({ ...dash, widgets: dash.widgets.map((w) => w.id === selectedWidgetForStudio ? { ...w, ...patch } : w) as Widget[] });
+            }}
+          />
         </div>
       )}
 
@@ -700,9 +825,18 @@ function fromApi(d: Record<string, unknown>): Dashboard {
     scope:        (d.scope as Dashboard['scope']) ?? 'BOTH',
     // WO-012: preserve _legacyScope if present in API response
     _legacyScope: d._legacyScope !== undefined ? String(d._legacyScope) : undefined,
-    // WO-005/WO-012: tagFilters — canonical scoping field (empty array = all devices)
-    tagFilters:   Array.isArray(d.tagFilters) ? (d.tagFilters as TagFilter[]) : [],
-    // WO-012: map widgets with extended fields — backward-compat defaults for pre-migration docs
+    // WO-005/WO-012/WO-060: tagFilters — canonical scoping field.
+    // WO-060: Lazy migration — if no tagFilters but legacy scope exists, migrate client-side.
+    tagFilters: (() => {
+      if (Array.isArray(d.tagFilters) && (d.tagFilters as unknown[]).length > 0) {
+        return d.tagFilters as TagFilter[];
+      }
+      const legacyScope = d.scope as string;
+      if (legacyScope === 'BTS')  return [{ category: 'type', value: 'BTS' }] as TagFilter[];
+      if (legacyScope === 'CPE')  return [{ category: 'type', value: 'CPE' }] as TagFilter[];
+      return [];
+    })(),
+    // WO-012/WO-019: map widgets with extended fields — backward-compat defaults for pre-migration docs
     widgets: rawWidgets.map((w) => ({
       id:         String(w.id ?? ''),
       title:      String(w.title ?? ''),
@@ -714,6 +848,11 @@ function fromApi(d: Record<string, unknown>): Dashboard {
       thresholds: (w.thresholds ?? null) as Widget['thresholds'],
       grain:      (w.grain ?? null) as Widget['grain'],
       dateRange:  (w.dateRange ?? null) as string | null,
+      layoutType: (w.layoutType as string) ?? 'chart',
+      metricName: w.metricName ? String(w.metricName) : undefined,
+      dataset:    w.dataset ? String(w.dataset) : undefined,
+      tagFilters: Array.isArray(w.tagFilters) ? (w.tagFilters as TagFilter[]) : [],
+      excludeUntagged: Boolean(w.excludeUntagged),
     })),
     isDefault:  Boolean(d.isDefault),
     updatedAt:  String(d.updatedAt ?? new Date().toISOString()),
