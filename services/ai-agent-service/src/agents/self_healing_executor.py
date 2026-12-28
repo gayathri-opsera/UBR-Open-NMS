@@ -110,6 +110,21 @@ class SelfHealingExecutor:
         if not action_type:
             return None
 
+        # REQ-11: Never queue more than one remediation action per device at a time.
+        existing = next(
+            (a for a in self._pending.values()
+             if a.device_id == device_id and a.status == "pending"),
+            None,
+        )
+        if existing is not None:
+            logger.info(
+                "self_healing.already_pending",
+                device_id=device_id,
+                existing_action_id=existing.action_id,
+                pattern=pattern,
+            )
+            return None
+
         action = HealingAction(
             action_id=str(_uuid.uuid4()),
             device_id=device_id,

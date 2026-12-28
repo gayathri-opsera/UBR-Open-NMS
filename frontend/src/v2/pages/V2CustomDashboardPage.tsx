@@ -469,19 +469,27 @@ function AddWidgetDialog({ dashScope, onAddMany, onClose }: {
 function DashboardDialog({ initial, existingNames, onSave, onClose }: {
   initial?: Dashboard;
   existingNames: string[];
-  onSave(data: { name: string; description: string; scope: DashboardScope }): void;
+  onSave(data: { name: string; description: string; scope: DashboardScope; tagFilters: TagFilter[] }): void;
   onClose(): void;
 }) {
-  const [name, setName]       = useState(initial?.name ?? '');
-  const [desc, setDesc]       = useState(initial?.description ?? '');
-  const [scope, setScope]     = useState<DashboardScope>(initial?.scope ?? 'BOTH');
+  const [name, setName]             = useState(initial?.name ?? '');
+  const [desc, setDesc]             = useState(initial?.description ?? '');
+  const [scope, setScope]           = useState<DashboardScope>(initial?.scope ?? 'BOTH');
+  // REQ-05: start from existing tagFilters or one empty row to prompt the user
+  const [tagFilters, setTagFilters] = useState<TagFilter[]>(
+    initial?.tagFilters?.length ? initial.tagFilters : [{ category: '', value: '' }]
+  );
 
   const trimmed = name.trim();
   // Unique name check: ignore current dashboard when editing
   const isDuplicate = existingNames
     .filter((n) => !initial || n !== initial.name)
     .some((n) => n.toLowerCase() === trimmed.toLowerCase());
-  const canSave = trimmed.length > 0 && !isDuplicate;
+
+  // REQ-05: at least one tag filter must be filled in
+  const validFilters = tagFilters.filter((tf) => tf.category.trim() && tf.value.trim());
+  const noTagsError  = validFilters.length === 0;
+  const canSave      = trimmed.length > 0 && !isDuplicate && !noTagsError;
 
   const inp: React.CSSProperties = {
     background: 'var(--vf-input-bg)', border: '1px solid var(--vf-border-default)',
@@ -515,29 +523,62 @@ function DashboardDialog({ initial, existingNames, onSave, onClose }: {
             <textarea style={{ ...inp, minHeight: 70, resize: 'vertical' as const }} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Brief description of this dashboard's purpose…" />
           </div>
 
+          {/* REQ-05: Tag filter builder — replaces single scope dropdown.
+              At least one filled tag is required before the dashboard can be saved. */}
           <div>
-            <label style={{ color: 'var(--vf-text-muted)', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: 5 }}>Device Scope</label>
-            <div style={{ display: 'flex', gap: 8 }}>
-              {(['BTS', 'CPE', 'BOTH'] as DashboardScope[]).map((s) => {
-                const c = SCOPE_COLOR[s];
-                return (
-                  <button key={s} onClick={() => setScope(s)}
-                    style={{
-                      flex: 1, padding: '10px 0',
-                      background: scope === s ? `${c}22` : 'var(--vf-elevated)',
-                      border: `1px solid ${scope === s ? c : 'var(--vf-border-subtle)'}`,
-                      borderRadius: 6, cursor: 'pointer',
-                      color: scope === s ? c : 'var(--vf-text-secondary)', fontSize: 12, fontWeight: 700,
-                    }}>
-                    <div style={{ fontSize: 18 }}>{s === 'BTS' ? '📡' : s === 'CPE' ? '🖥' : '📡🖥'}</div>
-                    <div style={{ marginTop: 4 }}>{s === 'BOTH' ? 'All Devices' : s}</div>
-                  </button>
-                );
-              })}
+            <label style={{ color: 'var(--vf-text-muted)', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: 5 }}>
+              Tag Filters *{' '}
+              <span style={{ fontWeight: 400, textTransform: 'none', fontSize: 10, color: 'var(--vf-text-dim)' }}>
+                (required — location tags listed first)
+              </span>
+            </label>
+            <div style={{ fontSize: 10, color: 'var(--vf-text-dim)', marginBottom: 6 }}>
+              Location (primary): city, circle, site, state, country · Device type: type · Network: network
             </div>
-            <div style={{ color: 'var(--vf-text-dim)', fontSize: 11, marginTop: 5 }}>
-              Scope determines which device data is available in this dashboard's widgets.
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              {tagFilters.map((tf, idx) => (
+                <div key={idx} style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    placeholder="category (e.g. city)"
+                    value={tf.category}
+                    onChange={(e) => {
+                      const next = tagFilters.map((f, i) => i === idx ? { ...f, category: e.target.value } : f);
+                      setTagFilters(next);
+                    }}
+                    style={{ flex: 1, ...inp, padding: '6px 8px', fontSize: 12 }}
+                  />
+                  <input
+                    type="text"
+                    placeholder="value (e.g. Mumbai)"
+                    value={tf.value}
+                    onChange={(e) => {
+                      const next = tagFilters.map((f, i) => i === idx ? { ...f, value: e.target.value } : f);
+                      setTagFilters(next);
+                    }}
+                    style={{ flex: 1, ...inp, padding: '6px 8px', fontSize: 12 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setTagFilters(tagFilters.filter((_, i) => i !== idx))}
+                    style={{ background: 'none', border: 'none', color: 'var(--vf-danger)', cursor: 'pointer', fontSize: 15, padding: '2px 4px' }}
+                    title="Remove filter"
+                  >×</button>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => setTagFilters([...tagFilters, { category: '', value: '' }])}
+                style={{ fontSize: 11, padding: '3px 10px', borderRadius: 5, background: 'var(--vf-accent-subtle)', color: 'var(--vf-accent)', border: '1px solid rgba(99,102,241,0.3)', cursor: 'pointer', fontWeight: 600, alignSelf: 'flex-start' }}
+              >
+                + Add Filter
+              </button>
             </div>
+            {noTagsError && (
+              <div style={{ color: 'var(--vf-danger)', fontSize: 11, marginTop: 4 }}>
+                ⚠ At least one tag filter (category + value) is required.
+              </div>
+            )}
           </div>
         </div>
 
@@ -546,7 +587,10 @@ function DashboardDialog({ initial, existingNames, onSave, onClose }: {
             style={{ background: 'none', border: '1px solid var(--vf-border-strong)', color: 'var(--vf-text-secondary)', padding: '9px 18px', borderRadius: 5, cursor: 'pointer', fontSize: 13 }}>
             Cancel
           </button>
-          <button onClick={() => canSave && onSave({ name: trimmed, description: desc, scope })} disabled={!canSave}
+          <button
+            onClick={() => canSave && onSave({ name: trimmed, description: desc, scope, tagFilters: validFilters })}
+            disabled={!canSave}
+            title={noTagsError ? 'Add at least one tag filter to continue' : ''}
             style={{ background: 'var(--vf-accent)', border: 'none', color: '#fff', padding: '9px 22px', borderRadius: 5, cursor: canSave ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 600, opacity: canSave ? 1 : 0.5 }}>
             {initial ? 'Save Changes' : 'Create Dashboard'}
           </button>
@@ -626,6 +670,21 @@ function DashboardView({ dash, stats, onBack, onUpdate, onSave }: {
         {dash.isDefault && (
           <span style={{ background: 'var(--vf-success-bg)', border: '1px solid var(--vf-success)', color: 'var(--vf-success)', padding: '2px 7px', borderRadius: 3, fontSize: 10, fontWeight: 700 }}>DEFAULT</span>
         )}
+        {/* REQ-05: Active tag filter badges shown in the dashboard header */}
+        {(dash.tagFilters ?? []).filter((tf) => tf.category && tf.value).length > 0 && (
+          <div style={{ display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 10, color: 'var(--vf-text-muted)', marginRight: 2 }}>Filters:</span>
+            {(dash.tagFilters ?? []).filter((tf) => tf.category && tf.value).map((tf, i) => (
+              <span key={i} style={{
+                fontSize: 10, padding: '2px 7px', borderRadius: 10, fontWeight: 600,
+                background: 'rgba(99,102,241,0.12)', color: 'var(--vf-accent)',
+                border: '1px solid rgba(99,102,241,0.3)',
+              }}>
+                {tf.category}:{tf.value}
+              </span>
+            ))}
+          </div>
+        )}
         {/* Live scope switcher — clicking immediately updates all widget values */}
         <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginLeft: 8 }}>
           <span style={{ color: 'var(--vf-text-dim)', fontSize: 11 }}>Scope:</span>
@@ -665,8 +724,8 @@ function DashboardView({ dash, stats, onBack, onUpdate, onSave }: {
         </div>
       </div>
 
-      {/* WO-034: Exclude untagged devices toggle */}
-      <div style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+      {/* WO-034 / REQ-04: Exclude untagged devices toggle + exclusion count note */}
+      <div style={{ marginBottom: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, cursor: 'pointer', color: 'var(--vf-text-secondary)' }}>
           <input
             type="checkbox"
@@ -676,6 +735,17 @@ function DashboardView({ dash, stats, onBack, onUpdate, onSave }: {
           />
           Exclude untagged devices from widget counts
         </label>
+        {excludeUntagged && (
+          <div style={{ fontSize: 11, color: '#f59e0b', marginLeft: 22, display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span>⚠</span>
+            <span>
+              Some devices are excluded because they lack a location tag.{' '}
+              <a href="/v2/inventory?taggingIncomplete=true" style={{ color: '#60a5fa', textDecoration: 'underline' }}>
+                View untagged devices
+              </a>
+            </span>
+          </div>
+        )}
       </div>
 
       {/* WO-051: Tag filter builder (replaces scope dropdown) */}
@@ -741,19 +811,63 @@ function DashboardView({ dash, stats, onBack, onUpdate, onSave }: {
           {dash.widgets.map((w) => {
             // WO-040: Use weight (1-4) for CSS grid column span
             const colSpan = Math.min(4, Math.max(1, w.weight ?? w.span ?? 1));
-            // WO-055: table layout
+            // WO-055 / REQ-06: table layout with multi-level grouping
             if ((w as unknown as Record<string,string>).layoutType === 'table') {
+              // Build column definitions from tableColumns if present, otherwise use defaults
+              type TC = { id: string; label: string; measure?: string; groupLevel: number };
+              const rawCols = (w as unknown as Record<string, unknown>).tableColumns as TC[] | undefined;
+              const cols: TC[] = rawCols?.length
+                ? rawCols
+                : [
+                    { id: 'grp1', label: 'Location',    measure: undefined,       groupLevel: 1 },
+                    { id: 'grp2', label: 'Device Type', measure: undefined,       groupLevel: 2 },
+                    { id: 'dev',  label: 'Device',      measure: undefined,       groupLevel: 0 },
+                    { id: 'val',  label: w.metricName ?? 'Value', measure: w.metricName, groupLevel: 0 },
+                    { id: 'band', label: 'Band',        measure: undefined,       groupLevel: 0 },
+                  ];
+              // Sort so group-level columns appear first (ascending groupLevel)
+              const sortedCols = [...cols].sort((a, b) => {
+                if (a.groupLevel === b.groupLevel) return 0;
+                if (a.groupLevel === 0) return 1;
+                if (b.groupLevel === 0) return -1;
+                return a.groupLevel - b.groupLevel;
+              });
+              const groupCols = sortedCols.filter((c) => c.groupLevel > 0);
+              const dataCols  = sortedCols.filter((c) => c.groupLevel === 0);
               return (
                 <div key={w.id} style={{ gridColumn: `span ${colSpan}`, background: 'var(--vf-surface)', border: '1px solid var(--vf-border-subtle)', borderRadius: 10, padding: 16 }}>
                   <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span>{w.title}</span>
                     <button onClick={() => handleRemove(w.id!)} style={{ background: 'none', border: 'none', color: 'var(--vf-text-dim)', cursor: 'pointer', fontSize: 14, padding: '2px 4px' }}>×</button>
                   </div>
+                  {groupCols.length > 0 && (
+                    <div style={{ fontSize: 10, color: 'var(--vf-text-dim)', marginBottom: 6 }}>
+                      Grouped by: {groupCols.map((c) => c.label).join(' → ')}
+                    </div>
+                  )}
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-                    <thead><tr>{['Device','Group','Site','Value','Band'].map((h) => (
-                      <th key={h} style={{ padding: '6px 8px', textAlign: 'left', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: 'var(--vf-text-muted)', borderBottom: '1px solid var(--vf-border-subtle)' }}>{h}</th>
-                    ))}</tr></thead>
-                    <tbody><tr><td colSpan={5} style={{ padding: '12px 8px', textAlign: 'center', color: 'var(--vf-text-muted)', fontSize: 11 }}>No data available</td></tr></tbody>
+                    <thead>
+                      <tr>
+                        {sortedCols.map((c) => (
+                          <th key={c.id} style={{
+                            padding: '6px 8px', textAlign: 'left', fontSize: 10, fontWeight: 700,
+                            textTransform: 'uppercase', color: c.groupLevel > 0 ? 'var(--vf-accent)' : 'var(--vf-text-muted)',
+                            borderBottom: '1px solid var(--vf-border-subtle)',
+                            paddingLeft: c.groupLevel > 0 ? (c.groupLevel - 1) * 12 + 8 : 8,
+                          }}>
+                            {c.label}
+                            {c.groupLevel > 0 && <span style={{ marginLeft: 3, fontSize: 8, opacity: 0.6 }}>L{c.groupLevel}</span>}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colSpan={sortedCols.length} style={{ padding: '12px 8px', textAlign: 'center', color: 'var(--vf-text-muted)', fontSize: 11 }}>
+                          No data available
+                        </td>
+                      </tr>
+                    </tbody>
                   </table>
                 </div>
               );

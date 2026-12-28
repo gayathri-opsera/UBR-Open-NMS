@@ -56,6 +56,9 @@ public class InventoryService {
     @Autowired(required = false)
     private com.ubrnms.inventory.repository.CapabilityProfileRepository capabilityProfileRepo;
 
+    @Autowired(required = false)
+    private GpsGeocodeService gpsGeocodeService;
+
     @Value("${kafka.topics.inventory-sync}")
     private String inventorySyncTopic;
 
@@ -104,6 +107,19 @@ public class InventoryService {
         if (device.getSchemaVersion() == null) device.setSchemaVersion("1.0");
         // WO-018: initialise taggingIncomplete based on whether a location tag is present.
         device.setTaggingIncomplete(!hasLocationTag(device.getTags()));
+        // REQ-04: populate GPS-derived tag suggestions when coordinates are present.
+        if (gpsGeocodeService != null && (device.getLatitude() != 0 || device.getLongitude() != 0)) {
+            try {
+                Map<String, String> suggestions = gpsGeocodeService.suggestTags(
+                        device.getLatitude(), device.getLongitude());
+                List<Device.TagSuggestion> tagSuggestions = suggestions.entrySet().stream()
+                        .map(e -> new Device.TagSuggestion(e.getKey(), e.getValue()))
+                        .collect(java.util.stream.Collectors.toList());
+                device.setLocationTagSuggestions(tagSuggestions);
+            } catch (Exception e) {
+                log.warn("GPS tag suggestion failed for device {}: {}", device.getSerialNumber(), e.getMessage());
+            }
+        }
         Device saved = deviceRepo.save(device);
         publishInventorySync(saved);
         return saved;

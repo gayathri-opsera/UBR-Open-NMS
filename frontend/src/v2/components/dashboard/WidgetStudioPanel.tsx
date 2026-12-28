@@ -15,6 +15,14 @@ import type { Widget, ThresholdBands } from '../../../api/dashboard.types';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
+/** REQ-06: One column definition in a table-layout widget. */
+export interface TableColumn {
+  id: string;
+  label: string;
+  measure?: string;          // NMS measure or formula
+  groupLevel: number;        // 0 = data row; 1/2/3 = grouping hierarchy level
+}
+
 export interface WidgetStudioPanelProps {
   widget: Partial<Widget>;
   onChange: (patch: Partial<Widget>) => void;
@@ -293,6 +301,100 @@ export function WidgetStudioPanel({ widget, onChange }: WidgetStudioPanelProps) 
               <label style={labelStyle}>Date Range</label>
               <input type="text" value={widget.dateRange ?? ''} onChange={(e) => patch({ dateRange: e.target.value || null })} placeholder="e.g. last-7d, 2026-01-01/2026-01-31" style={inputStyle} />
             </div>
+
+            {/* REQ-06: Table column management with up/down reordering */}
+            {(widget.layoutType ?? 'chart') === 'table' && (
+              <div>
+                <label style={labelStyle}>Table Columns</label>
+                <div style={{ fontSize: 11, color: 'var(--vf-text-muted)', marginBottom: 6 }}>
+                  Add columns, name them, and reorder with ↑ ↓.
+                </div>
+                {((widget as unknown as Record<string, unknown>).tableColumns as TableColumn[] | undefined ?? []).map((col, idx, arr) => (
+                  <div key={col.id} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                    <input
+                      type="text"
+                      value={col.label}
+                      onChange={(e) => {
+                        const cols = [...arr];
+                        cols[idx] = { ...col, label: e.target.value };
+                        patch({ tableColumns: cols } as Partial<Widget>);
+                      }}
+                      placeholder="Column name"
+                      style={{ flex: 1, ...inputStyle, padding: '5px 8px', fontSize: 12 }}
+                    />
+                    <select
+                      value={col.measure ?? ''}
+                      onChange={(e) => {
+                        const cols = [...arr];
+                        cols[idx] = { ...col, measure: e.target.value || undefined };
+                        patch({ tableColumns: cols } as Partial<Widget>);
+                      }}
+                      style={{ width: 140, ...inputStyle, padding: '5px 6px', fontSize: 11 }}
+                    >
+                      <option value="">— measure —</option>
+                      {NMS_MEASURES.map((m) => <option key={m} value={m}>{m}</option>)}
+                    </select>
+                    <select
+                      value={col.groupLevel ?? '0'}
+                      onChange={(e) => {
+                        const cols = [...arr];
+                        cols[idx] = { ...col, groupLevel: Number(e.target.value) };
+                        patch({ tableColumns: cols } as Partial<Widget>);
+                      }}
+                      title="Group level (0 = data, 1 = first grouping level, 2 = second…)"
+                      style={{ width: 90, ...inputStyle, padding: '5px 6px', fontSize: 11 }}
+                    >
+                      <option value="0">Data</option>
+                      <option value="1">Group L1</option>
+                      <option value="2">Group L2</option>
+                      <option value="3">Group L3</option>
+                    </select>
+                    {/* Up / Down arrows — REQ-06 column reordering */}
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => {
+                        const cols = [...arr];
+                        [cols[idx - 1], cols[idx]] = [cols[idx], cols[idx - 1]];
+                        patch({ tableColumns: cols } as Partial<Widget>);
+                      }}
+                      title="Move up"
+                      style={{ background: 'none', border: '1px solid var(--vf-border-subtle)', borderRadius: 4, cursor: idx === 0 ? 'default' : 'pointer', padding: '3px 6px', color: idx === 0 ? 'var(--vf-text-dim)' : 'var(--vf-text-secondary)', fontSize: 11 }}
+                    >↑</button>
+                    <button
+                      type="button"
+                      disabled={idx === arr.length - 1}
+                      onClick={() => {
+                        const cols = [...arr];
+                        [cols[idx], cols[idx + 1]] = [cols[idx + 1], cols[idx]];
+                        patch({ tableColumns: cols } as Partial<Widget>);
+                      }}
+                      title="Move down"
+                      style={{ background: 'none', border: '1px solid var(--vf-border-subtle)', borderRadius: 4, cursor: idx === arr.length - 1 ? 'default' : 'pointer', padding: '3px 6px', color: idx === arr.length - 1 ? 'var(--vf-text-dim)' : 'var(--vf-text-secondary)', fontSize: 11 }}
+                    >↓</button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const cols = arr.filter((_, i) => i !== idx);
+                        patch({ tableColumns: cols } as Partial<Widget>);
+                      }}
+                      title="Remove column"
+                      style={{ background: 'none', border: 'none', color: 'var(--vf-danger)', cursor: 'pointer', fontSize: 14, padding: '2px 4px' }}
+                    >×</button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const existing = ((widget as unknown as Record<string, unknown>).tableColumns as TableColumn[] | undefined ?? []);
+                    patch({ tableColumns: [...existing, { id: `col-${Date.now()}`, label: '', groupLevel: 0 }] } as Partial<Widget>);
+                  }}
+                  style={{ fontSize: 11, padding: '4px 10px', borderRadius: 5, background: 'var(--vf-accent-subtle)', color: 'var(--vf-accent)', border: '1px solid rgba(99,102,241,0.3)', cursor: 'pointer', fontWeight: 600 }}
+                >
+                  + Add Column
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>

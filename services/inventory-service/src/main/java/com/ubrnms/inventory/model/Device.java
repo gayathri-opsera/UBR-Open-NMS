@@ -326,6 +326,32 @@ public class Device {
     @Indexed
     private boolean taggingIncomplete = true;
 
+    /**
+     * GPS-derived location tag suggestions populated by GpsGeocodeService on device creation.
+     * The user can accept, modify, or ignore these.  Stored here so the provisioning UI can
+     * present them without an additional API round-trip.  REQ-04.
+     */
+    private List<TagSuggestion> locationTagSuggestions = new ArrayList<>();
+
+    // ── REQ-04: GPS-derived tag suggestion record ────────────────────────────────
+
+    /**
+     * A tag suggestion derived from GPS reverse-geocoding.
+     */
+    @Data
+    @NoArgsConstructor
+    public static class TagSuggestion {
+        /** Tag category key — e.g. {@code city}, {@code state}, {@code country}. */
+        private String key;
+        /** Suggested value — e.g. {@code Mumbai}, {@code Maharashtra}. */
+        private String value;
+
+        public TagSuggestion(String key, String value) {
+            this.key = key;
+            this.value = value;
+        }
+    }
+
     @CreatedDate
     private Instant createdAt;
 
