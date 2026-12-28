@@ -18,6 +18,8 @@ import (
 	"github.com/airtel-ubrnms/discovery-service/internal/auth"
 	"github.com/airtel-ubrnms/discovery-service/internal/config"
 	"github.com/airtel-ubrnms/discovery-service/internal/crypto"
+	"github.com/airtel-ubrnms/discovery-service/internal/adapter"
+	"github.com/airtel-ubrnms/discovery-service/internal/filter"
 	"github.com/airtel-ubrnms/discovery-service/internal/fingerprint"
 	"github.com/airtel-ubrnms/discovery-service/internal/handler"
 	"github.com/airtel-ubrnms/discovery-service/internal/model"
@@ -126,6 +128,34 @@ func main() {
 	runExecutor.WithSNMP(credRepo, credEncryptor, snmpConcurrency, snmpDefaultCommunity).
 		WithSNMPPort(snmpPort)
 
+	// Wire SNMP discovery adapter (WO-026).
+	// The adapter performs a full MIB-II walk on each fingerprinted host to populate
+	// Mib2, Mib2Capable, Protocol and DeviceInfo on the DiscoveryHostResult.
+	// A wrapper is used to bridge scanner.WalkEntry → adapter.WalkEntry so the adapter
+	// can walk the ifTable without importing the scanner package directly.
+	adapterSnmpClient := scanner.NewGoSNMPClient(snmpDefaultCommunity, "SNMP_V2C", snmpPort, 10*time.Second)
+	snmpAdapter := adapter.NewSnmpAdapter(&snmpWalkerBridge{adapterSnmpClient})
+	runExecutor.WithDiscoveryAdapter(snmpAdapter)
+	slog.Info("discovery adapter: SNMP MIB-II adapter wired")
+
+	// Wire post-walk AND-chained filter engine (WO-048).
+	// The catalogue is loaded from the YAML file; an empty catalogue is a valid
+	// degenerate configuration (IP/CIDR filtering still functions via the engine).
+	filterCatalogueFile := os.Getenv("FILTER_CATALOGUE_PATH")
+	if filterCatalogueFile == "" {
+		filterCatalogueFile = "/etc/discovery-service/mib2_filter_fields.yaml"
+	}
+	filterCat, filterCatErr := filter.LoadCatalogue(filterCatalogueFile)
+	if filterCatErr != nil {
+		slog.Info("filter: catalogue not loaded — filter validation disabled (engine still active)",
+			"path", filterCatalogueFile, "err", filterCatErr)
+		filterCat = filter.FilterCatalogue{}
+	} else {
+		slog.Info("filter: catalogue loaded", "path", filterCatalogueFile, "fields", len(filterCat.Fields))
+	}
+	filterEngine := filter.NewEngine(filterCat)
+	runExecutor.WithFilterEngine(filterEngine)
+
 	// Wire the registry-driven fingerprint matcher so new vendor product definitions
 	// uploaded via the product-definition-service are automatically recognised during
 	// OID classification — zero code changes required per new vendor.
@@ -142,7 +172,8 @@ func main() {
 
 	h := handler.New(svc, store, runStore).
 		WithHMACValidator(hmacValidator).
-		WithRunExecutor(runExecutor)
+		WithRunExecutor(runExecutor).
+		WithFilterCatalogue(filterCat)
 	schedHandler := handler.NewScheduleHandler(rediscoSched)
 
 	// Configure realtime device presence manager (WO-022).
@@ -301,6 +332,29 @@ type noopWebSocketUpgrader struct{}
 func (u *noopWebSocketUpgrader) Upgrade(w http.ResponseWriter, _ *http.Request) (realtime.WebSocketConn, error) {
 	http.Error(w, `{"reason":"WEBSOCKET_NOT_CONFIGURED"}`, http.StatusNotImplemented)
 	return nil, http.ErrNotSupported
+}
+
+// snmpWalkerBridge adapts *scanner.GoSNMPClient to satisfy adapter.SNMPWalker.
+// scanner.WalkEntry and adapter.WalkEntry are structurally identical but different
+// Go types, so explicit field copying is required (WO-026).
+type snmpWalkerBridge struct {
+	*scanner.GoSNMPClient
+}
+
+func (b *snmpWalkerBridge) WalkOID(ctx context.Context, host string, rootOID string) ([]adapter.WalkEntry, error) {
+	scanEntries, err := b.GoSNMPClient.WalkOID(ctx, host, rootOID)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]adapter.WalkEntry, len(scanEntries))
+	for i, e := range scanEntries {
+		out[i] = adapter.WalkEntry{
+			OID:   e.OID,
+			Bytes: e.Bytes,
+			Value: e.Value,
+		}
+	}
+	return out, nil
 }
 
 // realtimeHMACValidator validates X-Device-Token by looking up the per-device secret

@@ -26,6 +26,7 @@ import { mapGenericTypeToDeviceType, buildProvisionRequest } from '../../../api/
 import { listModels, listRolesForModel } from '../../../api/deviceTypeCombinations.api';
 import { listDescriptors } from '../../../api/uiBuilder.api';
 import { assessRadioFit, describeRadios, type TemplateRadios } from './radioFit';
+import { scoreTemplates, type ScoredTemplate, type ScoredTemplateDescriptor } from './templateScorer';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -307,6 +308,8 @@ export function ProvisionDeviceModal({
   // A template for two radios on a one-radio unit (or the reverse) is flagged, and the templates that fit are offered.
   const [templates, setTemplates] = useState<TemplateRadios[]>([]);
   const [templateOverrideId, setTemplateOverrideId] = useState('');
+  // WO-028: Scored templates for auto-selection and Recommended badge
+  const [scoredTemplates, setScoredTemplates] = useState<ScoredTemplate[]>([]);
   useEffect(() => {
     listDescriptors()
       .then((all) => setTemplates(all.filter((d) => d.status === 'published')))
@@ -317,6 +320,35 @@ export function ProvisionDeviceModal({
     () => assessRadioFit(result?.radioCount, result?.productDefinitionId, templates),
     [result, templates],
   );
+
+  // WO-028: Auto-score and auto-select the best-matching template when modal opens
+  useEffect(() => {
+    if (!result || !open) return;
+    const r = result as unknown as Record<string, unknown>;
+    const mib2Capable = Boolean(r.mib2Capable);
+
+    // WO-049: Skip scoring when mib2Capable is false — show all descriptors without scores
+    if (!mib2Capable || templates.length === 0) {
+      setScoredTemplates([]);
+      return;
+    }
+
+    const mib2 = r.mib2 as { sysObjectID?: string; sysDescr?: string; deviceProfile?: string; mibModules?: string[] } | undefined;
+    const deviceContext = {
+      sysObjectID:   mib2?.sysObjectID   ?? result.sysObjectID,
+      sysDescr:      mib2?.sysDescr      ?? result.sysDescr,
+      deviceProfile: mib2?.deviceProfile,
+      mibModules:    mib2?.mibModules    ?? [],
+    };
+
+    const scored = scoreTemplates(deviceContext, templates as unknown as ScoredTemplateDescriptor[]);
+    setScoredTemplates(scored);
+
+    // Auto-select the highest-scoring descriptor if it has a meaningful score
+    if (scored.length > 0 && scored[0].totalScore >= 30) {
+      setTemplateOverrideId(scored[0].descriptorId);
+    }
+  }, [result, open, templates]);
 
   // The Custom UI Builder v2 template this device will be provisioned with: the one picked above, else the one chosen at discovery
   const chosenTemplateId = (radioFit.status === 'mismatch' && templateOverrideId) ? templateOverrideId : (result?.productDefinitionId ?? '');
@@ -462,6 +494,50 @@ export function ProvisionDeviceModal({
 
       /* ── Form state ────────────────────────────────────────────────────── */
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+
+        {/* WO-049: No templates available empty state */}
+        {templates.length === 0 && (
+          <div style={{ padding: '12px 14px', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 8, fontSize: 12, color: 'var(--vf-text-muted)' }}>
+            📋 No templates available. Please create a MIB Screen Builder template first.
+          </div>
+        )}
+
+        {/* WO-028: Template recommendation panel */}
+        {templates.length > 0 && scoredTemplates.length > 0 && (
+          <div style={{ background: 'var(--vf-surface-raised)', border: '1px solid var(--vf-border-subtle)', borderRadius: 8, padding: '12px 14px' }}>
+            <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--vf-text-muted)', marginBottom: 8 }}>
+              Template Recommendations (AI-scored)
+            </div>
+            {/* No strong match warning */}
+            {scoredTemplates[0]?.totalScore < 30 && (
+              <div style={{ marginBottom: 8, padding: '6px 10px', background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 6, fontSize: 11, color: '#f59e0b' }}>
+                ⚠ No strong template match found. Consider reviewing templates manually.
+              </div>
+            )}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              {scoredTemplates.slice(0, 5).map((st) => {
+                const tpl = templates.find((t) => t.descriptorId === st.descriptorId);
+                if (!tpl) return null;
+                const isSelected = templateOverrideId === st.descriptorId;
+                const pct = Math.round(st.totalScore);
+                const isRecommended = st.descriptorId === scoredTemplates[0]?.descriptorId && st.totalScore >= 30;
+                return (
+                  <div key={st.descriptorId}
+                    onClick={() => setTemplateOverrideId(st.descriptorId)}
+                    style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 6, cursor: 'pointer', border: `1px solid ${isSelected ? 'var(--vf-accent)' : 'var(--vf-border-subtle)'}`, background: isSelected ? 'rgba(99,102,241,0.08)' : 'transparent' }}>
+                    <span style={{ flex: 1, fontSize: 12, color: 'var(--vf-text-primary)', fontWeight: isSelected ? 600 : 400 }}>{tpl.screenName}</span>
+                    {isRecommended && (
+                      <span style={{ fontSize: 9, fontWeight: 700, background: 'rgba(34,197,94,0.15)', color: '#22c55e', borderRadius: 4, padding: '1px 6px', flexShrink: 0 }}>
+                        Recommended
+                      </span>
+                    )}
+                    <span style={{ fontSize: 11, color: 'var(--vf-text-muted)', flexShrink: 0, fontFamily: 'var(--vf-font-mono)' }}>{pct}%</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* ── Template does not match the device's radio count ───────────── */}
         {radioFit.status === 'mismatch' && radioFit.templateRadios && (

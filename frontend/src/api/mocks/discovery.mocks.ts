@@ -98,6 +98,24 @@ export const mockResultCiscoSwitch: DiscoveryResult = {
   correlationId:        'corr-001',
   // MAC address collected via IF-MIB ifPhysAddress walk (simulated by test/snmpsim/agent.py)
   macAddress:           '00:1a:2b:3c:4d:5e',
+  // WO-014: MIB-II structured data
+  protocol:    'snmp',
+  mib2Capable: true,
+  mib2: {
+    sysDescr:       'Cisco IOS Software, Catalyst 2960 Software',
+    sysObjectID:    '.1.3.6.1.4.1.9.1.516',
+    sysName:        'core-sw-01',
+    sysLocation:    'DC1 Rack A12',
+    sysContact:     'netops@airtel.in',
+    ifCount:        4,
+    ifDescriptions: ['GigabitEthernet0/1', 'GigabitEthernet0/2', 'GigabitEthernet0/3', 'GigabitEthernet0/4'],
+  },
+  deviceInfo: {
+    vendor:      'Cisco',
+    model:       'Catalyst 2960',
+    deviceType:  '',
+    description: 'Cisco IOS Software, Catalyst 2960 Software',
+  },
 };
 
 /** A Juniper router classified via OID. */
@@ -112,6 +130,46 @@ export const mockResultJuniperRouter: DiscoveryResult = {
   sysDescr:             'Juniper Networks, Inc. mx480 internet router',
   classificationStatus: 'RECOGNISED',
   correlationId:        'corr-002',
+  // WO-014: MIB-II structured data for Juniper router
+  protocol:    'snmp',
+  mib2Capable: true,
+  mib2: {
+    sysDescr:       'Juniper Networks, Inc. mx480 internet router',
+    sysObjectID:    '.1.3.6.1.4.1.2636.1.1.1.2.39',
+    sysName:        'core-rtr-01',
+    sysLocation:    'DC1 Rack B02',
+    sysContact:     'netops@airtel.in',
+    ifCount:        2,
+    ifDescriptions: ['em0', 'lo0'],
+  },
+  deviceInfo: {
+    vendor:      'Juniper',
+    model:       'MX480',
+    deviceType:  '',
+    description: 'Juniper Networks, Inc. mx480 internet router',
+  },
+};
+
+/** A host that responded to ICMP but MIB-II OIDs did not respond (mib2Capable: false). */
+export const mockResultMib2NotCapable: DiscoveryResult = {
+  ip:                   '192.168.1.50',
+  icmpStatus:           'reachable',
+  snmpStatus:           'success',
+  classificationStatus: 'DEFERRED_UNSUPPORTED',
+  deferReason:          'OID_NOT_IN_RELEASE_SCOPE',
+  correlationId:        'corr-002b',
+  // WO-014: device did not respond on MIB-II OIDs
+  protocol:    'snmp',
+  mib2Capable: false,
+  mib2: {
+    sysDescr:       '',
+    sysObjectID:    '',
+    sysName:        '',
+    sysLocation:    '',
+    sysContact:     '',
+    ifCount:        0,
+    ifDescriptions: [],
+  },
 };
 
 /** A host that responded to ICMP but failed SNMP authentication. */

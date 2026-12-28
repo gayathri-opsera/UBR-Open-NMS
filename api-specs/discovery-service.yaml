@@ -446,12 +446,27 @@ components:
         managementPorts: { type: array, items: { type: integer }, example: [22, 161] }
         tags:            { type: array, items: { type: string }, example: ["production", "core"] }
 
+    DiscoveryFilter:
+      description: A single post-walk filter criterion applied during discovery (WO-029 / REQ-02)
+      type: object
+      required: [field, operator, value]
+      properties:
+        field:    { type: string, example: "sys_descr",  description: "Filter field key (must match mib2_filter_fields.yaml)" }
+        operator: { type: string, example: "contains",   description: "Operator valid for the field's value_type" }
+        value:    { type: string, example: "v8.7",       description: "Filter value as string; integers are compared numerically" }
+
     DiscoveryRunRequest:
       description: Request payload for creating a discovery run
       type: object
       required: [scope]
       properties:
         scope: { type: array, items: { $ref: '#/components/schemas/ScopeEntry' }, minItems: 1 }
+        filters:
+          type: array
+          items: { $ref: '#/components/schemas/DiscoveryFilter' }
+          description: >
+            Optional post-walk filter criteria (WO-029). Filters are AND-chained — a device
+            must pass ALL filters to be included in results. Empty array = no additional filters.
 
     DiscoveryRunResponse:
       description: Successful discovery run creation response

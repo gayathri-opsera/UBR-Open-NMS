@@ -47,9 +47,14 @@ public class KpiController {
             @RequestParam List<String> metrics,
             @RequestParam(defaultValue = "15MIN") String granularity,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to) {
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
+            // WO-035: optional tag filters in "category:value" format, e.g. ["type:BTS","circle:Delhi"]
+            @RequestParam(required = false) List<String> tagFilters) {
         Instant start = from != null ? from : Instant.now().minus(24, ChronoUnit.HOURS);
         Instant end = to != null ? to : Instant.now();
+        if (tagFilters != null && !tagFilters.isEmpty()) {
+            return ResponseEntity.ok(queryService.queryDeviceWithTagFilters(deviceId, granularity, start, end, metrics, tagFilters));
+        }
         return ResponseEntity.ok(queryService.queryDevice(deviceId, granularity, start, end, metrics));
     }
 

@@ -1,4 +1,4 @@
-import type { DiscoveryResult } from '../../../api/discovery.api';
+import type { DiscoveryResult, DiscoveryFilter } from '../../../api/discovery.api';
 
 /** Active column filters for discovery results (WO-029). */
 export interface DiscoveryResultFilters {

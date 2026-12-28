@@ -32,6 +32,8 @@ import java.util.List;
 // The sparse flag means documents that omit either field (e.g. manual admin entries) are
 // excluded from the uniqueness check, preserving backward compatibility.
 @CompoundIndex(name = "idx_ip_hostname_unique", def = "{'ipAddress': 1, 'hostname': 1}", unique = true, sparse = true)
+// WO-037: Compound index for tag-based queries (category + value lookup)
+@CompoundIndex(name = "tags_category_value", def = "{'tags.key': 1, 'tags.value': 1}")
 public class Device {
 
     // ── Authority / paradigm enums (WO-002) ──────────────────────────────────
@@ -313,6 +315,16 @@ public class Device {
      * Used by operators to detect stale identities after registry updates.
      */
     private Instant lastFrameworkSeenAt;
+
+    // ── WO-018: Tagging completeness flag ────────────────────────────────────
+
+    /**
+     * True when the device has no location tag (city, circle, site, state, or country).
+     * Automatically recalculated on createDevice and updateTags.
+     * Operators can filter untagged devices via GET /api/v1/devices?taggingIncomplete=true.
+     */
+    @Indexed
+    private boolean taggingIncomplete = true;
 
     @CreatedDate
     private Instant createdAt;

@@ -975,6 +975,8 @@ func (s *DiscoveryService) CreateDiscoveryRun(req *model.DiscoveryRunRequest, cr
 		// WO-008: multi-mode probe metadata.
 		TriggerMode:   triggerMode,
 		CorrelationID: corrID,
+		// WO-048: persist post-walk filter criteria alongside the run record.
+		Filters: req.Filters,
 	}
 
 	// Persist run

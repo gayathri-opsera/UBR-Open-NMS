@@ -69,6 +69,22 @@ public class InventoryService {
     private static final Pattern OID_PATTERN = Pattern.compile("^[0-9]+(\\.[0-9]+)*$");
     private static final int OID_MAX_LEN = 128;
 
+    // ── WO-018: Tagging completeness ──────────────────────────────────────────
+
+    /**
+     * Tag keys that count as location tags for taggingIncomplete calculation.
+     * A device is considered "tagged" when it has at least one tag with one of these keys.
+     */
+    private static final Set<String> LOCATION_TAG_KEYS = Set.of("city", "circle", "site", "state", "country");
+
+    /**
+     * Returns true when the device has at least one tag whose key is in LOCATION_TAG_KEYS.
+     */
+    private boolean hasLocationTag(List<DeviceTag> tags) {
+        if (tags == null) return false;
+        return tags.stream().anyMatch(t -> t.getKey() != null && LOCATION_TAG_KEYS.contains(t.getKey()));
+    }
+
     /**
      * UBR call-home is authoritative for these fields.
      * Generic discovery must NOT overwrite them (WO-002).
@@ -86,6 +102,8 @@ public class InventoryService {
             device.setLocation(new double[]{device.getLongitude(), device.getLatitude()});
         }
         if (device.getSchemaVersion() == null) device.setSchemaVersion("1.0");
+        // WO-018: initialise taggingIncomplete based on whether a location tag is present.
+        device.setTaggingIncomplete(!hasLocationTag(device.getTags()));
         Device saved = deviceRepo.save(device);
         publishInventorySync(saved);
         return saved;
@@ -126,6 +144,18 @@ public class InventoryService {
      */
     public PagedResponse<Device> listDevices(
             String deviceType, String status, String sysObjectID, String genericDeviceType, int page, int limit) {
+        return listDevices(deviceType, status, sysObjectID, genericDeviceType, null, page, limit);
+    }
+
+    /**
+     * Lists devices with an additional optional {@code taggingIncomplete} filter (WO-018).
+     * When {@code taggingIncomplete} is non-null, only devices matching that flag value are returned.
+     *
+     * @throws IllegalArgumentException if page is negative or limit is out of 1–500 range
+     */
+    public PagedResponse<Device> listDevices(
+            String deviceType, String status, String sysObjectID, String genericDeviceType,
+            Boolean taggingIncomplete, int page, int limit) {
         // Validate and normalise pagination parameters.
         if (page < 0) {
             throw new IllegalArgumentException("page must be >= 0, got: " + page);
@@ -147,6 +177,10 @@ public class InventoryService {
         }
         if (genericDeviceType != null && !genericDeviceType.isBlank()) {
             predicates.add(Criteria.where("genericDeviceType").regex("^" + genericDeviceType.trim() + "$", "i"));
+        }
+        // WO-018: filter by taggingIncomplete flag when explicitly requested.
+        if (taggingIncomplete != null) {
+            predicates.add(Criteria.where("taggingIncomplete").is(taggingIncomplete));
         }
 
         Query query = new Query();
@@ -274,11 +308,55 @@ public class InventoryService {
 
     // ---- Metadata tagging (NMS-IV-06) ----
 
+    /**
+     * Replaces the full tag list for a device.
+     *
+     * <p>WO-018: Recalculates {@code taggingIncomplete} after the update and publishes
+     * a {@code TAGGING_STATUS_CHANGED} Kafka event when the flag transitions between
+     * true and false. This allows downstream consumers (dashboards, alerting) to react
+     * without polling.
+     */
     public Device updateTags(String id, List<DeviceTag> tags) {
         Device device = deviceRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Device not found: " + id));
+
+        boolean previouslyIncomplete = device.isTaggingIncomplete();
         device.setTags(tags);
-        return deviceRepo.save(device);
+
+        // WO-018: recalculate taggingIncomplete flag based on the new tag set.
+        boolean nowIncomplete = !hasLocationTag(tags);
+        device.setTaggingIncomplete(nowIncomplete);
+
+        Device saved = deviceRepo.save(device);
+        publishInventorySync(saved);
+
+        // WO-018: emit TAGGING_STATUS_CHANGED when the flag transitions.
+        if (previouslyIncomplete != nowIncomplete) {
+            publishTaggingStatusChanged(saved);
+        }
+
+        return saved;
+    }
+
+    /**
+     * Publishes a TAGGING_STATUS_CHANGED event to the inventory-sync topic (WO-018).
+     * Downstream consumers can use this to update dashboards or trigger workflows.
+     */
+    private void publishTaggingStatusChanged(Device device) {
+        try {
+            Map<String, Object> event = new java.util.LinkedHashMap<>();
+            event.put("eventType",         "TAGGING_STATUS_CHANGED");
+            event.put("deviceId",          device.getId() != null ? device.getId() : "");
+            event.put("serialNumber",      device.getSerialNumber() != null ? device.getSerialNumber() : "");
+            event.put("taggingIncomplete", device.isTaggingIncomplete());
+            event.put("timestamp",         Instant.now().toString());
+            String json = objectMapper.writeValueAsString(event);
+            kafkaTemplate.send(inventorySyncTopic, device.getSerialNumber(), json);
+            log.info("Published TAGGING_STATUS_CHANGED for serial=[redacted] taggingIncomplete={}",
+                device.isTaggingIncomplete());
+        } catch (Exception e) {
+            log.warn("Failed to publish TAGGING_STATUS_CHANGED event — continuing", e);
+        }
     }
 
     // ---- Birth certificate (NMS-IV-05) ----

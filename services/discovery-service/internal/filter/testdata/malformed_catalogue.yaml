@@ -1,0 +1,8 @@
+# malformed_catalogue.yaml — test fixture for error-path testing (WO-015)
+# This file contains invalid YAML syntax to verify LoadCatalogue returns a wrapped error.
+filter_fields:
+  - field_key: broken
+    operators: [
+      unclosed bracket
+    display_name: missing comma and quote
+  : invalid key structure

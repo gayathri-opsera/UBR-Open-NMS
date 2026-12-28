@@ -7,6 +7,10 @@ spring:
   data:
     mongodb:
       uri: ${MONGO_URI:mongodb://localhost:27017/ubrnms_inventory}
+    # WO-037: Redis tag-to-deviceId cache
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   kafka:
     bootstrap-servers: ${KAFKA_BROKERS:localhost:9092}
     consumer:
@@ -42,6 +46,12 @@ inventory:
     max-rows: ${INVENTORY_EXPORT_MAX_ROWS:10000}
   search:
     default-radius-km: ${INVENTORY_SEARCH_DEFAULT_RADIUS_KM:1.0}
+
+# WO-030: GPS reverse-geocoding tag suggestion
+gps:
+  geocoding:
+    enabled: ${GPS_GEOCODING_ENABLED:false}
+    provider: nominatim
 
 logging:
   level:

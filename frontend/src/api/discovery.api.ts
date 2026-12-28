@@ -110,6 +110,16 @@ export interface SnmpDiscoveryRunRequest {
   // Hostname/host:port targets → SNMP-only; IP/CIDR targets → full ICMP sweep.
 }
 
+/**
+ * WO-029: Dynamic column filter for a discovery run.
+ * Allows filtering discovered hosts before or during the scan.
+ */
+export interface DiscoveryFilter {
+  field: string;
+  operator: string;
+  value: string;
+}
+
 /** Backward-compatible alias for the basic scope-only request (WO-011). */
 export interface DiscoveryRunRequest {
   scope: ScopeEntry[];
@@ -118,6 +128,8 @@ export interface DiscoveryRunRequest {
    * Defaults to MANUAL on the backend when absent.
    */
   triggerMode?:   TriggerMode;
+  /** WO-029: Optional dynamic column filters to apply during discovery. */
+  filters?: DiscoveryFilter[];
   /** WO-008: Caller-supplied correlation ID for end-to-end tracing. */
   correlationId?: string;
 }
@@ -157,6 +169,43 @@ export type SnmpStatus = 'success' | 'auth_failed' | 'timeout' | 'not_attempted'
 
 /** OID-based or sysDescr-based device classification outcome. */
 export type ClassificationStatus = 'RECOGNISED' | 'DEFERRED_UNSUPPORTED' | 'CLASSIFICATION_ERROR';
+
+// ── WO-014: MIB-II types aligned with Go model.Mib2Data / DeviceInfoNormalized ───
+
+/**
+ * WO-014: MIB-II system group and ifTable data retrieved during SNMP discovery.
+ * Mirrors model.Mib2Data in the discovery-service Go backend.
+ */
+export interface Mib2Data {
+  sysDescr: string;
+  sysObjectID: string;
+  sysName: string;
+  sysLocation: string;
+  sysContact: string;
+  /** Number of interfaces returned by the ifDescr walk (bounded at 256). */
+  ifCount: number;
+  /** Interface description strings from the ifDescr walk. Empty array when device has no interfaces or walk was skipped. */
+  ifDescriptions: string[];
+}
+
+/**
+ * WO-014: Protocol-agnostic device identity extracted from MIB-II or other discovery data.
+ * Mirrors model.DeviceInfoNormalized in the Go backend.
+ */
+export interface DeviceInfoNormalized {
+  vendor: string;
+  model: string;
+  /** Device type inferred from sysDescr/sysObjectID (e.g. 'BTS', 'CPE'). */
+  deviceType: string;
+  /** Raw description string used as the source for inference. */
+  description: string;
+}
+
+/**
+ * WO-014: Discovery protocol used to collect device identity data.
+ * Mirrors model.DiscoveryProtocol in the Go backend.
+ */
+export type DiscoveryProtocol = 'snmp' | 'rest_api' | 'netconf' | 'tr069' | 'unknown';
 
 /**
  * Per-host result within a discovery run.
@@ -262,6 +311,30 @@ export interface DiscoveryResult {
    * Never contains credential material.
    */
   guidedFailure?: GuidedFailure;
+
+  // ── WO-014: MIB-II structured data and protocol identification ─────────────
+  /**
+   * Structured MIB-II data returned by the discovery adapter (WO-013/WO-014).
+   * Optional for backward compatibility with API responses that predate WO-013.
+   */
+  mib2?: Mib2Data;
+  /**
+   * True when the device responded to at least sysDescr or sysObjectID.
+   * False when the device is reachable via ICMP but did not respond on MIB-II OIDs.
+   * Undefined on legacy API responses.
+   */
+  mib2Capable?: boolean;
+  /**
+   * Discovery protocol used to collect identity data for this host.
+   * 'snmp' for all current discoveries; future adapters will set other values.
+   * Undefined on legacy API responses.
+   */
+  protocol?: DiscoveryProtocol;
+  /**
+   * Normalized device identity extracted from MIB-II fields by the SnmpAdapter.
+   * Undefined on legacy API responses or when mib2Capable is false.
+   */
+  deviceInfo?: DeviceInfoNormalized;
 
   /**
    * True when this device exists in inventory with isDeprovisioned=true (soft-deleted).
@@ -698,6 +771,8 @@ export interface ProvisionHostRequest {
   locationSource?: string;
   /** Provision with this template (published screen id) instead of the one chosen at discovery. */
   templateOverrideId?: string;
+  /** WO-016: Product definition ID to associate with this device on provisioning. */
+  productDefinitionId?: string;
 }
 
 /** Per-host result returned by the provision endpoint. */
@@ -748,6 +823,8 @@ export function buildProvisionRequest(
     latitude?: number;
     longitude?: number;
     templateOverrideId?: string;
+    /** WO-016: Product definition ID to associate with this device. */
+    productDefinitionId?: string;
   },
 ): ProvisionHostRequest {
   return {
@@ -764,6 +841,7 @@ export function buildProvisionRequest(
     longitude:    overrides.longitude,
     // Keep provenance only when the submitted value is still the device-reported one.
     ...(overrides.templateOverrideId ? { templateOverrideId: overrides.templateOverrideId } : {}),
+    ...(overrides.productDefinitionId ? { productDefinitionId: overrides.productDefinitionId } : {}),
     deviceRoleSource: overrides.deviceType === result.deviceRole ? result.deviceRoleSource : undefined,
     // A position the admin typed or picked is recorded as 'manual'; the device's own GPS replaces it
     // as soon as the device publishes one.

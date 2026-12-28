@@ -789,7 +789,16 @@ export default function V2DevicesPage() {
     setShowGpsSearch(false);
   };
 
-  const tableData = filter.firmware ? devices.filter((d) => d.firmwareVersion === filter.firmware) : devices;
+  // WO-032: Show incomplete tagging only filter
+  const [showIncompleteTagging, setShowIncompleteTagging] = useState(false);
+
+  const tableData = (() => {
+    let data = filter.firmware ? devices.filter((d) => d.firmwareVersion === filter.firmware) : devices;
+    if (showIncompleteTagging) {
+      data = data.filter((d) => Boolean((d as unknown as Record<string, unknown>).taggingIncomplete));
+    }
+    return data;
+  })();
 
   return (
     <div className="vf-page">
@@ -861,7 +870,17 @@ export default function V2DevicesPage() {
           style={{ width: 140 }}
         />
         <Select options={STATUS_OPTIONS} value={filter.status ?? ''} onChange={(e) => setFilter((f) => ({ ...f, status: (e.target.value as DeviceStatus) || undefined }))} style={{ width: 160 }} />
-        <Button variant="ghost" size="sm" onClick={() => { setFilter({}); setSearch(''); }}>Clear</Button>
+        {/* WO-032: Tagging incomplete filter */}
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer', color: showIncompleteTagging ? '#f59e0b' : 'var(--vf-text-secondary)', userSelect: 'none', whiteSpace: 'nowrap' }}>
+          <input
+            type="checkbox"
+            checked={showIncompleteTagging}
+            onChange={(e) => setShowIncompleteTagging(e.target.checked)}
+            style={{ accentColor: '#f59e0b' }}
+          />
+          Show incomplete tagging only
+        </label>
+        <Button variant="ghost" size="sm" onClick={() => { setFilter({}); setSearch(''); setShowIncompleteTagging(false); }}>Clear</Button>
       </div>
 
       {/* Drilldown banner */}

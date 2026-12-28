@@ -8,8 +8,10 @@ import {
   fetchRedundancyStatus, forceSyncRedundancy, triggerManualSwitchover,
   getSsoConfig, updateSsoConfig,
   fetchKpiSettings, updateKpiSettings,
+  fetchAiSettings, updateAiSettings,
+  fetchPlatformSettings, updatePlatformSettings,
 } from '../../api/admin.api';
-import type { TenantSsoConfig, KpiSettingsDto } from '../../api/admin.api';
+import type { TenantSsoConfig, KpiSettingsDto, AiSettingsDto, PlatformSettings } from '../../api/admin.api';
 import type {
   NmsUser, UserRole, UserSession, SystemHealth, ServiceStatus,
   AuditEntry, BackupRecord, NorthboundConfig, RedundancyStatus, RedundancySite,
@@ -89,7 +91,9 @@ import { logger } from '../utils/logger';
 
 // WO-003: added 'product-definitions' tab for Admin/SuperAdmin roles
 // WO-007: added 'kpi-settings' tab for admin-only KPI platform configuration
-type AdminTab = 'users' | 'sessions' | 'health' | 'hierarchy' | 'audit' | 'backup' | 'northbound' | 'redundancy' | 'security' | 'product-definitions' | 'kpi-settings';
+// WO-024: added 'ai-settings' tab for AI engine configuration
+// WO-025: added 'platform-settings' tab for platform-wide settings
+type AdminTab = 'users' | 'sessions' | 'health' | 'hierarchy' | 'audit' | 'backup' | 'northbound' | 'redundancy' | 'security' | 'product-definitions' | 'kpi-settings' | 'ai-settings' | 'platform-settings';
 
 const ROLE_OPTIONS = [
   { value: 'admin',            label: 'Admin' },
@@ -124,7 +128,8 @@ function getVisibleTabs(role: string | undefined): AdminTab[] {
     return ['sessions', 'health', 'hierarchy', 'audit', 'northbound', 'redundancy'];
   }
   // WO-007: kpi-settings tab is admin-only
-  return ['users', 'sessions', 'health', 'hierarchy', 'audit', 'backup', 'northbound', 'redundancy', 'security', 'product-definitions', 'kpi-settings'];
+  // WO-024/025: ai-settings and platform-settings are admin-only
+  return ['users', 'sessions', 'health', 'hierarchy', 'audit', 'backup', 'northbound', 'redundancy', 'security', 'product-definitions', 'kpi-settings', 'ai-settings', 'platform-settings'];
 }
 
 interface UserFormState {
@@ -1439,6 +1444,228 @@ function KpiSettingsTab() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
+// WO-024: AI Settings Tab
+// SECURITY: apiKeyRef is a vault reference — NEVER log or display the actual key.
+// ═══════════════════════════════════════════════════════════════════════════════
+const LLM_PROVIDER_OPTIONS = [
+  { value: 'openai',       label: 'OpenAI' },
+  { value: 'azure_openai', label: 'Azure OpenAI' },
+  { value: 'anthropic',    label: 'Anthropic' },
+];
+const HEALING_MODE_OPTIONS = [
+  { value: 'suggest',      label: 'Suggest Only' },
+  { value: 'auto_execute', label: 'Auto-Execute' },
+];
+
+function AiSettingsTab() {
+  const { addToast } = useToast();
+  const [settings, setSettings] = useState<AiSettingsDto | null>(null);
+  const [draft, setDraft]       = useState<Partial<AiSettingsDto>>({});
+  const [loading, setLoading]   = useState(true);
+  const [saving, setSaving]     = useState(false);
+
+  useEffect(() => {
+    fetchAiSettings()
+      .then((s) => { setSettings(s); setDraft(s); })
+      .catch(() => {
+        // Set sensible defaults if endpoint not yet wired
+        const defaults: AiSettingsDto = {
+          llmProvider: 'openai', apiKeyRef: '', modelName: 'gpt-4o',
+          maxTokens: 2048, temperatureSetting: 0.7,
+          insightCadenceMinutes: 60, selfHealingEnabled: false, selfHealingMode: 'suggest',
+          isDefault: true,
+        };
+        setSettings(defaults); setDraft(defaults);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const saved = await updateAiSettings(draft);
+      setSettings(saved); setDraft(saved);
+      addToast('AI settings saved', 'success');
+    } catch { addToast('Failed to save AI settings', 'error'); }
+    finally { setSaving(false); }
+  };
+
+  if (loading) return <LoadingState label="Loading AI settings…" />;
+
+  const sectionStyle: React.CSSProperties = { background: 'var(--vf-surface)', border: '1px solid var(--vf-border-subtle)', borderRadius: 10, padding: '18px 20px', marginBottom: 16 };
+  const inputStyle: React.CSSProperties = { width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid var(--vf-border-subtle)', background: 'var(--vf-surface)', color: 'var(--vf-text-primary)', fontSize: 13 };
+  const gridStyle: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14, marginTop: 12 };
+
+  return (
+    <>
+      <div style={{ marginBottom: 20 }}>
+        <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>AI Engine Settings</h2>
+        <p style={{ fontSize: 13, color: 'var(--vf-text-muted)', marginTop: 6 }}>
+          Configure the AI/LLM provider used for network insights and self-healing actions.
+          API keys are stored in a vault — only the reference key is shown here.
+        </p>
+      </div>
+
+      {settings?.isDefault && (
+        <div style={{ padding: '10px 14px', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 8, marginBottom: 16, fontSize: 12, color: 'var(--vf-text-muted)' }}>
+          No custom AI settings saved yet — showing platform defaults.
+        </div>
+      )}
+
+      {/* LLM Provider */}
+      <div style={sectionStyle}>
+        <SectionLabel>LLM Provider</SectionLabel>
+        <div style={gridStyle}>
+          <div>
+            <SectionLabel>Provider</SectionLabel>
+            <select value={draft.llmProvider ?? 'openai'} onChange={(e) => setDraft((d) => ({ ...d, llmProvider: e.target.value as AiSettingsDto['llmProvider'] }))} style={inputStyle}>
+              {LLM_PROVIDER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <SectionLabel>Vault Reference Key</SectionLabel>
+            <FieldInput value={draft.apiKeyRef ?? ''} onChange={(v) => setDraft((d) => ({ ...d, apiKeyRef: v }))} placeholder="vault:secret/ai/openai-key" type="password" />
+            <div style={{ fontSize: 10, color: 'var(--vf-text-muted)', marginTop: 3 }}>Enter the vault path, not the actual API key.</div>
+          </div>
+          <div>
+            <SectionLabel>Model Name</SectionLabel>
+            <FieldInput value={draft.modelName ?? ''} onChange={(v) => setDraft((d) => ({ ...d, modelName: v }))} placeholder="gpt-4o" />
+          </div>
+        </div>
+      </div>
+
+      {/* Inference parameters */}
+      <div style={sectionStyle}>
+        <SectionLabel>Inference Parameters</SectionLabel>
+        <div style={gridStyle}>
+          <div>
+            <SectionLabel>Max Tokens</SectionLabel>
+            <FieldInput value={draft.maxTokens ?? 2048} type="number" onChange={(v) => setDraft((d) => ({ ...d, maxTokens: Number(v) }))} placeholder="2048" />
+          </div>
+          <div>
+            <SectionLabel>Temperature (0–2)</SectionLabel>
+            <FieldInput value={draft.temperatureSetting ?? 0.7} type="number" onChange={(v) => setDraft((d) => ({ ...d, temperatureSetting: Number(v) }))} placeholder="0.7" />
+          </div>
+          <div>
+            <SectionLabel>Insight Cadence (minutes)</SectionLabel>
+            <FieldInput value={draft.insightCadenceMinutes ?? 60} type="number" onChange={(v) => setDraft((d) => ({ ...d, insightCadenceMinutes: Number(v) }))} placeholder="60" />
+          </div>
+        </div>
+      </div>
+
+      {/* Self-Healing */}
+      <div style={sectionStyle}>
+        <SectionLabel>Self-Healing</SectionLabel>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 10 }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, cursor: 'pointer' }}>
+            <input type="checkbox" checked={draft.selfHealingEnabled ?? false} onChange={(e) => setDraft((d) => ({ ...d, selfHealingEnabled: e.target.checked }))} />
+            Enable Self-Healing
+          </label>
+          {draft.selfHealingEnabled && (
+            <div style={{ maxWidth: 260 }}>
+              <SectionLabel>Self-Healing Mode</SectionLabel>
+              <select value={draft.selfHealingMode ?? 'suggest'} onChange={(e) => setDraft((d) => ({ ...d, selfHealingMode: e.target.value as AiSettingsDto['selfHealingMode'] }))} style={inputStyle}>
+                {HEALING_MODE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+        <Button variant="ghost" size="sm" onClick={() => setDraft(settings ?? {})}>Reset</Button>
+        <Button variant="primary" size="sm" onClick={handleSave} loading={saving}>Save AI Settings</Button>
+      </div>
+    </>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// WO-025: Platform Settings Tab
+// ═══════════════════════════════════════════════════════════════════════════════
+function PlatformSettingsTab() {
+  const { addToast } = useToast();
+  const [settings, setSettings] = useState<PlatformSettings | null>(null);
+  const [draft, setDraft]       = useState<Partial<PlatformSettings>>({});
+  const [loading, setLoading]   = useState(true);
+  const [saving, setSaving]     = useState(false);
+
+  useEffect(() => {
+    fetchPlatformSettings()
+      .then((s) => { setSettings(s); setDraft(s); })
+      .catch(() => {
+        const defaults: PlatformSettings = { location_tag_enforcement: 'warning', kpi_max_per_device: 5 };
+        setSettings(defaults); setDraft(defaults);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const saved = await updatePlatformSettings(draft);
+      setSettings(saved); setDraft(saved);
+      addToast('Platform settings saved', 'success');
+    } catch { addToast('Failed to save platform settings', 'error'); }
+    finally { setSaving(false); }
+  };
+
+  if (loading) return <LoadingState label="Loading platform settings…" />;
+
+  const inputStyle: React.CSSProperties = { width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid var(--vf-border-subtle)', background: 'var(--vf-surface)', color: 'var(--vf-text-primary)', fontSize: 13 };
+
+  return (
+    <>
+      <div style={{ marginBottom: 20 }}>
+        <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>Platform Settings</h2>
+        <p style={{ fontSize: 13, color: 'var(--vf-text-muted)', marginTop: 6 }}>
+          Controls platform-wide device tagging enforcement and KPI display limits.
+        </p>
+      </div>
+
+      <div style={{ background: 'var(--vf-surface)', border: '1px solid var(--vf-border-subtle)', borderRadius: 10, padding: '18px 20px', marginBottom: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
+          {/* location_tag_enforcement — WO-033 */}
+          <div>
+            <SectionLabel>Location Tag Enforcement</SectionLabel>
+            <select
+              value={draft.location_tag_enforcement ?? 'warning'}
+              onChange={(e) => setDraft((d) => ({ ...d, location_tag_enforcement: e.target.value as PlatformSettings['location_tag_enforcement'] }))}
+              style={inputStyle}
+            >
+              <option value="warning">Warning — missing tags show a warning banner</option>
+              <option value="block">Block — missing tags prevent device creation</option>
+            </select>
+            <div style={{ fontSize: 11, color: 'var(--vf-text-muted)', marginTop: 4 }}>
+              Controls how the system handles devices with incomplete location tags (city, circle, site, state, country).
+            </div>
+          </div>
+
+          {/* kpi_max_per_device */}
+          <div>
+            <SectionLabel>Max KPI Metrics per Device (1–11)</SectionLabel>
+            <input
+              type="number" min={1} max={11} step={1}
+              value={draft.kpi_max_per_device ?? 5}
+              onChange={(e) => setDraft((d) => ({ ...d, kpi_max_per_device: Number(e.target.value) }))}
+              style={{ ...inputStyle, width: 100 }}
+            />
+            <div style={{ fontSize: 11, color: 'var(--vf-text-muted)', marginTop: 4 }}>
+              Maximum number of KPI metrics a user can pin per device.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+        <Button variant="ghost" size="sm" onClick={() => setDraft(settings ?? {})}>Reset</Button>
+        <Button variant="primary" size="sm" onClick={handleSave} loading={saving}>Save Platform Settings</Button>
+      </div>
+    </>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
 // Main Admin Page
 // ═══════════════════════════════════════════════════════════════════════════════
 // WO-014 AC#6: banner shown to admin users who have not yet completed MFA enrollment
@@ -1510,6 +1737,10 @@ export default function V2AdminPage() {
     'product-definitions': 'Product Definitions',
     // WO-007: KPI platform settings (admin only)
     'kpi-settings': 'KPI Settings',
+    // WO-024: AI Settings tab
+    'ai-settings': 'AI Settings',
+    // WO-025: Platform Settings tab
+    'platform-settings': 'Platform Settings',
   };
 
   return (
@@ -1541,6 +1772,10 @@ export default function V2AdminPage() {
       {tab === 'product-definitions' && visibleTabs.includes('product-definitions') && <ProductDefinitionAdminPage />}
       {/* WO-007: KPI platform settings — admin only */}
       {tab === 'kpi-settings' && visibleTabs.includes('kpi-settings') && <KpiSettingsTab />}
+      {/* WO-024: AI Settings — admin only */}
+      {tab === 'ai-settings' && visibleTabs.includes('ai-settings') && <AiSettingsTab />}
+      {/* WO-025: Platform Settings — admin only */}
+      {tab === 'platform-settings' && visibleTabs.includes('platform-settings') && <PlatformSettingsTab />}
     </div>
   );
 }

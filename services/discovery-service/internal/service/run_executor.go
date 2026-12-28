@@ -7,9 +7,11 @@ import (
 	"sync"
 	"time"
 
+	"github.com/airtel-ubrnms/discovery-service/internal/adapter"
 	"github.com/airtel-ubrnms/discovery-service/internal/audit"
 	"github.com/airtel-ubrnms/discovery-service/internal/classifier"
 	"github.com/airtel-ubrnms/discovery-service/internal/crypto"
+	"github.com/airtel-ubrnms/discovery-service/internal/filter"
 	"github.com/airtel-ubrnms/discovery-service/internal/fingerprint"
 	"github.com/airtel-ubrnms/discovery-service/internal/model"
 	"github.com/airtel-ubrnms/discovery-service/internal/repository"
@@ -41,6 +43,13 @@ type RunExecutor struct {
 	// When set, it is consulted FIRST during OID classification; the hardcoded
 	// classifier.Classify() is used only as a fallback for unknown OIDs.
 	fpMatcher *fingerprint.Matcher
+	// discoveryAdapter performs a full MIB-II walk after SNMP fingerprinting and
+	// populates Mib2, Mib2Capable, Protocol and DeviceInfo on each host result.
+	// WO-026: nil disables the adapter stage (safe default for existing deployments).
+	discoveryAdapter adapter.DiscoveryAdapter
+	// filterEngine applies post-walk AND-chained filters to the host results.
+	// WO-048: nil disables filtering (all hosts pass).
+	filterEngine *filter.Engine
 }
 
 // NewRunExecutor constructs a RunExecutor with a no-op audit publisher.
@@ -71,6 +80,23 @@ func (e *RunExecutor) WithSNMPPort(port uint16) *RunExecutor {
 // (nil) the service falls back to the hardcoded classifier.Classify() map.
 func (e *RunExecutor) WithFingerprintMatcher(m *fingerprint.Matcher) *RunExecutor {
 	e.fpMatcher = m
+	return e
+}
+
+// WithDiscoveryAdapter wires in the pluggable DiscoveryAdapter (WO-026).
+// When set, the adapter is called after SNMP fingerprinting on each reachable host
+// to populate Mib2, Mib2Capable, Protocol and DeviceInfo fields.
+// A nil adapter disables the adapter stage — existing results are returned as-is.
+func (e *RunExecutor) WithDiscoveryAdapter(a adapter.DiscoveryAdapter) *RunExecutor {
+	e.discoveryAdapter = a
+	return e
+}
+
+// WithFilterEngine wires in the post-walk AND-chained filter engine (WO-048).
+// When set, the engine is applied to host results after the SNMP stage using the
+// filter criteria stored on the discovery run. A nil engine passes all hosts.
+func (e *RunExecutor) WithFilterEngine(eng *filter.Engine) *RunExecutor {
+	e.filterEngine = eng
 	return e
 }
 
@@ -163,6 +189,24 @@ func (e *RunExecutor) execute(runID string) {
 		run = latestRun
 	}
 	results = e.runSNMPStage(ctx, runID, run, sweepResult, results)
+
+	// ── WO-048: Apply post-walk filter engine (AND semantics) ─────────────────
+	// Filter criteria are stored on the run record at creation time (WO-048).
+	// A nil filterEngine or empty filter list passes all hosts.
+	if e.filterEngine != nil && len(run.Filters) > 0 {
+		filtered, ferr := e.filterEngine.Apply(results, run.Filters)
+		if ferr != nil {
+			slog.Warn("filter engine error — returning unfiltered results",
+				"runId", runID, "err", ferr)
+		} else {
+			slog.Info("filter engine applied",
+				"runId", runID,
+				"before", len(results),
+				"after", len(filtered),
+				"filters", len(run.Filters))
+			results = filtered
+		}
+	}
 
 	// ── Persist final results ─────────────────────────────────────────────────
 
@@ -277,7 +321,30 @@ func (e *RunExecutor) runSNMPStage(
 		if icmp == "" {
 			icmp = "reachable"
 		}
-		enrichedByIP[fp.IP] = mapFingerprintToHostResult(fp, cl, icmp)
+		hostResult := mapFingerprintToHostResult(fp, cl, icmp)
+
+		// WO-026: If a DiscoveryAdapter is wired, call it to perform the full
+		// MIB-II walk and populate Mib2, Mib2Capable, Protocol and DeviceInfo.
+		if e.discoveryAdapter != nil {
+			adapterResult, adapterErr := e.discoveryAdapter.Discover(ctx, adapter.DiscoveryTarget{
+				IP:        fp.IP,
+				Port:      161,
+				Community: community,
+				Timeout:   10 * time.Second,
+			})
+			if adapterErr == nil {
+				hostResult.Mib2 = adapterResult.Mib2
+				hostResult.Mib2Capable = adapterResult.Mib2Capable
+				hostResult.Protocol = adapterResult.Protocol
+				hostResult.DeviceInfo = adapterResult.DeviceInfo
+			} else {
+				slog.Debug("discovery adapter error (non-fatal)",
+					"ip", fp.IP, "runId", runID, "err", adapterErr)
+				hostResult.Mib2Capable = false
+			}
+		}
+
+		enrichedByIP[fp.IP] = hostResult
 	}
 
 	// Replace the initial sweep-only entries with SNMP-enriched ones.

@@ -51,6 +51,13 @@ const NAV_GROUPS: NavGroup[] = [
       { path: '/v2/kpi/drilldown',  label: 'KPI Drilldown',      icon: <ChartIcon /> },
     ],
   },
+  // ── WO-045: AI Insights navigation group ───────────────────────────────────
+  {
+    label: 'AI',
+    items: [
+      { path: '/v2/ai-insights', label: 'AI Insights', icon: <AiIcon /> },
+    ],
+  },
   {
     label: 'Admin',
     items: [
@@ -306,6 +313,8 @@ function BookIcon() {
     </svg>
   );
 }
+
+function AiIcon() { return <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.4"/><path d="M5.5 8c0-1.4 1.1-2.5 2.5-2.5S10.5 6.6 10.5 8s-1.1 2.5-2.5 2.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/><circle cx="8" cy="8" r="1" fill="currentColor"/></svg>; }
 
 function CollapseIcon({ collapsed }: { collapsed: boolean }) {
   return collapsed

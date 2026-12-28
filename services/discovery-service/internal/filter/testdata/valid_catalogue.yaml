@@ -1,0 +1,39 @@
+# valid_catalogue.yaml — test fixture for catalogue_test.go (WO-015)
+# Contains a minimal subset of the real mib2_filter_fields.yaml with 4 fields.
+filter_fields:
+  - field_key: ip_cidr
+    display_name: "IP / CIDR"
+    oid: null
+    value_type: string
+    operators:
+      - equals
+      - in_range
+
+  - field_key: device_type
+    display_name: "Device Type"
+    oid: "1.3.6.1.2.1.1.2"
+    value_type: enum
+    operators:
+      - equals
+      - not_equals
+    enum_values:
+      - CPE
+      - BTS
+      - IDU
+
+  - field_key: sys_descr
+    display_name: "System Description (sysDescr)"
+    oid: "1.3.6.1.2.1.1.1"
+    value_type: string
+    operators:
+      - contains
+      - starts_with
+
+  - field_key: interface_count
+    display_name: "Interface Count (ifNumber)"
+    oid: "1.3.6.1.2.1.2.1"
+    value_type: integer
+    operators:
+      - gt
+      - lt
+      - eq

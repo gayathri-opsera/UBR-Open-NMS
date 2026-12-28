@@ -1,0 +1,105 @@
+/**
+ * dashboard.mocks.ts — WO-019
+ *
+ * Sample Dashboard objects for unit tests and component development.
+ */
+import type { Dashboard } from '../dashboard.types';
+
+export const mockDashboards: Dashboard[] = [
+  {
+    id: 'dash-001',
+    name: 'BTS Operations Overview',
+    description: 'Key metrics for Base Transceiver Station health and performance.',
+    isDefault: true,
+    updatedAt: '2026-12-01T10:00:00Z',
+    createdAt: '2026-11-01T08:00:00Z',
+    tagFilters: [{ category: 'type', value: 'BTS' }],
+    _legacyScope: 'BTS',
+    widgets: [
+      {
+        id: 'w-001',
+        title: 'Online BTS Devices',
+        chartType: 'number',
+        dataSource: 'online_devices',
+        weight: 1,
+        formula: '',
+        thresholds: null,
+        grain: null,
+        dateRange: null,
+        layoutType: 'single_value',
+        metricName: 'online_devices',
+        tagFilters: [],
+      },
+      {
+        id: 'w-002',
+        title: 'CPU Utilization Trend',
+        chartType: 'line',
+        dataSource: 'cpu_utilization',
+        weight: 2,
+        formula: '',
+        thresholds: {
+          excellent:        { min: 0,  max: 50  },
+          good:             { min: 50, max: 75  },
+          needsImprovement: { min: 75, max: 100 },
+          lowerIsBetter: true,
+        },
+        grain: '15min',
+        dateRange: null,
+        layoutType: 'chart',
+        metricName: 'cpu_utilization',
+        tagFilters: [],
+      },
+    ],
+  },
+  {
+    id: 'dash-002',
+    name: 'CPE Signal Quality',
+    description: 'RSSI and SNR monitoring for Customer Premises Equipment.',
+    isDefault: false,
+    updatedAt: '2026-12-05T14:30:00Z',
+    createdAt: '2026-11-15T09:00:00Z',
+    tagFilters: [{ category: 'type', value: 'CPE' }],
+    _legacyScope: 'CPE',
+    widgets: [
+      {
+        id: 'w-003',
+        title: 'Average RSSI',
+        chartType: 'number',
+        dataSource: 'rssi',
+        weight: 1,
+        formula: '',
+        thresholds: null,
+        grain: null,
+        dateRange: null,
+        layoutType: 'single_value',
+        metricName: 'rssi',
+        tagFilters: [],
+      },
+    ],
+  },
+  {
+    id: 'dash-003',
+    name: 'Network-Wide Alarms',
+    description: 'Active and critical alarm tracking across all device types.',
+    isDefault: false,
+    updatedAt: '2026-12-10T08:00:00Z',
+    createdAt: '2026-12-01T11:00:00Z',
+    tagFilters: [],
+    widgets: [
+      {
+        id: 'w-004',
+        title: 'Active Alarms',
+        chartType: 'alarm_list',
+        dataSource: 'active_alarms',
+        weight: 4,
+        formula: '',
+        thresholds: null,
+        grain: null,
+        dateRange: null,
+        layoutType: 'table',
+        metricName: 'active_alarms',
+        tagFilters: [],
+      },
+    ],
+  },
+];

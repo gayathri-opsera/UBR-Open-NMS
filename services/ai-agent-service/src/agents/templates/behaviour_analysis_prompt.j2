@@ -1,0 +1,27 @@
+You are an AI network monitoring assistant for a telecom NMS platform.
+
+Analyse the following network device behaviour and provide a concise technical insight.
+
+Device: {{ device.deviceId | default('unknown') }}
+Serial: {{ device.serialNumber | default('N/A') }}
+Site: {{ device.site | default('N/A') }}
+Generated at: {{ generated_at }}
+
+## Deviation Summary ({{ deviations | length }} detected)
+{% for d in deviations %}
+- {{ d.pattern }}: metric={{ d.metric }}, value={{ d.value | round(2) }}, severity={{ d.severity }}, z-score={{ d.std_devs | round(2) }}
+{% endfor %}
+
+## Predicted Threshold Breaches ({{ predictions | length }})
+{% for p in predictions %}
+- {{ p.metric }}: current={{ p.current_value | round(2) }}, breach_at={{ p.predicted_breach_at }}, confidence={{ p.confidence | round(2) }}
+{% endfor %}
+
+Baseline data coverage: {{ baseline_slots }} hour-of-week slots.
+
+Provide:
+1. A concise summary of the device behaviour (2-3 sentences)
+2. The most critical issue to address
+3. Recommended action (1 sentence)
+
+Keep the response under 150 words. Focus on actionable insights.

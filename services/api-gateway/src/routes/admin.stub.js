@@ -5,8 +5,9 @@
  * Serves real-ish mock data so the UI works fully during development.
  * Mounted at /api/v1/admin and /api/v1/organizations and /api/v1/nms
  */
-const express = require('express');
-const router  = express.Router();
+const express  = require('express');
+const mongoose = require('mongoose');
+const router   = express.Router();
 
 // ── In-memory stores (reset on gateway restart) ───────────────────────────────
 let northboundConfig = {
@@ -146,6 +147,111 @@ const AUDIT_LOG = Array.from({ length: 100 }, (_, i) => makeAuditEntry(i));
 router.get('/audit-stub', (req, res) => {
   const limit = parseInt(req.query.limit || '50', 10);
   res.json(AUDIT_LOG.slice(0, limit));
+});
+
+// ── WO-025: Platform settings — MongoDB-backed (singleton pattern) ────────────
+// In-memory fallback for dev; production uses MongoDB ubrnms.admin_settings
+
+let _platformSettings = {
+  location_tag_enforcement: 'warning',
+  kpi_max_per_device: 5,
+};
+
+router.get('/settings', async (req, res) => {
+  try {
+    const db = mongoose && mongoose.connection && mongoose.connection.db;
+    if (db) {
+      const doc = await db.collection('admin_settings').findOne({ _id: 'platform' });
+      if (doc) {
+        const { _id, ...settings } = doc;
+        return res.json({ location_tag_enforcement: 'warning', kpi_max_per_device: 5, ..._platformSettings, ...settings });
+      }
+    }
+  } catch (_) { /* fall through to in-memory */ }
+  res.json({ ..._platformSettings });
+});
+
+router.put('/settings', async (req, res) => {
+  const { location_tag_enforcement, kpi_max_per_device } = req.body || {};
+
+  // Validation
+  if (location_tag_enforcement !== undefined &&
+      !['warning', 'block'].includes(location_tag_enforcement)) {
+    return res.status(400).json({ error: 'VALIDATION_ERROR', message: "location_tag_enforcement must be 'warning' or 'block'", field: 'location_tag_enforcement' });
+  }
+  if (kpi_max_per_device !== undefined) {
+    const n = Number(kpi_max_per_device);
+    if (!Number.isInteger(n) || n < 1 || n > 11) {
+      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'kpi_max_per_device must be an integer between 1 and 11', field: 'kpi_max_per_device' });
+    }
+  }
+
+  const before = { ..._platformSettings };
+  if (location_tag_enforcement !== undefined) _platformSettings.location_tag_enforcement = location_tag_enforcement;
+  if (kpi_max_per_device !== undefined) _platformSettings.kpi_max_per_device = Number(kpi_max_per_device);
+
+  // Persist to MongoDB (best-effort)
+  try {
+    const db = mongoose && mongoose.connection && mongoose.connection.db;
+    if (db) {
+      await db.collection('admin_settings').findOneAndUpdate(
+        { _id: 'platform' },
+        { $set: { ..._platformSettings, updatedAt: new Date().toISOString() } },
+        { upsert: true },
+      );
+    }
+  } catch (_) { /* non-fatal */ }
+
+  res.json({ ..._platformSettings });
+});
+
+// ── WO-007 / WO-024: KPI settings ─────────────────────────────────────────────
+let _kpiSettings = { kpiMaxPerDevice: 5, taggingEnforcementLevel: 'warn' };
+
+router.get('/kpi-settings', (_req, res) => res.json({ ..._kpiSettings, isDefault: false }));
+
+router.put('/kpi-settings', (req, res) => {
+  const { kpiMaxPerDevice, taggingEnforcementLevel } = req.body || {};
+  if (kpiMaxPerDevice !== undefined) {
+    const n = Number(kpiMaxPerDevice);
+    if (!Number.isInteger(n) || n < 1 || n > 11) {
+      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'kpiMaxPerDevice must be 1-11', field: 'kpiMaxPerDevice' });
+    }
+    _kpiSettings.kpiMaxPerDevice = n;
+  }
+  if (taggingEnforcementLevel !== undefined) {
+    if (!['warn', 'block'].includes(taggingEnforcementLevel)) {
+      return res.status(400).json({ error: 'VALIDATION_ERROR', message: "taggingEnforcementLevel must be 'warn' or 'block'" });
+    }
+    _kpiSettings.taggingEnforcementLevel = taggingEnforcementLevel;
+  }
+  res.json({ ..._kpiSettings });
+});
+
+// ── WO-024: AI settings ───────────────────────────────────────────────────────
+let _aiSettings = {
+  llmProvider: 'openai',
+  apiKeyRef: '',           // vault reference — NEVER the actual key
+  modelName: 'gpt-4o',
+  maxTokens: 1000,
+  temperatureSetting: 0.3,
+  insightCadenceMinutes: 60,
+  selfHealingEnabled: false,
+  selfHealingMode: 'suggest',
+};
+
+router.get('/ai-settings', (_req, res) => res.json({ ..._aiSettings }));
+
+router.put('/ai-settings', (req, res) => {
+  const allowed = ['llmProvider', 'apiKeyRef', 'modelName', 'maxTokens', 'temperatureSetting',
+                   'insightCadenceMinutes', 'selfHealingEnabled', 'selfHealingMode'];
+  for (const key of allowed) {
+    if (req.body && req.body[key] !== undefined) {
+      _aiSettings[key] = req.body[key];
+    }
+  }
+  // NEVER log apiKeyRef value
+  res.json({ ..._aiSettings });
 });
 
 module.exports = router;

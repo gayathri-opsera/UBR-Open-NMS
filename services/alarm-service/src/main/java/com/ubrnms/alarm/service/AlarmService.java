@@ -11,7 +11,11 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
@@ -31,6 +35,9 @@ public class AlarmService {
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final ObjectMapper objectMapper;
     private final MeterRegistry meterRegistry;
+
+    @Autowired(required = false)
+    private MongoTemplate mongoTemplate;
 
     @Value("${alarm.dedup.window-minutes:5}")
     private int dedupWindowMinutes;
@@ -340,13 +347,76 @@ public class AlarmService {
         }).orElseThrow(() -> new NoSuchElementException("Alarm not found: " + id));
     }
 
+    /**
+     * Queries alarms with standard filters.  Delegates to the tag-aware overload with null tagFilters.
+     */
     public List<Alarm> queryAlarms(String severity, String deviceId, String networkId,
                                     Instant from, Instant to) {
+        return queryAlarms(severity, deviceId, networkId, from, to, null);
+    }
+
+    /**
+     * Queries alarms with optional tag filters (WO-036).
+     *
+     * <p>tagFilters are in {@code "category:value"} format.  Recognised categories:
+     * <ul>
+     *   <li>{@code type} → maps to {@code deviceType} field on Alarm</li>
+     *   <li>{@code network} → maps to {@code networkId}</li>
+     *   <li>{@code organization} → maps to {@code organizationId}</li>
+     * </ul>
+     * When tagFilters is null or empty, falls through to the standard repository-based query.
+     */
+    public List<Alarm> queryAlarms(String severity, String deviceId, String networkId,
+                                    Instant from, Instant to, List<String> tagFilters) {
+        // If tag filters are present and MongoTemplate is available, use a dynamic Criteria query.
+        if (tagFilters != null && !tagFilters.isEmpty() && mongoTemplate != null) {
+            return queryAlarmsWithTagFilters(severity, deviceId, networkId, from, to, tagFilters);
+        }
+        // Standard fallback — existing repository-based logic.
         if (from != null && to != null) return alarmRepo.findByTimeRange(from, to);
         if (deviceId != null) return alarmRepo.findByDeviceIdAndStateOrderByRaisedAtDesc(deviceId, "ACTIVE");
         if (networkId != null) return alarmRepo.findByNetworkIdOrderByRaisedAtDesc(networkId);
         if (severity != null) return alarmRepo.findBySeverityAndStateOrderByRaisedAtDesc(severity, "ACTIVE");
         return alarmRepo.findByStateOrderByRaisedAtDesc("ACTIVE");
+    }
+
+    /**
+     * Builds a MongoDB Criteria-based alarm query that incorporates tag filters (WO-036).
+     */
+    private List<Alarm> queryAlarmsWithTagFilters(String severity, String deviceId, String networkId,
+                                                   Instant from, Instant to, List<String> tagFilters) {
+        List<Criteria> predicates = new ArrayList<>();
+
+        if (severity != null && !severity.isBlank()) {
+            predicates.add(Criteria.where("severity").is(severity.toUpperCase()));
+        }
+        if (deviceId != null && !deviceId.isBlank()) {
+            predicates.add(Criteria.where("deviceId").is(deviceId));
+        }
+        if (networkId != null && !networkId.isBlank()) {
+            predicates.add(Criteria.where("networkId").is(networkId));
+        }
+        if (from != null) predicates.add(Criteria.where("raisedAt").gte(from));
+        if (to   != null) predicates.add(Criteria.where("raisedAt").lte(to));
+
+        // Map tag filters to known Alarm document fields.
+        for (String filter : tagFilters) {
+            String[] parts = filter.split(":", 2);
+            if (parts.length != 2) continue;
+            String category = parts[0].trim().toLowerCase();
+            String value    = parts[1].trim();
+            switch (category) {
+                case "type"         -> predicates.add(Criteria.where("deviceType").is(value));
+                case "network"      -> predicates.add(Criteria.where("networkId").is(value));
+                case "organization" -> predicates.add(Criteria.where("organizationId").is(value));
+                default -> log.debug("tagFilter category='{}' has no direct mapping to Alarm fields — skipped", category);
+            }
+        }
+
+        Query query = predicates.isEmpty()
+                ? new Query()
+                : new Query(new Criteria().andOperator(predicates.toArray(new Criteria[0])));
+        return mongoTemplate.find(query, Alarm.class);
     }
 
     public Map<String, Long> getAlarmTypeCounts(Instant from, Instant to) {

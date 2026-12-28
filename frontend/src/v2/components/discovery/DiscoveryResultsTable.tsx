@@ -116,6 +116,44 @@ const COLUMNS: ColumnDef<DiscoveryResult>[] = [
     width: 130,
     render: (row) => <ClassificationBadge status={row.classificationStatus} />,
   },
+  // WO-027: Protocol column
+  {
+    key: 'protocol' as keyof DiscoveryResult,
+    header: 'Protocol',
+    sortable: true,
+    width: 90,
+    render: (row) => (
+      <span style={{ fontFamily: 'var(--vf-font-mono)', fontSize: 11, textTransform: 'uppercase' }}>
+        {(row as unknown as Record<string, string>).protocol || 'snmp'}
+      </span>
+    ),
+  },
+  // WO-027: MIB-II column
+  {
+    key: 'mib2Capable' as keyof DiscoveryResult,
+    header: 'MIB-II',
+    sortable: false,
+    width: 110,
+    render: (row) => {
+      const r = row as unknown as Record<string, unknown>;
+      const capable = Boolean(r.mib2Capable);
+      const mib2 = r.mib2 as { ifCount?: number } | undefined;
+      return (
+        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
+          {capable ? (
+            <>
+              <span style={{ color: '#22c55e' }}>✓</span>
+              {mib2?.ifCount != null && (
+                <span style={{ color: 'var(--vf-text-muted)', fontSize: 11 }}>{mib2.ifCount} ifaces</span>
+              )}
+            </>
+          ) : (
+            <span style={{ color: 'var(--vf-text-muted)' }}>—</span>
+          )}
+        </span>
+      );
+    },
+  },
 ];
 
 export interface DiscoveryResultsTableProps {

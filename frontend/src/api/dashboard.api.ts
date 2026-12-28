@@ -1,108 +1,17 @@
 /**
- * dashboard.api.ts — WO-012
+ * dashboard.api.ts — WO-012 / WO-019
  *
- * TypeScript interfaces and API functions for Custom Dashboards.
- * Covers the extended data model introduced in WO-005 (tagFilters) and
- * WO-012 (widget extensions: weight, formula, thresholds, grain, dateRange).
+ * API functions for Custom Dashboards.
+ * Types are now defined in dashboard.types.ts (WO-019).
  *
  * Mounted backend route: /api/v1/dashboards (dashboards.stub.js)
  */
 
 import { apiClient } from './client';
+import type { TagFilter, ThresholdBands, Widget, Dashboard, DashboardScope } from './dashboard.types';
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-/**
- * WO-005/WO-012: Tag-based scope filter stored per dashboard.
- * category is the tag key (e.g. 'type', 'site', 'region').
- * value is the tag value (e.g. 'BTS', 'CPE', 'MH01').
- */
-export interface TagFilter {
-  category: string;
-  value: string;
-}
-
-/**
- * WO-012: Threshold bands for a widget metric.
- * Used by the dashboard studio panel to colour-code KPI values.
- */
-export interface ThresholdBands {
-  excellent: number;
-  good: number;
-  needsImprovement: number;
-  /** If true, lower values are better (e.g. latency, error rate). */
-  lowerIsBetter: boolean;
-}
-
-/** Legacy dashboard scope values — preserved for backward compatibility. */
-export type DashboardScope = 'BTS' | 'CPE' | 'BOTH';
-
-/**
- * WO-012: Extended Widget type.
- * Adds weight, formula, thresholds, grain, dateRange alongside existing span/chartType.
- */
-export interface Widget {
-  id?: string;
-  title: string;
-  chartType: 'number' | 'line' | 'bar' | 'pie' | 'alarm_list';
-  dataSource: string;
-  /** Legacy layout width — 1 or 2 columns. Superseded by weight for new dashboards. */
-  span?: number;
-  /**
-   * WO-012: Grid weight (1–4 columns). Migrated from span on existing widgets.
-   * Default: 1.
-   */
-  weight: number;
-  /**
-   * WO-012: Optional formula string for computed metrics.
-   * Empty string means no formula — use raw dataSource value.
-   * Example: "(cpu_user + cpu_system) / 2"
-   */
-  formula: string;
-  /**
-   * WO-012: Threshold bands for colour-coded display.
-   * null = no thresholds configured.
-   */
-  thresholds: ThresholdBands | null;
-  /**
-   * WO-012: Time granularity override for this widget.
-   * null = inherit from dashboard default.
-   */
-  grain: 'hourly' | 'daily' | 'weekly' | null;
-  /**
-   * WO-012: Date range override for this widget.
-   * null = inherit from dashboard default.
-   */
-  dateRange: string | null;
-}
-
-/**
- * WO-005/WO-012: Full Dashboard interface including tag filters and extended widget fields.
- */
-export interface Dashboard {
-  id: string;
-  name: string;
-  description: string;
-  /**
-   * Legacy scope — preserved as _legacyScope in MongoDB after migration.
-   * Prefer tagFilters for new dashboards.
-   */
-  scope: DashboardScope;
-  /** WO-012: Original scope preserved for rollback safety. */
-  _legacyScope?: string;
-  /**
-   * WO-005/WO-012: Canonical tag-based scope filters.
-   * Empty array = all devices (equivalent to legacy 'BOTH').
-   */
-  tagFilters: TagFilter[];
-  widgets: Widget[];
-  isDefault: boolean;
-  isShared?: boolean;
-  filters?: Record<string, unknown>;
-  createdBy?: string;
-  createdAt?: string;
-  updatedAt: string;
-}
+// Re-export types for backward compatibility with existing imports
+export type { TagFilter, ThresholdBands, Widget, Dashboard, DashboardScope } from './dashboard.types';
 
 /** Payload for creating a new dashboard. */
 export interface CreateDashboardDto {
@@ -128,26 +37,44 @@ export type UpdateDashboardDto = Partial<CreateDashboardDto>;
  */
 export function dashboardFromApi(d: Record<string, unknown>): Dashboard {
   const rawWidgets = Array.isArray(d.widgets) ? (d.widgets as Record<string, unknown>[]) : [];
+
+  // WO-060: Lazy migration — convert legacy scope to tagFilters if none set
+  let tagFilters: TagFilter[] = Array.isArray(d.tagFilters) ? (d.tagFilters as TagFilter[]) : [];
+  const legacyScope = (d.scope as DashboardScope) ?? 'BOTH';
+  if (tagFilters.length === 0 && d.scope && d.scope !== 'BOTH') {
+    if (legacyScope === 'BTS') tagFilters = [{ category: 'type', value: 'BTS' }];
+    else if (legacyScope === 'CPE') tagFilters = [{ category: 'type', value: 'CPE' }];
+  }
+
   return {
     id:           String(d.id ?? d._id ?? ''),
     name:         String(d.name ?? ''),
     description:  String(d.description ?? ''),
-    scope:        (d.scope as DashboardScope) ?? 'BOTH',
-    _legacyScope: d._legacyScope !== undefined ? String(d._legacyScope) : undefined,
-    tagFilters:   Array.isArray(d.tagFilters) ? (d.tagFilters as TagFilter[]) : [],
-    widgets:      rawWidgets.map((w) => ({
-      ...w,
-      title:      String(w.title ?? ''),
-      chartType:  (w.chartType as Widget['chartType']) ?? 'number',
-      dataSource: String(w.dataSource ?? ''),
-      span:       typeof w.span === 'number' ? w.span : 1,
-      // WO-012 extended fields — backward-compat defaults for pre-migration widgets
-      weight:     typeof w.weight === 'number' ? w.weight : (typeof w.span === 'number' ? (w.span as number) : 1),
-      formula:    typeof w.formula === 'string' ? w.formula : '',
-      thresholds: (w.thresholds ?? null) as ThresholdBands | null,
-      grain:      (w.grain ?? null) as Widget['grain'],
-      dateRange:  (w.dateRange ?? null) as string | null,
-    } as Widget)),
+    scope:        legacyScope,
+    _legacyScope: d._legacyScope !== undefined ? String(d._legacyScope) : (d.scope ? String(d.scope) : undefined),
+    tagFilters,
+    widgets:      rawWidgets.map((w) => {
+      const rawWeight = typeof w.weight === 'number' ? w.weight : (typeof w.span === 'number' ? (w.span as number) : 1);
+      const clampedWeight = Math.min(4, Math.max(1, rawWeight)) as 1 | 2 | 3 | 4;
+      return {
+        ...w,
+        title:      String(w.title ?? ''),
+        chartType:  (w.chartType as Widget['chartType']) ?? 'number',
+        dataSource: String(w.dataSource ?? ''),
+        span:       typeof w.span === 'number' ? w.span : 1,
+        // WO-012 / WO-019 extended fields — backward-compat defaults for pre-migration widgets
+        weight:     clampedWeight,
+        formula:    typeof w.formula === 'string' ? w.formula : '',
+        thresholds: (w.thresholds ?? null) as ThresholdBands | null,
+        grain:      (w.grain ?? null) as Widget['grain'],
+        dateRange:  (w.dateRange ?? null) as string | null,
+        layoutType: (w.layoutType as Widget['layoutType']) ?? 'chart',
+        metricName: w.metricName ? String(w.metricName) : undefined,
+        dataset:    w.dataset ? String(w.dataset) : undefined,
+        tagFilters: Array.isArray(w.tagFilters) ? (w.tagFilters as TagFilter[]) : [],
+        excludeUntagged: Boolean(w.excludeUntagged),
+      } as Widget;
+    }),
     isDefault:  Boolean(d.isDefault),
     isShared:   Boolean(d.isShared),
     filters:    (d.filters as Record<string, unknown>) ?? {},
@@ -156,6 +83,9 @@ export function dashboardFromApi(d: Record<string, unknown>): Dashboard {
     updatedAt:  String(d.updatedAt ?? new Date().toISOString()),
   };
 }
+
+// Keep old name as alias for compat
+export const fromApi = dashboardFromApi;
 
 // ── API functions ─────────────────────────────────────────────────────────────
 

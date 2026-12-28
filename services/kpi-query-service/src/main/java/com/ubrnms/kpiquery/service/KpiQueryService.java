@@ -5,8 +5,12 @@ import com.ubrnms.kpiquery.model.*;
 import com.ubrnms.kpiquery.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +28,9 @@ public class KpiQueryService {
     private final KpiThresholdRepository thresholdRepo;
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final ObjectMapper objectMapper;
+
+    @Autowired(required = false)
+    private MongoTemplate mongoTemplate;
 
     @Value("${kafka.topics.raw-alarms:raw-alarms}")
     private String rawAlarmsTopic;
@@ -45,6 +52,57 @@ public class KpiQueryService {
         List<KpiAggregate> results = aggregateRepo
                 .findByDeviceIdAndGranularityAndBucketStartBetweenOrderByBucketStartAsc(
                         deviceId, resolveGranularity(granularity), from, to);
+        return filterMetrics(results, metrics);
+    }
+
+    // ── Tag-filtered KPI query (WO-035) ───────────────────────────────────────
+
+    /**
+     * Queries KPI aggregates for a device with additional tag-based filtering (WO-035).
+     *
+     * <p>tagFilters are in {@code "category:value"} format, e.g. {@code ["type:BTS", "circle:Delhi"]}.
+     * Filters that map to known KpiAggregate fields (deviceType from {@code type:*}) are applied
+     * as MongoDB Criteria.  Unrecognised tag categories are silently ignored — the method is designed
+     * to be extended as more tag metadata is embedded in aggregates.
+     *
+     * @param deviceId    target device ID
+     * @param granularity time bucket granularity (15MIN, 1HOUR, DAILY)
+     * @param from        inclusive start of the time window
+     * @param to          inclusive end of the time window
+     * @param metrics     optional metric name filter; null means all metrics
+     * @param tagFilters  list of "key:value" tag filter strings
+     * @return filtered list of KPI aggregates
+     */
+    public List<KpiAggregate> queryDeviceWithTagFilters(String deviceId, String granularity,
+                                                         Instant from, Instant to,
+                                                         List<String> metrics,
+                                                         List<String> tagFilters) {
+        if (mongoTemplate == null || tagFilters == null || tagFilters.isEmpty()) {
+            return queryDevice(deviceId, granularity, from, to, metrics);
+        }
+
+        List<Criteria> predicates = new ArrayList<>();
+        predicates.add(Criteria.where("deviceId").is(deviceId));
+        predicates.add(Criteria.where("granularity").is(resolveGranularity(granularity)));
+        predicates.add(Criteria.where("bucketStart").gte(from).lte(to));
+
+        // Parse each "category:value" filter and map to known KpiAggregate fields.
+        for (String filter : tagFilters) {
+            String[] parts = filter.split(":", 2);
+            if (parts.length != 2) continue;
+            String category = parts[0].trim().toLowerCase();
+            String value    = parts[1].trim();
+            switch (category) {
+                case "type"         -> predicates.add(Criteria.where("deviceType").is(value));
+                case "network"      -> predicates.add(Criteria.where("networkId").is(value));
+                case "organization" -> predicates.add(Criteria.where("organizationId").is(value));
+                case "hierarchy"    -> predicates.add(Criteria.where("hierarchyId").is(value));
+                default -> log.debug("tagFilter category='{}' has no direct mapping to KpiAggregate fields — skipped", category);
+            }
+        }
+
+        Query query = new Query(new Criteria().andOperator(predicates.toArray(new Criteria[0])));
+        List<KpiAggregate> results = mongoTemplate.find(query, KpiAggregate.class);
         return filterMetrics(results, metrics);
     }
 

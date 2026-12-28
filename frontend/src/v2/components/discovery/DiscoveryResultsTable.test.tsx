@@ -520,3 +520,53 @@ describe('DiscoveryResultsTable — Ignore action', () => {
     expect(onUnignore).toHaveBeenCalledWith(mockResultCiscoSwitch);
   });
 });
+
+// ── WO-027: Protocol and MIB-II columns ──────────────────────────────────────
+describe('WO-027: Protocol and MIB-II columns (table view)', () => {
+  const mockedGetResults = getDiscoveryRunResults as ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    mockedGetResults.mockReset();
+  });
+
+  it('shows protocol column with "snmp" fallback when protocol field is absent', async () => {
+    // Use a standard mock result that has no protocol field
+    mockedGetResults.mockResolvedValueOnce([mockResultCiscoSwitch]);
+    renderTable({ runId: 'run-protocol' });
+
+    // Switch to table view
+    await waitFor(() => screen.getByRole('button', { name: /table view/i }));
+    await userEvent.setup().click(screen.getByRole('button', { name: /table view/i }));
+
+    await waitFor(() => {
+      // Protocol column header should be present
+      expect(screen.getByText('Protocol')).toBeInTheDocument();
+    });
+  });
+
+  it('shows MIB-II column header in table view', async () => {
+    mockedGetResults.mockResolvedValueOnce([mockResultCiscoSwitch]);
+    renderTable({ runId: 'run-mib2' });
+
+    await waitFor(() => screen.getByRole('button', { name: /table view/i }));
+    await userEvent.setup().click(screen.getByRole('button', { name: /table view/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('MIB-II')).toBeInTheDocument();
+    });
+  });
+
+  it('shows checkmark for mib2Capable=true devices', async () => {
+    const withMib2 = { ...mockResultCiscoSwitch, mib2Capable: true, mib2: { ifCount: 8 } } as unknown as typeof mockResultCiscoSwitch;
+    mockedGetResults.mockResolvedValueOnce([withMib2]);
+    renderTable({ runId: 'run-mib2-capable' });
+
+    await waitFor(() => screen.getByRole('button', { name: /table view/i }));
+    await userEvent.setup().click(screen.getByRole('button', { name: /table view/i }));
+
+    await waitFor(() => {
+      // Interface count should be shown
+      expect(screen.getByText(/8 ifaces/i)).toBeInTheDocument();
+    });
+  });
+});

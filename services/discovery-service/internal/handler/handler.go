@@ -17,20 +17,33 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/airtel-ubrnms/discovery-service/internal/auth"
-	"github.com/airtel-ubrnms/discovery-service/internal/model"
+	"github.com/airtel-ubrnms/discovery-service/internal/filter"
 	"github.com/airtel-ubrnms/discovery-service/internal/fingerprint"
+	"github.com/airtel-ubrnms/discovery-service/internal/model"
 	"github.com/airtel-ubrnms/discovery-service/internal/service"
 	"github.com/airtel-ubrnms/discovery-service/internal/southbound"
 )
 
 // DiscoveryHandler holds handler dependencies.
 type DiscoveryHandler struct {
-	svc           *service.DiscoveryService
-	store         *service.DeviceStore
-	runStore      *service.DiscoveryRunStore  // WO-011
-	runExecutor   *service.RunExecutor        // async ICMP/SNMP pipeline
-	hmacValidator *auth.Validator             // WO-015: nil disables HMAC validation (dev/test)
-	matcher       *fingerprint.Matcher        // WO-010: nil disables fingerprint matching
+	svc              *service.DiscoveryService
+	store            *service.DeviceStore
+	runStore         *service.DiscoveryRunStore  // WO-011
+	runExecutor      *service.RunExecutor        // async ICMP/SNMP pipeline
+	hmacValidator    *auth.Validator             // WO-015: nil disables HMAC validation (dev/test)
+	matcher          *fingerprint.Matcher        // WO-010: nil disables fingerprint matching
+	// filterCatalogue is used to validate filter fields in incoming run requests.
+	// WO-048: when the catalogue has no fields (zero value), filter validation is skipped
+	// and the filter engine rejects unsupported fields at runtime.
+	filterCatalogue  filter.FilterCatalogue
+}
+
+// WithFilterCatalogue wires a FilterCatalogue into the handler (WO-048).
+// When set, POST /discovery/runs validates filter fields and operators against the
+// catalogue and returns HTTP 400 for unknown fields or unsupported operators.
+func (h *DiscoveryHandler) WithFilterCatalogue(cat filter.FilterCatalogue) *DiscoveryHandler {
+	h.filterCatalogue = cat
+	return h
 }
 
 // New creates a DiscoveryHandler.
@@ -488,6 +501,15 @@ func (h *DiscoveryHandler) CreateDiscoveryRun(w http.ResponseWriter, r *http.Req
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		southbound.BadRequest(w, "Invalid or malformed request body", corrID)
 		return
+	}
+
+	// WO-048: Validate post-walk filters against the catalogue when one is loaded.
+	// An empty catalogue (no Fields) means validation is deferred to the runtime engine.
+	if len(req.Filters) > 0 && len(h.filterCatalogue.Fields) > 0 {
+		if ferr := filter.ValidateFilters(req.Filters, h.filterCatalogue); ferr != nil {
+			writeError(w, http.StatusBadRequest, "FILTER_VALIDATION_ERROR", ferr.Error())
+			return
+		}
 	}
 
 	// Create discovery run

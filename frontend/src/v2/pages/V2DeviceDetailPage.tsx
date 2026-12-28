@@ -290,8 +290,38 @@ export default function V2DeviceDetailPage() {
 
   const statusVariant = device.status === 'ONLINE' ? 'success' : device.status === 'OFFLINE' ? 'danger' : 'warning';
 
+  // WO-031: Check tagging incomplete flag
+  const taggingIncomplete = Boolean((device as unknown as Record<string, unknown>).taggingIncomplete);
+
   return (
     <div className="vf-page">
+      {/* WO-031: Persistent tagging incomplete banner — does NOT auto-dismiss */}
+      {taggingIncomplete && (
+        <div
+          role="alert"
+          style={{
+            padding: '12px 16px', marginBottom: 16,
+            background: 'rgba(245,158,11,0.08)',
+            border: '1.5px solid rgba(245,158,11,0.4)',
+            borderRadius: 8, display: 'flex', alignItems: 'flex-start', gap: 10,
+          }}
+        >
+          <span style={{ fontSize: 16, flexShrink: 0 }}>⚠️</span>
+          <div style={{ flex: 1 }}>
+            <span style={{ fontSize: 13, color: 'var(--vf-text-primary)', lineHeight: 1.5 }}>
+              This device is missing required location tags. Please add at least one location tag
+              (city, circle, site, state, or country) to complete tagging.
+            </span>
+          </div>
+          <button
+            onClick={() => setTab('summary')}
+            style={{ fontSize: 12, fontWeight: 600, color: '#f59e0b', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', flexShrink: 0 }}
+          >
+            Add Tags
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="vf-page-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

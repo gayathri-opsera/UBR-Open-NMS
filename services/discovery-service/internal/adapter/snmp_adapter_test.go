@@ -80,6 +80,9 @@ func buildWalkEntries(descriptions []string) []WalkEntry {
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
+// WO-046: tests already comprehensive via WO-013 (13 tests covering full success,
+// partial OID responses, complete failure, 257-interface truncation at 256, walk
+// errors, no-walk degradation, and device info extraction heuristics).
 
 func TestSnmpAdapter_FullSuccess(t *testing.T) {
 	fake := &walkerFake{&fakeSNMPClient{

@@ -164,18 +164,33 @@ type ScopeEntry struct {
 	Tags            []string `json:"tags,omitempty"`            // Optional tags
 }
 
+// ── WO-015: Post-walk filter criterion ───────────────────────────────────────
+
+// DiscoveryFilter is a single filter criterion applied post-SNMP-walk.
+// Field must match a field_key defined in mib2_filter_fields.yaml.
+// Operator must be a valid operator for that field's value_type.
+// Value is the filter value as a string; integer values are compared numerically.
+type DiscoveryFilter struct {
+	Field    string `json:"field"`
+	Operator string `json:"operator"`
+	Value    string `json:"value"`
+}
+
 // DiscoveryRunRequest is the request payload for POST /api/v1/discovery/runs (WO-011, WO-027, WO-008).
 type DiscoveryRunRequest struct {
 	Scope          []ScopeEntry `json:"scope"`
 	Protocol       string       `json:"protocol,omitempty"`       // SNMP_V1, SNMP_V2C
-	CredentialID   string       `json:"credentialId,omitempty"` // stored credential reference
+	CredentialID   string       `json:"credentialId,omitempty"`   // stored credential reference
 	Community      string       `json:"community,omitempty"`      // ephemeral v1/v2c community (never persisted)
 	TimeoutSeconds int          `json:"timeoutSeconds,omitempty"`
 	Retries        int          `json:"retries,omitempty"`
 	// WO-008: trigger mode and correlation identifier for multi-mode deterministic probing.
 	// TriggerMode defaults to MANUAL when absent.
-	TriggerMode   TriggerMode  `json:"triggerMode,omitempty"`
-	CorrelationID string       `json:"correlationId,omitempty"`
+	TriggerMode   TriggerMode      `json:"triggerMode,omitempty"`
+	CorrelationID string           `json:"correlationId,omitempty"`
+	// WO-015: post-walk filter criteria. omitempty ensures existing callers without
+	// filters continue to deserialize correctly.
+	Filters       []DiscoveryFilter `json:"filters,omitempty"`
 }
 
 // DiscoveryRunResponse is the successful response for creating a discovery run (WO-011).
@@ -372,6 +387,9 @@ type DiscoveryRun struct {
 	ProbeAttempts       []ProbeAttempt // ordered probe attempt chain per run (aggregated across all targets)
 	SuccessfulProbeType ProbeType      // first probe type that produced usable evidence
 	RetryAt             *time.Time     // when this run should be retried (event-driven runs)
+	// WO-048: post-walk filter criteria persisted with the run so the filter engine
+	// can apply them when results are assembled after the SNMP stage completes.
+	Filters             []DiscoveryFilter
 }
 
 // DiscoveryRunSummary is the list-row shape for GET /discovery/runs (WO-003).

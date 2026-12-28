@@ -44,6 +44,8 @@ public class InventoryController {
             @RequestParam(required = false) String deviceType,
             @RequestParam(required = false) String genericDeviceType,
             @RequestParam(required = false) String status,
+            // WO-018: optional filter to retrieve only devices missing a location tag.
+            @RequestParam(required = false) Boolean taggingIncomplete,
             @RequestParam(required = false, defaultValue = "0") int page,
             @RequestParam(required = false, defaultValue = "100") int limit) {
         if (serial != null) {
@@ -61,10 +63,10 @@ public class InventoryController {
                     .map(ResponseEntity::ok)
                     .orElse(ResponseEntity.notFound().build());
         }
-        // List all devices with optional type/status filters — DB-level pagination (WO-008).
+        // List all devices with optional type/status/taggingIncomplete filters — DB-level pagination (WO-008/WO-018).
         try {
             PagedResponse<Device> paged = inventoryService.listDevices(
-                    deviceType, status, genericDeviceType, page, limit);
+                    deviceType, status, null, genericDeviceType, taggingIncomplete, page, limit);
             return ResponseEntity.ok(paged);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest()

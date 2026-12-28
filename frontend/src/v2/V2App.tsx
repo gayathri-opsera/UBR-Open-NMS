@@ -55,6 +55,8 @@ const V2DeviceTypesPage    = lazy(() => import('./pages/V2DeviceTypesPage'));
 const V2NodeViewDesignerPage = lazy(() => import('./pages/V2NodeViewDesignerPage'));
 // In-app documentation — search, PDF export, full page coverage
 const V2DocsPage = lazy(() => import('./pages/V2DocsPage'));
+// WO-045: AI Insights — predictions, self-healing, action history
+const V2AiInsightsPage = lazy(() => import('./pages/V2AiInsightsPage'));
 
 // ── Auth guard ────────────────────────────────────────────────────────────────
 
@@ -251,6 +253,8 @@ export function V2App() {
                 />
                 {/* In-app documentation — /v2/docs/:slug? */}
                 <Route path="docs/:slug?" element={<V2DocsPage />} />
+                {/* WO-045: AI Insights — predictions, self-healing, action history */}
+                <Route path="ai-insights" element={<V2AiInsightsPage />} />
                 <Route path="*" element={<V2NotFoundPage />} />
               </Routes>
             </Suspense>

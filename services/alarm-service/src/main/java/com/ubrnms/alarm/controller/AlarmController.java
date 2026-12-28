@@ -31,8 +31,10 @@ public class AlarmController {
             @RequestParam(required = false) String deviceId,
             @RequestParam(required = false) String networkId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to) {
-        return ResponseEntity.ok(alarmService.queryAlarms(severity, deviceId, networkId, from, to));
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
+            // WO-036: optional tag filters in "category:value" format, e.g. ["type:BTS","circle:Delhi"]
+            @RequestParam(required = false) List<String> tagFilters) {
+        return ResponseEntity.ok(alarmService.queryAlarms(severity, deviceId, networkId, from, to, tagFilters));
     }
 
     @GetMapping("/top-reported")

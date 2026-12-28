@@ -1255,6 +1255,24 @@ router.post('/runs', async (req, res, next) => {
         // Inventory state at discovery time: true only for a device an admin already provisioned.
         provisioned:       !!managed,
         ...(deprovisioned ? { deprovisionedFlag: true } : {}),
+        // WO-047: MIB-II structured data shape for frontend DiscoveryResult
+        protocol:          'snmp',
+        mib2Capable:       !!(mib.sysDescr || mib.sysObjectID),
+        mib2: {
+          sysDescr:        mib.sysDescr   || '',
+          sysObjectID:     mib.sysObjectID || '',
+          sysName:         mib.sysName    || '',
+          sysLocation:     mib.sysLocation || '',
+          sysContact:      mib.sysContact  || '',
+          ifCount:         (inventoryForHost && inventoryForHost.ifDescriptions ? inventoryForHost.ifDescriptions.length : 0),
+          ifDescriptions:  (inventoryForHost && inventoryForHost.ifDescriptions) || [],
+        },
+        deviceInfo: {
+          vendor:          vendor || 'Unknown',
+          model:           model  || 'SNMP Device',
+          deviceType:      generic || 'UNKNOWN',
+          description:     mib.sysDescr || '',
+        },
       });
       console.log(`[discovery-stub] bypass ✅ ${host}:${port} vendor=${vendor} type=${generic}${attrs.role ? ` (device-reported ${attrs.roleSource})` : ''} defId=${defId} inventory=${managed ? 'managed' : deprovisioned ? 'deprovisioned' : 'not-provisioned'}`);
     } catch (err) {
@@ -1266,6 +1284,9 @@ router.post('/runs', async (req, res, next) => {
         sysName: null, sysDescr: null, sysObjectID: null,
         sysLocation: null, sysContact: null, vendor: null, model: null,
         genericDeviceType: null, productDefinitionId: null, macAddress: null,
+        protocol: 'snmp', mib2Capable: false,
+        mib2: { sysDescr: '', sysObjectID: '', sysName: '', sysLocation: '', sysContact: '', ifCount: 0, ifDescriptions: [] },
+        deviceInfo: { vendor: null, model: null, deviceType: null, description: '' },
         discoveryMethod: 'ICMP_BYPASS',
       });
     }

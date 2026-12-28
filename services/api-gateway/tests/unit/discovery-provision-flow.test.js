@@ -82,7 +82,8 @@ function buildApp() {
 const TARGET = 'host.docker.internal:1162';          // demo simulator port → built-in MIB, no real agent
 const PROVISION_HOST = (over = {}) => ({
   ip: TARGET, deviceType: 'BTS', serialNumber: 'SN-EOC-A60-BTS-01', macAddress: '',
-  sysName: 'EOC-A60-BTS-01', vendor: 'EOC', model: 'Configurations_GUI', ...over,
+  sysName: 'EOC-A60-BTS-01', vendor: 'EOC', model: 'Configurations_GUI',
+  productDefinitionId: 'pd-eoc-a60-bts', ...over,
 });
 
 describe('Discovery → Provision → Deprovision (stub layer)', () => {

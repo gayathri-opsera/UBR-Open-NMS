@@ -118,6 +118,11 @@ const ACTION_PERMISSIONS = {
   'kpi.settings.manage':             new Set(['admin']),
   // Tagging enforcement policy — admin only
   'tagging.enforcement.manage':      new Set(['admin']),
+  // WO-074: Self-healing exclusion controls — admin only
+  'self_healing.exclusions.manage':  new Set(['admin']),
+  // WO-076: Approve or reject self-healing suggestions — admin and operator
+  'self_healing.suggestions.approve': new Set(['admin', 'operator']),
+  'self_healing.suggestions.reject':  new Set(['admin', 'operator']),
 };
 
 /**

@@ -294,3 +294,53 @@ export async function updateKpiSettings(
   const res = await apiClient.put('/admin/kpi-settings', patch);
   return unwrap<KpiSettingsDto>(res.data);
 }
+
+// ── WO-024: AI Settings ────────────────────────────────────────────────────────
+
+/**
+ * AI engine configuration stored per tenant.
+ * SECURITY: apiKeyRef is a vault reference — the actual key is NEVER returned by GET.
+ */
+export interface AiSettingsDto {
+  llmProvider: 'openai' | 'azure_openai' | 'anthropic';
+  /** Vault reference key — NEVER the actual API key. */
+  apiKeyRef: string;
+  modelName: string;
+  maxTokens: number;
+  temperatureSetting: number;
+  insightCadenceMinutes: number;
+  selfHealingEnabled: boolean;
+  selfHealingMode: 'suggest' | 'auto_execute';
+  isDefault?: boolean;
+}
+
+/** Fetch the current AI engine settings. */
+export async function fetchAiSettings(): Promise<AiSettingsDto> {
+  const res = await apiClient.get('/admin/ai-settings');
+  return unwrap<AiSettingsDto>(res.data);
+}
+
+/** Update AI engine settings (admin only). */
+export async function updateAiSettings(patch: Partial<AiSettingsDto>): Promise<AiSettingsDto> {
+  const res = await apiClient.put('/admin/ai-settings', patch);
+  return unwrap<AiSettingsDto>(res.data);
+}
+
+// ── WO-025: Platform Settings ─────────────────────────────────────────────────
+
+export interface PlatformSettings {
+  location_tag_enforcement: 'warning' | 'block';
+  kpi_max_per_device: number;
+}
+
+/** Fetch platform-wide settings. */
+export async function fetchPlatformSettings(): Promise<PlatformSettings> {
+  const res = await apiClient.get('/admin/settings');
+  return unwrap<PlatformSettings>(res.data);
+}
+
+/** Update platform-wide settings (admin only). */
+export async function updatePlatformSettings(patch: Partial<PlatformSettings>): Promise<PlatformSettings> {
+  const res = await apiClient.put('/admin/settings', patch);
+  return unwrap<PlatformSettings>(res.data);
+}
