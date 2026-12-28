@@ -60,6 +60,23 @@ const UserKpiPreferenceSchema = new mongoose.Schema(
       enum:    [...GRANULARITIES, null],
       default: null,
     },
+
+    // ── WO-008: Per-device metric selection ─────────────────────────────────
+    // When present, overrides pinnedMetrics for the specified device.
+    // Documents in the same collection with deviceId set represent per-device prefs;
+    // documents without deviceId represent global (all-device) prefs.
+    // The compound unique index on {userId, deviceId} ensures one doc per pair.
+    deviceId: { type: String, default: null, index: true },
+
+    /** Selected KPI params for this device (WO-008). */
+    selectedMetrics: {
+      type:    [String],
+      default: [],
+      validate: {
+        validator: (arr) => arr.every((m) => KPI_PARAMS.includes(m)),
+        message:   'selectedMetrics contains unrecognised KPI param(s)',
+      },
+    },
   },
   {
     timestamps: true,
@@ -77,5 +94,9 @@ UserKpiPreferenceSchema.pre('save', function (next) {
   }
   next();
 });
+
+// WO-008: Compound unique index on {userId, deviceId} for per-device preferences
+// (deviceId=null for global preference doc, deviceId=<id> for per-device docs)
+UserKpiPreferenceSchema.index({ userId: 1, deviceId: 1 }, { unique: true, sparse: false });
 
 module.exports = mongoose.model('UserKpiPreference', UserKpiPreferenceSchema);

@@ -146,3 +146,61 @@ export async function fetchDeviceAvailabilitySummary(
   );
   return res.data;
 }
+
+// ── WO-008: Per-user global KPI preferences ───────────────────────────────────
+
+export interface UserKpiPreferencesDto {
+  userId:             string;
+  pinnedMetrics:      KpiParam[];
+  hiddenMetrics:      KpiParam[];
+  defaultTimeRange:   TimeRange;
+  defaultGranularity: 'DAILY' | '1HOUR' | '15MIN' | null;
+  isDefault?:         boolean;
+}
+
+/** Fetch the current user's global KPI preferences (pinned/hidden metrics, default time range). */
+export async function fetchUserKpiPreferences(): Promise<UserKpiPreferencesDto> {
+  const res = await apiClient.get<UserKpiPreferencesDto>('/kpi/preferences');
+  return res.data;
+}
+
+/** Update the current user's global KPI preferences. */
+export async function updateUserKpiPreferences(
+  patch: Partial<Omit<UserKpiPreferencesDto, 'userId' | 'isDefault'>>,
+): Promise<UserKpiPreferencesDto> {
+  const res = await apiClient.put<UserKpiPreferencesDto>('/kpi/preferences', patch);
+  return res.data;
+}
+
+// ── WO-008: Per-device KPI metric selection ───────────────────────────────────
+
+export interface DeviceKpiPreferenceDto {
+  userId:          string;
+  deviceId:        string;
+  selectedMetrics: KpiParam[];
+  updatedAt?:      string;
+}
+
+/**
+ * Fetch the current user's selected KPI metrics for a specific device.
+ * Returns { selectedMetrics: [] } when no preference exists.
+ */
+export async function fetchKpiPreferences(deviceId: string): Promise<DeviceKpiPreferenceDto> {
+  const res = await apiClient.get<DeviceKpiPreferenceDto>(`/kpi/preferences/${encodeURIComponent(deviceId)}`);
+  return res.data;
+}
+
+/**
+ * Save the current user's selected KPI metrics for a specific device.
+ * selectedMetrics must be a subset of KPI_PARAMS; length must not exceed kpi_max_per_device.
+ */
+export async function updateKpiPreferences(
+  deviceId: string,
+  selectedMetrics: KpiParam[],
+): Promise<DeviceKpiPreferenceDto> {
+  const res = await apiClient.put<DeviceKpiPreferenceDto>(
+    `/kpi/preferences/${encodeURIComponent(deviceId)}`,
+    { selectedMetrics },
+  );
+  return res.data;
+}
