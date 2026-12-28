@@ -1,7 +1,8 @@
 // Mongosh-compatible KPI seed script — no require(), runs directly in mongosh
-// Usage: mongosh ubr_nms --file /tmp/seed-kpi.mongosh.js
+// WO-009: database name reconciled to 'ubrnms_kpi' (matches kpi-query-service application.yml)
+// Usage: mongosh ubrnms_kpi --file /tmp/seed-kpi.mongosh.js
 
-const col = db.getSiblingDB('ubr_nms').getCollection('kpi_warm');
+const col = db.getSiblingDB('ubrnms_kpi').getCollection('kpi_warm');
 col.deleteMany({});
 print('Cleared kpi_warm collection');
 
