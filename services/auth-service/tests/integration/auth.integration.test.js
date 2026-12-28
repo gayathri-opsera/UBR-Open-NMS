@@ -273,3 +273,49 @@ describe('WO-007: Authorization boundary tests', () => {
     expect(checkActionPermission('', { role: 'admin' })).toBe(false);
   });
 });
+
+// ── WO-011: Admin Settings ACTION_PERMISSIONS integration tests ───────────────
+describe('WO-011: checkActionPermission_mw integration — kpi.settings.manage', () => {
+  const express = require('express');
+  const { checkActionPermission_mw, authenticate } = require('../../src/middleware/rbac.middleware');
+
+  let testApp;
+  let operatorToken, adminToken;
+
+  beforeAll(async () => {
+    const { User } = require('../../src/models/user.model');
+    await User.create({ username: 'admin-wo011', email: 'admin-wo011@test.com', role: 'admin', isLdapUser: true });
+    await User.create({ username: 'oper-wo011', email: 'oper-wo011@test.com', role: 'operator', isLdapUser: true });
+
+    ldapService.authenticate.mockResolvedValue({ dn: 'uid=admin-wo011', mail: 'admin-wo011@test.com' });
+    const aRes = await request(app).post('/api/v1/auth/login').send({ username: 'admin-wo011', password: 'x' });
+    adminToken = aRes.body.data.accessToken;
+
+    ldapService.authenticate.mockResolvedValue({ dn: 'uid=oper-wo011', mail: 'oper-wo011@test.com' });
+    const oRes = await request(app).post('/api/v1/auth/login').send({ username: 'oper-wo011', password: 'x' });
+    operatorToken = oRes.body.data.accessToken;
+
+    // Mount a test route protected by kpi.settings.manage
+    testApp = express();
+    testApp.use(authenticate);
+    testApp.get('/test-kpi-settings', checkActionPermission_mw('kpi.settings.manage', 'kpiSettings'), (_req, res) => {
+      res.status(200).json({ ok: true });
+    });
+  });
+
+  test('operator receives 403 FORBIDDEN_ACTION on kpi.settings.manage route', async () => {
+    const res = await request(testApp)
+      .get('/test-kpi-settings')
+      .set('Authorization', `Bearer ${operatorToken}`);
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('FORBIDDEN_ACTION');
+  });
+
+  test('admin receives 200 on kpi.settings.manage route', async () => {
+    const res = await request(testApp)
+      .get('/test-kpi-settings')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.ok).toBe(true);
+  });
+});

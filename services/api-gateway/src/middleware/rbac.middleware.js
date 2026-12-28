@@ -111,6 +111,13 @@ const ACTION_PERMISSIONS = {
   'admin.kpi_max.write':              new Set(['admin']),
   // Tagging enforcement level (warning vs block) — admin only
   'admin.tagging_enforcement.write':  new Set(['admin']),
+  // ── WO-011: Admin settings actions (REQ-04, REQ-07, REQ-08) ──────────────────
+  // AI Agent Service settings — admin only (API key vault path, model config)
+  'ai.settings.manage':              new Set(['admin']),
+  // KPI limits and display settings — admin only
+  'kpi.settings.manage':             new Set(['admin']),
+  // Tagging enforcement policy — admin only
+  'tagging.enforcement.manage':      new Set(['admin']),
 };
 
 /**

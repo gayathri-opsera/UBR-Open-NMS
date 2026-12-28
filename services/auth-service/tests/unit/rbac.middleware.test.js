@@ -131,3 +131,52 @@ describe('rbac.middleware — ACTION_PERMISSIONS (WO-025 auditor)', () => {
     expect(checkActionPermission('unknown.action.xyz', { role: 'admin' })).toBe(false);
   });
 });
+
+// ── WO-011: Admin Settings Permissions (REQ-04, REQ-07, REQ-08) ──────────────
+describe('Admin Settings Permissions', () => {
+  const { checkActionPermission } = rbacMiddleware;
+
+  const NON_ADMIN_ROLES = ['operator', 'user', 'viewer', 'noc_operator', 'network_engineer', 'compliance', 'auditor'];
+
+  // ai.settings.manage — REQ-08 (AI Agent Service settings)
+  test('admin may manage AI settings', () => {
+    expect(checkActionPermission('ai.settings.manage', { role: 'admin' })).toBe(true);
+  });
+
+  NON_ADMIN_ROLES.forEach((role) => {
+    test(`${role} is denied AI settings management`, () => {
+      expect(checkActionPermission('ai.settings.manage', { role })).toBe(false);
+    });
+  });
+
+  // kpi.settings.manage — REQ-07 (KPI limits)
+  test('admin may manage KPI settings', () => {
+    expect(checkActionPermission('kpi.settings.manage', { role: 'admin' })).toBe(true);
+  });
+
+  NON_ADMIN_ROLES.forEach((role) => {
+    test(`${role} is denied KPI settings management`, () => {
+      expect(checkActionPermission('kpi.settings.manage', { role })).toBe(false);
+    });
+  });
+
+  // tagging.enforcement.manage — REQ-04 (tagging enforcement policy)
+  test('admin may manage tagging enforcement', () => {
+    expect(checkActionPermission('tagging.enforcement.manage', { role: 'admin' })).toBe(true);
+  });
+
+  NON_ADMIN_ROLES.forEach((role) => {
+    test(`${role} is denied tagging enforcement management`, () => {
+      expect(checkActionPermission('tagging.enforcement.manage', { role })).toBe(false);
+    });
+  });
+
+  // Case-insensitive role normalization
+  test('Admin (mixed-case) may manage KPI settings', () => {
+    expect(checkActionPermission('kpi.settings.manage', { role: 'Admin' })).toBe(true);
+  });
+
+  test('ADMIN (uppercase) may manage AI settings', () => {
+    expect(checkActionPermission('ai.settings.manage', { role: 'ADMIN' })).toBe(true);
+  });
+});
