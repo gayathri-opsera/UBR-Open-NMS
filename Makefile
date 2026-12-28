@@ -3,7 +3,8 @@
 SERVICES := api-gateway auth-service alarm-service audit-service \
             config-service event-collector kpi-query notification-service \
             inventory-service kpi-aggregation discovery-service kpi-collector \
-            topology-service config-push-worker report-service
+            topology-service config-push-worker report-service \
+            ai-agent-service
 
 ##@ Build
 

@@ -50,6 +50,8 @@ SERVICES = [
     ("mobinet-sync",          "go",       8080,  "services/mobinet-sync",           False),
     ("mycom-forwarder",       "go",       8080,  "services/mycom-forwarder",        False),
     ("netcool-forwarder",     "go",       8080,  "services/netcool-forwarder",      False),
+    # WO-010: AI Agent Service (Python/FastAPI, REQ-08)
+    ("ai-agent-service",      "python",   8095,  "services/ai-agent-service",       False),
     ("syslog-forwarder",      "go",       8080,  "services/syslog-forwarder",       False),
 ]
 

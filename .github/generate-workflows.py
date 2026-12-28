@@ -28,6 +28,8 @@ SERVICES = {
     "health-monitor":          ("java",   "mvn -B package -DskipTests", "mvn -B test", "", ""),
     "netcool-forwarder":       ("go",     "go build ./...",             "go test ./... -cover", "", ""),
     "mycom-forwarder":         ("go",     "go build ./...",             "go test ./... -cover", "", ""),
+    # WO-010: AI Agent Service (Python/FastAPI, REQ-08)
+    "ai-agent-service":        ("python", "pip install -e '.[dev]'",    "pytest --cov=src --cov-fail-under=80", "", ""),
     "syslog-forwarder":        ("go",     "go build ./...",             "go test ./... -cover", "", ""),
 }
 

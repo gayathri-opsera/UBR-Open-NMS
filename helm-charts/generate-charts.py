@@ -16,6 +16,8 @@ SERVICES = {
     "kpi-query-service":       (8089, "ubr-platform", 2,  8,  70, True),
     "diagnostics-service":     (8090, "ubr-platform", 2,  8,  70, True),
     "report-service":          (8091, "ubr-platform", 2,  6,  70, False),  # Python
+    # WO-010: AI Agent Service (Python/FastAPI, REQ-08)
+    "ai-agent-service":        (8095, "ubr-platform", 2,  6,  70, False),  # Python
     "config-management-service":(8080,"ubr-platform", 2,  8,  70, True),
     "topology-service":        (8080, "ubr-platform", 2,  8,  70, True),
     "notification-service":    (3030, "ubr-platform", 2,  8,  70, False),  # Node.js

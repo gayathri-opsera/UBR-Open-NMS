@@ -1,10 +1,11 @@
 """
 Health endpoint tests — WO-010 AC1 (service starts and responds on /healthz).
+Tests the src.app module which follows the report-service FastAPI pattern.
 """
 import pytest
 from httpx import AsyncClient, ASGITransport
 
-from main import app
+from src.app import app
 
 
 @pytest.mark.asyncio
