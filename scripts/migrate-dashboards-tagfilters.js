@@ -1,66 +1,131 @@
 /**
  * migrate-dashboards-tagfilters.js — WO-012
  *
- * Migrates the `dashboards` MongoDB collection:
- *   - Adds `tagFilters: []` to all documents that do not already have it.
- *   - Preserves the legacy `scope` field for backward-compatible reads.
- *   - Adds `widgetLayout: []` to all documents that lack it (widget-grid prep).
+ * Migrates the ubrnms_config.custom_dashboards MongoDB collection:
+ *
+ *   1. Copies the legacy `scope` field to `_legacyScope` (once, for rollback safety).
+ *   2. Derives `tagFilters` from scope using the BTS/CPE/BOTH mapping
+ *      (skipped if tagFilters already exists — idempotency guard).
+ *   3. Extends each widget subdocument with:
+ *      weight (from span), formula, thresholds, grain, dateRange.
+ *
+ * Scope → tagFilters mapping:
+ *   'BTS'  → [{ category: 'type', value: 'BTS' }]
+ *   'CPE'  → [{ category: 'type', value: 'CPE' }]
+ *   'BOTH' → []
+ *   other  → [] (warning logged)
  *
  * Usage:
- *   node scripts/migrate-dashboards-tagfilters.js [MONGO_URI] [DATABASE]
- *
- * Defaults:
- *   MONGO_URI = mongodb://localhost:27017
- *   DATABASE  = ubrnms
+ *   MONGO_URI=mongodb://localhost:27017 node scripts/migrate-dashboards-tagfilters.js
+ *   node scripts/migrate-dashboards-tagfilters.js  (uses MONGO_URI env var or default)
  *
  * Exit codes:
  *   0 — migration succeeded (or nothing to do)
- *   1 — migration failed
+ *   1 — migration failed (fatal connection error)
  *
- * Idempotent: safe to run multiple times; already-migrated documents are
- * skipped (the $exists check prevents no-op writes).
+ * Idempotent: documents with tagFilters already set are not modified.
+ * Per-document try/catch: a malformed document is logged and skipped.
  */
 'use strict';
 
 const { MongoClient } = require('mongodb');
 
-const MONGO_URI = process.argv[2] || 'mongodb://localhost:27017';
-const DATABASE  = process.argv[3] || 'ubrnms';
+const MONGO_URI  = process.env.MONGO_URI || process.argv[2] || 'mongodb://localhost:27017';
+const DB_NAME    = process.env.MONGO_DB   || process.argv[3] || 'ubrnms_config';
+const COLLECTION = 'custom_dashboards';
 
+// ── Helper: map legacy scope → tagFilters array ───────────────────────────────
+function scopeToTagFilters(scope, docId) {
+  if (scope === 'BTS')  return [{ category: 'type', value: 'BTS' }];
+  if (scope === 'CPE')  return [{ category: 'type', value: 'CPE' }];
+  if (scope === 'BOTH') return [];
+  // Unexpected scope — emit warning, default to empty (safe)
+  if (scope != null && scope !== '') {
+    console.warn(`  [WARN] doc ${docId}: unexpected scope '${scope}' — defaulting tagFilters to []`);
+  }
+  return [];
+}
+
+// ── Helper: migrate a single widget to include extended fields ─────────────────
+function migrateWidget(widget) {
+  const w = typeof widget === 'object' && widget !== null ? { ...widget } : {};
+  if (!('weight' in w))     w.weight    = typeof w.span === 'number' && w.span >= 1 ? w.span : 1;
+  if (!('formula' in w))    w.formula   = '';
+  if (!('thresholds' in w)) w.thresholds = null;
+  if (!('grain' in w))      w.grain     = null;
+  if (!('dateRange' in w))  w.dateRange  = null;
+  return w;
+}
+
+// ── Main migration ─────────────────────────────────────────────────────────────
 async function migrate() {
   const client = new MongoClient(MONGO_URI, { connectTimeoutMS: 10_000 });
+  let migrated = 0;
+  let skipped  = 0;
+  let errors   = 0;
+
   try {
     await client.connect();
-    const db  = client.db(DATABASE);
-    const col = db.collection('dashboards');
+    console.log(`Connected to MongoDB. Database: ${DB_NAME}, Collection: ${COLLECTION}`);
 
-    // 1. Add tagFilters to documents missing it
-    const tagFiltersResult = await col.updateMany(
-      { tagFilters: { $exists: false } },
-      { $set: { tagFilters: [] } }
-    );
+    const col    = client.db(DB_NAME).collection(COLLECTION);
+    const total  = await col.countDocuments();
+    console.log(`Found ${total} document(s) in ${COLLECTION}`);
 
-    // 2. Add widgetLayout to documents missing it (future grid support)
-    const widgetLayoutResult = await col.updateMany(
-      { widgetLayout: { $exists: false } },
-      { $set: { widgetLayout: [] } }
-    );
+    // Cursor-based iteration — avoids loading all docs into memory (edge case: 1000+ dashboards)
+    const cursor = col.find({});
 
-    // 3. Ensure scope defaults to 'BOTH' where null/undefined (legacy safety)
-    const scopeResult = await col.updateMany(
-      { scope: { $in: [null, undefined] } },
-      { $set: { scope: 'BOTH' } }
-    );
+    for await (const doc of cursor) {
+      try {
+        const docId = doc._id;
 
-    console.log('Migration complete:');
-    console.log(`  tagFilters added:    ${tagFiltersResult.modifiedCount} documents`);
-    console.log(`  widgetLayout added:  ${widgetLayoutResult.modifiedCount} documents`);
-    console.log(`  scope defaulted:     ${scopeResult.modifiedCount} documents`);
+        // Idempotency: skip if already migrated
+        if ('tagFilters' in doc && '_legacyScope' in doc) {
+          skipped++;
+          continue;
+        }
 
-    const totalDocs = await col.countDocuments();
-    console.log(`  Total documents:     ${totalDocs}`);
-  } catch (err) {
-    console.error('Migration failed:', err.message);
+        const $set = {};
+
+        // 1. Preserve legacy scope in _legacyScope (write once)
+        if (!('_legacyScope' in doc)) {
+          $set._legacyScope = doc.scope ?? 'BOTH';
+        }
+
+        // 2. Derive tagFilters from scope (write once)
+        if (!('tagFilters' in doc)) {
+          $set.tagFilters = scopeToTagFilters(doc.scope, docId);
+        }
+
+        // 3. Migrate widget array — only update if any widget is missing extended fields
+        const rawWidgets = Array.isArray(doc.widgets) ? doc.widgets : [];
+        const needsWidgetMigration = rawWidgets.some(
+          (w) => w && (!('weight' in w) || !('formula' in w) || !('thresholds' in w) || !('grain' in w) || !('dateRange' in w))
+        );
+        if (needsWidgetMigration || rawWidgets.length === 0 && !('tagFilters' in doc)) {
+          $set.widgets = rawWidgets.map(migrateWidget);
+        }
+
+        if (Object.keys($set).length > 0) {
+          await col.updateOne({ _id: docId }, { $set });
+          migrated++;
+        } else {
+          skipped++;
+        }
+      } catch (docErr) {
+        errors++;
+        console.error(`  [ERROR] doc ${doc._id}: ${docErr.message}`);
+        // Continue with next document — per-document error isolation
+      }
+    }
+
+    console.log('\nMigration complete:');
+    console.log(`  migrated: ${migrated} document(s)`);
+    console.log(`  skipped:  ${skipped} document(s) (already migrated or no changes needed)`);
+    console.log(`  errors:   ${errors} document(s) (see above for details)`);
+    console.log(`  total:    ${total} document(s)`);
+  } catch (fatalErr) {
+    console.error('Fatal migration error:', fatalErr.message);
     process.exit(1);
   } finally {
     await client.close();

@@ -28,14 +28,31 @@ interface Widget {
   title: string;
   chartType: ChartType;
   dataSource: DataSource;
+  /** Legacy layout width — 1 or 2 columns. Superseded by weight. */
   span: 1 | 2;
+  /**
+   * WO-012: Grid weight (1–4 columns). Migrated from span.
+   * Default: 1.
+   */
+  weight: number;
+  /** WO-012: Optional formula string for computed metrics. '' = use raw dataSource. */
+  formula: string;
+  /** WO-012: Threshold bands for colour-coded display. null = not configured. */
+  thresholds: { excellent: number; good: number; needsImprovement: number; lowerIsBetter: boolean } | null;
+  /** WO-012: Time granularity override. null = inherit dashboard default. */
+  grain: 'hourly' | 'daily' | 'weekly' | null;
+  /** WO-012: Date range override. null = inherit dashboard default. */
+  dateRange: string | null;
 }
 
-/** WO-005/WO-012: Tag-based scope filter stored per dashboard. */
+/**
+ * WO-005/WO-012: Tag-based scope filter stored per dashboard.
+ * category is the tag key (e.g. 'type', 'site', 'region').
+ */
 interface TagFilter {
-  /** Tag key (e.g. "circle", "city", "site"). */
-  key: string;
-  /** Tag value to match (e.g. "Mumbai", "Delhi-North"). */
+  /** Tag category / key (e.g. "type", "site", "region"). */
+  category: string;
+  /** Tag value to match (e.g. "BTS", "CPE", "MH01"). */
   value: string;
 }
 
@@ -45,8 +62,10 @@ interface Dashboard {
   description: string;
   /** Legacy scope field — preserved for backward compat; prefer tagFilters for new dashboards. */
   scope: DashboardScope;
+  /** WO-012: Original scope preserved in MongoDB for rollback safety. */
+  _legacyScope?: string;
   /**
-   * WO-005: Tag-based scope filters.  An empty array means "all devices".
+   * WO-005/WO-012: Canonical tag-based scope filters. Empty array = all devices.
    * Filters are ANDed: a device must match ALL filters to appear in this dashboard.
    */
   tagFilters: TagFilter[];
@@ -673,17 +692,32 @@ function loadFromCache(): Dashboard[] {
 
 /** Map an API response document → Dashboard shape (id may come as _id or id) */
 function fromApi(d: Record<string, unknown>): Dashboard {
+  const rawWidgets = Array.isArray(d.widgets) ? (d.widgets as Record<string, unknown>[]) : [];
   return {
-    id:          String(d.id ?? d._id ?? ''),
-    name:        String(d.name ?? ''),
-    description: String(d.description ?? ''),
-    scope:       (d.scope as Dashboard['scope']) ?? 'BOTH',
-    // WO-005/WO-012: tagFilters — new canonical scoping field (empty array = all devices)
-    tagFilters:  Array.isArray(d.tagFilters) ? (d.tagFilters as TagFilter[]) : [],
-    widgets:     (d.widgets as Dashboard['widgets']) ?? [],
-    isDefault:   Boolean(d.isDefault),
-    updatedAt:   String(d.updatedAt ?? new Date().toISOString()),
-    filters:     (d.filters as Dashboard['filters']) ?? {},
+    id:           String(d.id ?? d._id ?? ''),
+    name:         String(d.name ?? ''),
+    description:  String(d.description ?? ''),
+    scope:        (d.scope as Dashboard['scope']) ?? 'BOTH',
+    // WO-012: preserve _legacyScope if present in API response
+    _legacyScope: d._legacyScope !== undefined ? String(d._legacyScope) : undefined,
+    // WO-005/WO-012: tagFilters — canonical scoping field (empty array = all devices)
+    tagFilters:   Array.isArray(d.tagFilters) ? (d.tagFilters as TagFilter[]) : [],
+    // WO-012: map widgets with extended fields — backward-compat defaults for pre-migration docs
+    widgets: rawWidgets.map((w) => ({
+      id:         String(w.id ?? ''),
+      title:      String(w.title ?? ''),
+      chartType:  (w.chartType as Widget['chartType']) ?? 'number',
+      dataSource: String(w.dataSource ?? ''),
+      span:       (typeof w.span === 'number' ? w.span : 1) as 1 | 2,
+      weight:     typeof w.weight === 'number' ? w.weight : (typeof w.span === 'number' ? (w.span as number) : 1),
+      formula:    typeof w.formula === 'string' ? w.formula : '',
+      thresholds: (w.thresholds ?? null) as Widget['thresholds'],
+      grain:      (w.grain ?? null) as Widget['grain'],
+      dateRange:  (w.dateRange ?? null) as string | null,
+    })),
+    isDefault:  Boolean(d.isDefault),
+    updatedAt:  String(d.updatedAt ?? new Date().toISOString()),
+    filters:    (d.filters as Dashboard['filters']) ?? {},
   };
 }
 

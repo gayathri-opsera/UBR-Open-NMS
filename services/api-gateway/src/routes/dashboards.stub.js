@@ -38,6 +38,24 @@ function toApi(doc) {
   return { id: String(_id), ...rest };
 }
 
+/**
+ * WO-012: Normalize a widget coming from the API body to include all extended fields.
+ * Provides defaults for weight, formula, thresholds, grain, dateRange.
+ * @param {object} w — raw widget from request body
+ * @returns {object} widget with all required fields
+ */
+function normalizeWidget(w) {
+  if (!w || typeof w !== 'object') return w;
+  return {
+    ...w,
+    weight:     typeof w.weight    === 'number' ? w.weight : (typeof w.span === 'number' ? w.span : 1),
+    formula:    typeof w.formula   === 'string' ? w.formula : '',
+    thresholds: w.thresholds !== undefined ? w.thresholds : null,
+    grain:      w.grain      !== undefined ? w.grain      : null,
+    dateRange:  w.dateRange  !== undefined ? w.dateRange  : null,
+  };
+}
+
 // ── LIST ─────────────────────────────────────────────────────────────────────
 router.get('/', async (req, res) => {
   const user  = req.user?.username || 'anonymous';
@@ -59,9 +77,9 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
   const user = req.user?.username || 'anonymous';
   // WO-005/WO-012: accept tagFilters (new) alongside scope (legacy).
-  // tagFilters is the canonical field going forward; scope is preserved for
-  // legacy clients and migrated dashboards (see scripts/migrate-dashboards-tagfilters.js).
-  const { name, description, scope, tagFilters, widgets, isDefault, filters, isShared } = req.body || {};
+  // tagFilters is the canonical field going forward; scope is preserved as _legacyScope
+  // for rollback safety and backward-compat reads.
+  const { name, description, scope, tagFilters, _legacyScope, widgets, isDefault, filters, isShared } = req.body || {};
 
   if (!name?.trim()) {
     return res.status(400).json({ code: 'VALIDATION_ERROR', message: 'name is required' });
@@ -87,19 +105,23 @@ router.post('/', async (req, res) => {
     }
 
     const now = new Date();
+    // WO-012: _legacyScope preserves the original scope for rollback safety
+    const resolvedLegacyScope = _legacyScope || resolvedScope || 'BOTH';
     const doc = {
-      _id:         `dash-${Date.now()}`,
-      name:        name.trim(),
-      description: description || '',
-      scope:       resolvedScope,
-      tagFilters:  resolvedTagFilters,
-      widgets:     Array.isArray(widgets) ? widgets : [],
-      isDefault:   Boolean(isDefault),
-      isShared:    Boolean(isShared),
-      filters:     filters || {},
-      createdBy:   user,
-      createdAt:   now,
-      updatedAt:   now,
+      _id:          `dash-${Date.now()}`,
+      name:         name.trim(),
+      description:  description || '',
+      scope:        resolvedScope,
+      _legacyScope: resolvedLegacyScope,
+      tagFilters:   resolvedTagFilters,
+      // WO-012: normalize each widget to include extended fields (weight, formula, thresholds, grain, dateRange)
+      widgets:      Array.isArray(widgets) ? widgets.map(normalizeWidget) : [],
+      isDefault:    Boolean(isDefault),
+      isShared:     Boolean(isShared),
+      filters:      filters || {},
+      createdBy:    user,
+      createdAt:    now,
+      updatedAt:    now,
     };
 
     await col.insertOne(doc);
@@ -127,8 +149,8 @@ router.get('/:id', async (req, res) => {
 // ── UPDATE ────────────────────────────────────────────────────────────────────
 router.put('/:id', async (req, res) => {
   const user = req.user?.username || 'anonymous';
-  // WO-005/WO-012: accept tagFilters alongside legacy scope on PUT
-  const { name, description, scope, tagFilters, widgets, isDefault, filters, isShared } = req.body || {};
+  // WO-005/WO-012: accept tagFilters alongside legacy scope on PUT; also accept _legacyScope and extended widget fields
+  const { name, description, scope, tagFilters, _legacyScope, widgets, isDefault, filters, isShared } = req.body || {};
 
   try {
     const col = await getCol();
@@ -147,15 +169,18 @@ router.put('/:id', async (req, res) => {
     }
 
     const update = {
-      ...(name !== undefined        && { name: name.trim() }),
-      ...(description !== undefined && { description }),
-      ...(scope !== undefined       && { scope }),
-      // WO-005: tagFilters replaces scope as the canonical scoping mechanism
-      ...(tagFilters !== undefined  && { tagFilters: Array.isArray(tagFilters) ? tagFilters : [] }),
-      ...(widgets !== undefined     && { widgets }),
-      ...(isDefault !== undefined   && { isDefault: Boolean(isDefault) }),
-      ...(isShared !== undefined    && { isShared: Boolean(isShared) }),
-      ...(filters !== undefined     && { filters }),
+      ...(name !== undefined          && { name: name.trim() }),
+      ...(description !== undefined   && { description }),
+      ...(scope !== undefined         && { scope }),
+      // WO-012: preserve _legacyScope if supplied; don't overwrite once set
+      ...(_legacyScope !== undefined  && { _legacyScope }),
+      // WO-005/WO-012: tagFilters replaces scope as the canonical scoping mechanism
+      ...(tagFilters !== undefined    && { tagFilters: Array.isArray(tagFilters) ? tagFilters : [] }),
+      // WO-012: normalize widgets to include extended fields on update
+      ...(widgets !== undefined       && { widgets: Array.isArray(widgets) ? widgets.map(normalizeWidget) : [] }),
+      ...(isDefault !== undefined     && { isDefault: Boolean(isDefault) }),
+      ...(isShared !== undefined      && { isShared: Boolean(isShared) }),
+      ...(filters !== undefined       && { filters }),
       updatedAt: new Date(),
     };
 
