@@ -326,7 +326,9 @@ async function provisionOne(host, col, ctx = {}) {
       locationSource:   locationSource   || null,
       // Discovery metadata so inventory UI can surface how it was found.
       discoveryParadigm: paradigm,
-      tags:             [paradigm.toLowerCase() + '-discovered'],
+      // REQ-04: a freshly provisioned device has no location tag yet -> taggingIncomplete until one is added.
+      tags:             [{ key: 'source', value: paradigm.toLowerCase() + '-discovered' }],
+      taggingIncomplete: true,
       uptimeSeconds:    0,
       ...carried,
       ...(macAddress ? { macAddress } : {}),

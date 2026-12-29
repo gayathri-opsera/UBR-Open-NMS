@@ -205,28 +205,9 @@ router.put('/settings', async (req, res) => {
   res.json({ ..._platformSettings });
 });
 
-// ── WO-007 / WO-024: KPI settings ─────────────────────────────────────────────
-let _kpiSettings = { kpiMaxPerDevice: 5, taggingEnforcementLevel: 'warn' };
-
-router.get('/kpi-settings', (_req, res) => res.json({ ..._kpiSettings, isDefault: false }));
-
-router.put('/kpi-settings', (req, res) => {
-  const { kpiMaxPerDevice, taggingEnforcementLevel } = req.body || {};
-  if (kpiMaxPerDevice !== undefined) {
-    const n = Number(kpiMaxPerDevice);
-    if (!Number.isInteger(n) || n < 1 || n > 11) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'kpiMaxPerDevice must be 1-11', field: 'kpiMaxPerDevice' });
-    }
-    _kpiSettings.kpiMaxPerDevice = n;
-  }
-  if (taggingEnforcementLevel !== undefined) {
-    if (!['warn', 'block'].includes(taggingEnforcementLevel)) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', message: "taggingEnforcementLevel must be 'warn' or 'block'" });
-    }
-    _kpiSettings.taggingEnforcementLevel = taggingEnforcementLevel;
-  }
-  res.json({ ..._kpiSettings });
-});
+// KPI settings (kpiMaxPerDevice, taggingEnforcementLevel) are served by routes/kpiSettings.routes.js, which persists them
+// in MongoDB (mounted at /api/v1/admin/kpi-settings in app.js). An in-memory copy here would shadow it and lose the
+// enforcement level on every restart.
 
 // ── WO-024: AI settings ───────────────────────────────────────────────────────
 let _aiSettings = {

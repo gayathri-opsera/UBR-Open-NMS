@@ -69,6 +69,12 @@ export async function updateDeviceTags(id: string, tags: Array<{ key: string; va
   return res.data;
 }
 
+/** REQ-04: GPS-derived location tag suggestions for a device (empty unless geocoding is enabled and the device has coordinates). */
+export async function fetchTagSuggestions(id: string): Promise<{ hasGps: boolean; enabled: boolean; suggestions: Array<{ key: string; value: string }> }> {
+  const res = await apiClient.get(`/devices/${encodeURIComponent(id)}/tag-suggestions`);
+  return res.data;
+}
+
 export async function searchByGps(params: GpsSearchParams): Promise<Device[]> {
   const res = await apiClient.get<Device[]>('/devices/search/gps', { params });
   return res.data;

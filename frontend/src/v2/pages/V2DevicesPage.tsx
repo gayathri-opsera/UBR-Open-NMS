@@ -681,6 +681,8 @@ export default function V2DevicesPage() {
           {(d.tags ?? []).slice(0, 3).map((t) => (
             <Badge key={`${t.key}:${t.value}`} variant="default">{t.key}:{t.value}</Badge>
           ))}
+          {d.taggingIncomplete && <Badge variant="warning">no location tag</Badge>}
+          {d.activationStatus === 'PENDING_TAGGING' && <Badge variant="danger">pending tagging</Badge>}
           {(d.tags?.length ?? 0) > 3 && <Badge variant="default">+{(d.tags?.length ?? 0) - 3}</Badge>}
         </div>
       ),
@@ -790,7 +792,7 @@ export default function V2DevicesPage() {
   };
 
   // WO-032: Show incomplete tagging only filter
-  const [showIncompleteTagging, setShowIncompleteTagging] = useState(false);
+  const [showIncompleteTagging, setShowIncompleteTagging] = useState(() => searchParams.get('taggingIncomplete') === 'true');
 
   const tableData = (() => {
     let data = filter.firmware ? devices.filter((d) => d.firmwareVersion === filter.firmware) : devices;
@@ -878,7 +880,7 @@ export default function V2DevicesPage() {
             onChange={(e) => setShowIncompleteTagging(e.target.checked)}
             style={{ accentColor: '#f59e0b' }}
           />
-          Show incomplete tagging only
+          Tagging incomplete
         </label>
         <Button variant="ghost" size="sm" onClick={() => { setFilter({}); setSearch(''); setShowIncompleteTagging(false); }}>Clear</Button>
       </div>

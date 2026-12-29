@@ -54,6 +54,10 @@ export interface Device {
   organizationId?: string;
   hierarchyId?: string;
   tags?: DeviceTag[];
+  /** REQ-04: true while the device has no location tag (city / circle / site / state / country). */
+  taggingIncomplete?: boolean;
+  /** REQ-04: 'PENDING_TAGGING' when enforcement is Block and the device has no location tag. */
+  activationStatus?: 'ACTIVE' | 'PENDING_TAGGING';
   pendingCommandCount?: number;
   registeredAt?: string;
   lastSeenAt?: string;

@@ -17,6 +17,8 @@ import { EmptyState, LoadingState } from '../components/common/States';
 import { useToast } from '../components/common/Toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { logger } from '../utils/logger';
+import { DeviceTagEditor } from '../components/device/DeviceTagEditor';
+import { Modal } from '../components/common/Modal';
 import { WirelessConfigTab } from '../components/device/WirelessConfigTab';
 import { ParameterGroupTabs } from '../components/framework/parameters/ParameterGroupTabs';
 import { getDeviceUiTemplate } from '../../api/framework-panels.api';
@@ -66,6 +68,7 @@ export default function V2DeviceDetailPage() {
   const [device, setDevice] = useState<Device | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('summary');
+  const [tagsOpen, setTagsOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState<Partial<Device>>({});
   const [editSaving, setEditSaving] = useState(false);
@@ -309,18 +312,22 @@ export default function V2DeviceDetailPage() {
           <span style={{ fontSize: 16, flexShrink: 0 }}>⚠️</span>
           <div style={{ flex: 1 }}>
             <span style={{ fontSize: 13, color: 'var(--vf-text-primary)', lineHeight: 1.5 }}>
-              This device is missing required location tags. Please add at least one location tag
-              (city, circle, site, state, or country) to complete tagging.
+              This device has no location tag. Add one to include it in dashboards.
             </span>
           </div>
           <button
-            onClick={() => setTab('summary')}
+            onClick={() => setTagsOpen(true)}
             style={{ fontSize: 12, fontWeight: 600, color: '#f59e0b', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', flexShrink: 0 }}
           >
             Add Tags
           </button>
         </div>
       )}
+
+      {/* REQ-04: tag editor (GPS suggestions, location tag required) */}
+      <Modal open={tagsOpen} onClose={() => setTagsOpen(false)} title={`Tags — ${device.serialNumber}`}>
+        <DeviceTagEditor device={device} onSaved={(d) => setDevice((prev) => (prev ? { ...prev, tags: d.tags, taggingIncomplete: d.taggingIncomplete, activationStatus: d.activationStatus } : prev))} />
+      </Modal>
 
       {/* Header */}
       <div className="vf-page-header">
@@ -343,6 +350,7 @@ export default function V2DeviceDetailPage() {
           >
             🔌 Framework Parameters
           </Button>
+          <Button variant="ghost" size="sm" onClick={() => setTagsOpen(true)}>🏷 Tags</Button>
           <Button variant="ghost" size="sm" onClick={openEdit}>✏ Edit Device</Button>
           {/* Deprovision — removes device from managed inventory */}
           {!confirmDeprovision ? (

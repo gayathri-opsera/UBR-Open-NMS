@@ -9,6 +9,7 @@ const express  = require('express');
 const mongoose = require('mongoose');
 const http     = require('http');
 const router   = express.Router();
+const tagLib = require('../lib/deviceTags');
 const { writeAuditEntry, appendStatusHistory, resolveCombination } = require('./deviceTypeCombinations.stub');
 
 const MONGO_URI  = process.env.MONGO_URI
@@ -276,12 +277,28 @@ router.get('/', async (req, res, next) => {
       }
     }
 
-    return res.json([...javaDevices, ...localDevices, ...iduDevices]);
+    // REQ-04: every device carries normalised {key,value} tags, taggingIncomplete and activationStatus.
+    const level = await tagLib.getEnforcementLevel();
+    let merged = [...javaDevices, ...localDevices, ...iduDevices].map((d) => tagLib.decorate(d, level));
+    if (rest.taggingIncomplete === 'true' || rest.taggingIncomplete === 'false') {
+      const want = rest.taggingIncomplete === 'true';
+      merged = merged.filter((d) => d.taggingIncomplete === want);
+    }
+    return res.json(merged);
   } catch (err) {
     console.error('[devices-stub] GET /devices error:', err.message);
     // Fall through to Java proxy on unexpected error
     next();
   }
+});
+
+// ── GET /api/v1/devices/:id — one device, with REQ-04 tagging state (unknown ids fall through to the Java proxy) ──
+router.get('/:id', async (req, res, next) => {
+  try {
+    const doc = await (await getCol()).findOne({ ...deviceFilter(req.params.id), isDeprovisioned: { $ne: true } });
+    if (!doc) return next();
+    res.json(tagLib.decorate(publicDevice(doc), await tagLib.getEnforcementLevel()));
+  } catch { next(); }
 });
 
 // ── POST /api/v1/devices — Create a new device ───────────────────────────────
@@ -471,20 +488,58 @@ router.delete('/:id', async (req, res) => {
 // ── PUT /api/v1/devices/:id/tags ─────────────────────────────────────────────
 router.put('/:id/tags', async (req, res) => {
   try {
+    const id = req.params.id;
+    const body = req.body;
+    const tags = tagLib.normalizeTags(Array.isArray(body) ? body : (body && body.tags) || []);
+    const level = await tagLib.getEnforcementLevel();
     const col = await getCol();
-    const id  = req.params.id;
-    const { tags } = req.body || {};
     const result = await col.findOneAndUpdate(
       { $or: [{ _id: id }, { id }, { serialNumber: id }, { deviceId: id }] },
-      { $set: { tags: tags || [], updatedAt: new Date() } },
+      { $set: { tags, taggingIncomplete: !tagLib.hasLocationTag(tags), updatedAt: new Date() } },
       { returnDocument: 'after' }
     );
-    if (!result) return res.status(404).json({ code: 'NOT_FOUND', message: `Device '${id}' not found` });
-    res.json(publicDevice(result));
+    const doc = result && (result.value !== undefined ? result.value : result);
+    if (doc) return res.json(tagLib.decorate(publicDevice(doc), level));
+    // Not a locally-provisioned device: it lives in the Java inventory service.
+    const java = await putTagsInJava(id, tags);
+    if (java) return res.json(tagLib.decorate(publicDevice(java), level));
+    return res.status(404).json({ code: 'NOT_FOUND', message: `Device '${id}' not found` });
   } catch (e) {
     res.status(500).json({ code: 'DB_ERROR', message: e.message });
   }
 });
+
+// ── GET /api/v1/devices/:id/tag-suggestions — GPS-derived location tags (REQ-04) ──
+router.get('/:id/tag-suggestions', async (req, res) => {
+  try {
+    const id = req.params.id;
+    const doc = await (await getCol()).findOne(deviceFilter(id));
+    if (!doc) return res.status(404).json({ code: 'NOT_FOUND', message: `Device '${id}' not found` });
+    const lat = parseFloat(doc.latitude); const lng = parseFloat(doc.longitude);
+    const hasGps = Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
+    const suggestions = hasGps ? await tagLib.suggestLocationTags(lat, lng) : [];
+    res.json({ hasGps, enabled: tagLib.geocodeEnabled(), suggestions });
+  } catch (e) {
+    res.status(500).json({ code: 'DB_ERROR', message: e.message });
+  }
+});
+
+/** PUT the tag list to the Java inventory service (it expects a bare array). Resolves the updated device or null. */
+function putTagsInJava(id, tags) {
+  const invUrl = process.env.INVENTORY_SERVICE_URL || 'http://nms-inventory:8082';
+  const url = new URL(`/api/v1/devices/${encodeURIComponent(id)}/tags`, invUrl);
+  const payload = JSON.stringify(tags);
+  return new Promise((resolve) => {
+    const r = http.request(url.href, { method: 'PUT', timeout: 8000, headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) } }, (resp) => {
+      let raw = '';
+      resp.on('data', (c) => { raw += c; });
+      resp.on('end', () => { if (resp.statusCode >= 200 && resp.statusCode < 300) { try { resolve(JSON.parse(raw)); } catch { resolve(null); } } else resolve(null); });
+    });
+    r.on('error', () => resolve(null));
+    r.on('timeout', () => { r.destroy(); resolve(null); });
+    r.end(payload);
+  });
+}
 
 // Shared with the topology view so deleted devices are hidden there too.
 router.getDeprovisionedKeys = getDeprovisionedKeys;
