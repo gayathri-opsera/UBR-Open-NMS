@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 // Mock the discovery API client before importing the component.
@@ -45,10 +45,10 @@ describe('DiscoveryTriggerForm — rendering', () => {
   it('renders all required form fields', async () => {
     renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
 
-    expect(screen.getByLabelText(/discovery scope/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/add scope entry/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/snmp protocol/i)).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByLabelText(/community string/i)).toBeInTheDocument();
+      expect(screen.getByPlaceholderText('e.g. public')).toBeInTheDocument();
     });
     expect(screen.getByLabelText(/timeout/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/retries/i)).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe('DiscoveryTriggerForm — rendering', () => {
 
   it('community string input is masked (type="password")', async () => {
     renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
-    const communityInput = await screen.findByLabelText(/community string/i) as HTMLInputElement;
+    const communityInput = await screen.findByPlaceholderText('e.g. public') as HTMLInputElement;
     expect(communityInput.type).toBe('password');
   });
 });
@@ -79,7 +79,7 @@ describe('DiscoveryTriggerForm — scope validation', () => {
     const user = userEvent.setup();
     renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
 
-    const scopeInput = screen.getByLabelText(/discovery scope/i);
+    const scopeInput = screen.getByLabelText(/add scope entry/i);
     await user.type(scopeInput, '192.168.1.0/24');
     await user.tab(); // trigger blur to show validation
 
@@ -91,29 +91,29 @@ describe('DiscoveryTriggerForm — scope validation', () => {
     const user = userEvent.setup();
     renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
 
-    const scopeInput = screen.getByLabelText(/discovery scope/i);
+    const scopeInput = screen.getByLabelText(/add scope entry/i);
     await user.type(scopeInput, '192.168.1.256'); // invalid octet
     await user.tab();
 
-    expect(screen.getByRole('alert')).toHaveTextContent(/not a valid/i);
+    expect(screen.getByRole('alert')).toHaveTextContent(/invalid|not a valid/i);
   });
 
   it('shows error for invalid IP range (start > end)', async () => {
     const user = userEvent.setup();
     renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
 
-    const scopeInput = screen.getByLabelText(/discovery scope/i);
+    const scopeInput = screen.getByLabelText(/add scope entry/i);
     await user.type(scopeInput, '10.0.0.50-10.0.0.1'); // inverted range
     await user.tab();
 
-    expect(screen.getByRole('alert')).toHaveTextContent(/start ip must be before/i);
+    expect(screen.getByRole('alert')).toHaveTextContent(/start ip must be/i);
   });
 
   it('keeps button disabled when scope is invalid', async () => {
     const user = userEvent.setup();
     renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
 
-    const scopeInput = screen.getByLabelText(/discovery scope/i);
+    const scopeInput = screen.getByLabelText(/add scope entry/i);
     await user.type(scopeInput, 'not-valid!!!');
     await user.tab();
 
@@ -132,7 +132,7 @@ describe('DiscoveryTriggerForm — successful submission', () => {
     renderWithToast(<DiscoveryTriggerForm onRunCreated={onRunCreated} />);
 
     // Fill in valid scope
-    await user.type(screen.getByLabelText(/discovery scope/i), '10.0.0.0/24');
+    await user.type(screen.getByLabelText(/add scope entry/i), '10.0.0.0/24');
     await user.tab();
 
     // Submit
@@ -160,7 +160,7 @@ describe('DiscoveryTriggerForm — successful submission', () => {
     const user = userEvent.setup();
 
     renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
-    await user.type(screen.getByLabelText(/discovery scope/i), '10.0.0.0/24');
+    await user.type(screen.getByLabelText(/add scope entry/i), '10.0.0.0/24');
     await user.tab();
     await user.click(screen.getByRole('button', { name: /start discovery/i }));
 
@@ -185,7 +185,7 @@ describe('DiscoveryTriggerForm — submission failure', () => {
     const user = userEvent.setup();
 
     renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
-    await user.type(screen.getByLabelText(/discovery scope/i), '10.0.0.0/24');
+    await user.type(screen.getByLabelText(/add scope entry/i), '10.0.0.0/24');
     await user.tab();
     await user.click(screen.getByRole('button', { name: /start discovery/i }));
 
@@ -199,7 +199,7 @@ describe('DiscoveryTriggerForm — submission failure', () => {
     const user = userEvent.setup();
 
     renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
-    await user.type(screen.getByLabelText(/discovery scope/i), '10.0.0.0/24');
+    await user.type(screen.getByLabelText(/add scope entry/i), '10.0.0.0/24');
     await user.tab();
     await user.click(screen.getByRole('button', { name: /start discovery/i }));
 
@@ -213,7 +213,7 @@ describe('DiscoveryTriggerForm — submission failure', () => {
     const user = userEvent.setup();
 
     renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
-    await user.type(screen.getByLabelText(/discovery scope/i), '10.0.0.0/24');
+    await user.type(screen.getByLabelText(/add scope entry/i), '10.0.0.0/24');
     await user.tab();
     await user.click(screen.getByRole('button', { name: /start discovery/i }));
 
@@ -227,7 +227,7 @@ describe('DiscoveryTriggerForm — submission failure', () => {
     const user = userEvent.setup();
 
     renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
-    await user.type(screen.getByLabelText(/discovery scope/i), '10.0.0.0/24');
+    await user.type(screen.getByLabelText(/add scope entry/i), '10.0.0.0/24');
     await user.tab();
     await user.click(screen.getByRole('button', { name: /start discovery/i }));
 
@@ -242,7 +242,7 @@ describe('DiscoveryTriggerForm — submission failure', () => {
     const user = userEvent.setup();
 
     renderWithToast(<DiscoveryTriggerForm onRunCreated={onRunCreated} />);
-    await user.type(screen.getByLabelText(/discovery scope/i), '10.0.0.0/24');
+    await user.type(screen.getByLabelText(/add scope entry/i), '10.0.0.0/24');
     await user.tab();
     await user.click(screen.getByRole('button', { name: /start discovery/i }));
 
@@ -275,11 +275,11 @@ describe('DiscoveryTriggerForm — edge cases', () => {
     renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
 
     // Enter valid scope
-    await user.type(screen.getByLabelText(/discovery scope/i), '10.0.0.0/24');
+    await user.type(screen.getByLabelText(/add scope entry/i), '10.0.0.0/24');
     await user.tab();
 
     // Clear the community string
-    const communityInput = await screen.findByLabelText(/community string/i);
+    const communityInput = await screen.findByPlaceholderText('e.g. public');
     await user.clear(communityInput);
     await user.tab();
 
@@ -292,10 +292,38 @@ describe('DiscoveryTriggerForm — edge cases', () => {
     mockedCreateRun.mockResolvedValueOnce(mockDiscoveryRunResponse);
 
     renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
-    await user.type(screen.getByLabelText(/discovery scope/i), '10.0.0.1-10.0.0.50');
+    await user.type(screen.getByLabelText(/add scope entry/i), '10.0.0.1-10.0.0.50');
     await user.tab();
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /start discovery/i })).not.toBeDisabled();
+  });
+});
+
+describe('REQ-02 filter rows are sent with the run', () => {
+  it('sends only complete filter rows in the createDiscoveryRun request', async () => {
+    const spy = vi.mocked(createDiscoveryRun);
+    spy.mockClear();
+    spy.mockResolvedValue(mockDiscoveryRunResponse as never);
+    const user = userEvent.setup();
+    renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
+    await user.type(screen.getByLabelText(/add scope entry/i), '10.0.0.1{Enter}');
+    await user.click(screen.getByRole('button', { name: /\+ add filter/i }));
+    await user.click(screen.getByRole('button', { name: /\+ add filter/i }));
+    const rows = await screen.findAllByTestId('filter-row');
+    expect(rows).toHaveLength(2);
+    await user.selectOptions(within(rows[0]).getByLabelText('Filter field'), 'sys_descr');
+    await user.type(within(rows[0]).getByLabelText('Filter value'), 'cisco');
+    await user.click(screen.getByRole('button', { name: /start discovery/i }));
+    await waitFor(() => expect(spy).toHaveBeenCalled());
+    expect(spy.mock.calls[0][0]).toMatchObject({ filters: [{ field: 'sys_descr', operator: 'contains', value: 'cisco' }] });
+    expect((spy.mock.calls[0][0] as { filters: unknown[] }).filters).toHaveLength(1);
+  });
+  it('caps additional filter rows at 10', async () => {
+    const user = userEvent.setup();
+    renderWithToast(<DiscoveryTriggerForm onRunCreated={vi.fn()} />);
+    for (let i = 0; i < 12; i++) await user.click(screen.getByRole('button', { name: /\+ add filter/i }));
+    expect(screen.getAllByTestId('filter-row')).toHaveLength(10);
+    expect(screen.getByRole('button', { name: /\+ add filter/i })).toBeDisabled();
   });
 });

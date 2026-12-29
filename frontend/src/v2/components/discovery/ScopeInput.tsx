@@ -378,7 +378,7 @@ export function ScopeInput({ value, onChange, disabled }: ScopeInputProps) {
       {/* Hint / error */}
       <div id={`${inputId}-hint`} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {inputError || uploadError ? (
-          <p style={{ margin: 0, fontSize: 11, color: 'var(--vf-danger)', display: 'flex', gap: 4, alignItems: 'flex-start' }}>
+          <p role="alert" style={{ margin: 0, fontSize: 11, color: 'var(--vf-danger)', display: 'flex', gap: 4, alignItems: 'flex-start' }}>
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }}>
               <circle cx="6" cy="6" r="5" stroke="currentColor" strokeWidth="1.3"/>
               <path d="M6 4v2.5M6 8v.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>

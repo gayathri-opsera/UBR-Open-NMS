@@ -39,6 +39,7 @@ const runStore       = require('../live/discoveryRunStore');
 const { canonicalOid } = require('../live/oidAliases');
 const { runExclusive } = require('../live/snmpGate');
 const { encrypt: encryptSecret, decrypt: decryptSecret } = require('../utils/aesEncrypt');
+const { validateFilters, applyFilters, CATALOGUE, MAX_FILTERS } = require('../lib/discoveryFilters');
 const router     = express.Router();
 
 // ── Product-definition service URL (for fingerprint registry lookups) ─────────
@@ -393,6 +394,7 @@ function snmpGetNow(host, port, community, timeoutMs, version) {
       '1.3.6.1.2.1.1.4.0',  // sysContact
       '1.3.6.1.2.1.1.5.0',  // sysName
       '1.3.6.1.2.1.1.6.0',  // sysLocation
+      '1.3.6.1.2.1.2.1.0',  // ifNumber (REQ-01 ifCount — a scalar GET, never a table walk)
     ];
     const sock = dgram.createSocket('udp4');
     // UDP gives no delivery guarantee and an embedded agent can miss a datagram, so one lost packet
@@ -413,6 +415,7 @@ function snmpGetNow(host, port, community, timeoutMs, version) {
         sysContact:  parsed['.1.3.6.1.2.1.1.4.0'] || null,
         sysName:     parsed['.1.3.6.1.2.1.1.5.0'] || null,
         sysLocation: parsed['.1.3.6.1.2.1.1.6.0'] || null,
+        ifNumber:    Number.isInteger(Number(parsed['.1.3.6.1.2.1.2.1.0'])) ? Number(parsed['.1.3.6.1.2.1.2.1.0']) : null,
         raw: parsed,
       });
     });
@@ -984,6 +987,10 @@ router.post('/runs', async (req, res, next) => {
   const startAt = new Date().toISOString();
   console.log(`[discovery-stub] SNMP-probe run ${runId} — scope=${JSON.stringify(scope)} community=[${community === 'public' ? 'public' : 'custom'}] realIp=${isRealIpTarget}`);
 
+  // REQ-02: validate the post-walk filter set before scanning anything
+  const filterError = validateFilters(body.filters);
+  if (filterError) return res.status(400).json({ code: 'VALIDATION_ERROR', message: filterError });
+
   // Flatten normalised scope to host:port strings
   const targets = [];
 
@@ -1264,7 +1271,7 @@ router.post('/runs', async (req, res, next) => {
           sysName:         mib.sysName    || '',
           sysLocation:     mib.sysLocation || '',
           sysContact:      mib.sysContact  || '',
-          ifCount:         (inventoryForHost && inventoryForHost.ifDescriptions ? inventoryForHost.ifDescriptions.length : 0),
+          ifCount:         (inventoryForHost && inventoryForHost.ifDescriptions && inventoryForHost.ifDescriptions.length) || mib.ifNumber || 0,
           ifDescriptions:  (inventoryForHost && inventoryForHost.ifDescriptions) || [],
         },
         deviceInfo: {
@@ -1352,6 +1359,12 @@ router.post('/runs', async (req, res, next) => {
   const skipMsg = skipped.length > 0
     ? ` — ${skipped.length} device(s) excluded (OID/banner did not match template '${callerDefinitionId}')`
     : '';
+  // REQ-02: filtering is post-walk — hosts failing any (ANDed) criterion leave the RESULTS, the scan is unchanged.
+  const filterSet = Array.isArray(body.filters) ? body.filters : [];
+  const walked = hosts.length;
+  const keptHosts = applyFilters(hosts, filterSet, { community });
+  if (filterSet.length) console.log(`[discovery-stub] filters ${JSON.stringify(filterSet)}: ${keptHosts.length}/${walked} hosts kept`);
+
   const run = {
     runId,
     status:          'COMPLETED',
@@ -1362,7 +1375,9 @@ router.post('/runs', async (req, res, next) => {
     completedAt:     new Date().toISOString(),
     validationSummary: `ICMP-bypass scan of ${targets.length} target(s)${skipMsg}`,
     icmpBypass:      true,
-    hosts,
+    hosts:           keptHosts,
+    filters:         filterSet,
+    filteredOut:     walked - keptHosts.length,
     errors,
     skipped,          // devices that responded but didn't match the selected template
   };
@@ -1386,6 +1401,9 @@ router.post('/runs', async (req, res, next) => {
  * GET /api/v1/discovery/runs/:runId
  * Serves synthetic (ICMP-bypass) run status; falls through for Java-managed runs.
  */
+// REQ-02: the filter-field catalogue that drives the Discovery filter builder.
+router.get('/filter-fields', (_req, res) => res.json({ maxFilters: MAX_FILTERS, fields: CATALOGUE }));
+
 router.get('/runs/:runId', (req, res, next) => {
   const run = syntheticRuns.get(req.params.runId);
   if (!run) return next();

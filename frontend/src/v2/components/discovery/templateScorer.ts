@@ -126,6 +126,20 @@ function isSubstringMatch(haystack: string | undefined, needle: string | undefin
   return haystack.toLowerCase().includes(needle.toLowerCase());
 }
 
+/** Words too generic to identify a device family. */
+const GENERIC_WORDS = new Set([
+  'template', 'default', 'backup', 'single', 'radio', 'dual', 'published', 'draft', 'before', 'view', 'options',
+  'copy', 'test', 'mib', 'ui', 'the', 'and', 'for', 'new', 'old',
+]);
+
+/** Distinctive keywords from a template's name (>=3 chars, not generic, not pure numbers/dates). Vendor and family are shared by sibling templates, so they would not tell them apart. */
+function descriptorKeywords(d: ScoredTemplateDescriptor): string[] {
+  const words = `${d.screenName ?? ''}`
+    .toLowerCase().split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 3 && !GENERIC_WORDS.has(w) && !/^\d{4,}$/.test(w) && !/^20\d\d$/.test(w));
+  return [...new Set(words)];
+}
+
 // ---------------------------------------------------------------------------
 // Core scoring function
 // ---------------------------------------------------------------------------
@@ -162,9 +176,12 @@ export function scoreTemplates(
     // (e.g. "airMAX AC BTS"), which vendors typically embed in sysDescr.
     // A dedicated sysDescrKeyword field may be added to ScoredTemplateDescriptor
     // in future; fall back to screenName when absent.
-    const sysDescrKeyword = descriptor.sysDescrKeyword ?? descriptor.screenName;
-    const sysDescrMatch = isSubstringMatch(device.sysDescr, sysDescrKeyword)
-      || (!descriptor.sysDescrKeyword && (isSubstringMatch(device.sysDescr, descriptor.vendor) || isSubstringMatch(device.sysDescr, descriptor.productFamily)));
+    // An explicit sysDescrKeyword wins. Otherwise the distinctive words of the template's name and product family are
+    // the keywords ("UBR655 default UI (backup)" -> "ubr655"), so a device that says "UBR655 1.0.0" finds its template.
+    const sysDescrMatch = descriptor.sysDescrKeyword
+      ? isSubstringMatch(device.sysDescr, descriptor.sysDescrKeyword)
+      : isSubstringMatch(device.sysDescr, descriptor.screenName)
+        || descriptorKeywords(descriptor).some((k) => isSubstringMatch(device.sysDescr, k));
     const mibModuleMatch =
       !!descriptor.mibModule &&
       Array.isArray(device.mibModules) &&

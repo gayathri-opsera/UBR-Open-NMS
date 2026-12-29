@@ -120,6 +120,21 @@ export interface DiscoveryFilter {
   value: string;
 }
 
+/** REQ-02: one entry of the server-side filter-field catalogue (config-driven). */
+export interface DiscoveryFilterField {
+  field_key: string;
+  display_name: string;
+  oid: string | null;
+  value_type: 'string' | 'integer' | 'enum';
+  operators: string[];
+  enum_values?: string[];
+}
+
+export async function fetchDiscoveryFilterFields(): Promise<{ maxFilters: number; fields: DiscoveryFilterField[] }> {
+  const res = await apiClient.get<{ maxFilters: number; fields: DiscoveryFilterField[] }>('/discovery/filter-fields');
+  return res.data;
+}
+
 /** Backward-compatible alias for the basic scope-only request (WO-011). */
 export interface DiscoveryRunRequest {
   scope: ScopeEntry[];

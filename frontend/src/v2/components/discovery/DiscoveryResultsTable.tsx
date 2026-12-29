@@ -128,30 +128,37 @@ const COLUMNS: ColumnDef<DiscoveryResult>[] = [
       </span>
     ),
   },
-  // WO-027: MIB-II column
+  // REQ-01: MIB-II column — the sysDescr the device reported (mib2.sysDescr), with the interface count
   {
     key: 'mib2Capable' as keyof DiscoveryResult,
     header: 'MIB-II',
     sortable: false,
-    width: 110,
+    width: 260,
     render: (row) => {
       const r = row as unknown as Record<string, unknown>;
       const capable = Boolean(r.mib2Capable);
-      const mib2 = r.mib2 as { ifCount?: number } | undefined;
+      const mib2 = r.mib2 as { sysDescr?: string; ifCount?: number } | undefined;
+      const descr = mib2?.sysDescr || (row as DiscoveryResult).sysDescr || '';
+      if (!capable) return <span style={{ color: 'var(--vf-text-muted)' }} title="No MIB-II response — manual or adapter-driven provisioning">— not MIB-II capable</span>;
       return (
-        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
-          {capable ? (
-            <>
-              <span style={{ color: '#22c55e' }}>✓</span>
-              {mib2?.ifCount != null && (
-                <span style={{ color: 'var(--vf-text-muted)', fontSize: 11 }}>{mib2.ifCount} ifaces</span>
-              )}
-            </>
-          ) : (
-            <span style={{ color: 'var(--vf-text-muted)' }}>—</span>
-          )}
+        <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, minWidth: 0 }}>
+          <span style={{ color: '#22c55e' }}>✓</span>
+          <span title={descr} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 200 }}>{descr || '—'}</span>
+          {mib2?.ifCount ? <span style={{ color: 'var(--vf-text-muted)', fontSize: 11, flexShrink: 0 }}>{mib2.ifCount} ifaces</span> : null}
         </span>
       );
+    },
+  },
+  // REQ-01: normalised device info (same shape for every discovery protocol)
+  {
+    key: 'deviceInfo' as keyof DiscoveryResult,
+    header: 'Device info',
+    sortable: false,
+    width: 200,
+    render: (row) => {
+      const di = (row as unknown as Record<string, unknown>).deviceInfo as { vendor?: string; model?: string; deviceType?: string } | undefined;
+      const parts = [di?.vendor, di?.model, di?.deviceType].filter((x) => x && x !== 'Unknown' && x !== 'UNKNOWN');
+      return <span style={{ fontSize: 12 }} title={parts.join(' · ')}>{parts.length ? parts.join(' · ') : '—'}</span>;
     },
   },
 ];
@@ -313,6 +320,8 @@ function DeviceCard({
       icon: icmpIcon(r.icmpStatus),
     },
     { label: 'SNMP',          value: r.snmpStatus === 'success' ? 'Successful' : r.snmpStatus === 'not_attempted' ? 'Not Attempted' : r.snmpStatus === 'auth_failed' ? 'Auth Failed' : r.snmpStatus === 'timeout' ? 'Timeout' : 'Partial', icon: snmpIcon(r.snmpStatus) },
+    { label: 'Protocol',      value: ((r as unknown as Record<string, string>).protocol || 'snmp').toUpperCase() },
+    { label: 'MIB-II',        value: (r as unknown as Record<string, unknown>).mib2Capable ? 'Capable' : 'Not capable (manual provisioning)' },
     { label: 'Manufacturer',  value: val(r.vendor) },
     { label: 'Model',         value: val(r.model) },
     { label: 'Hostname',      value: val(r.sysName) },

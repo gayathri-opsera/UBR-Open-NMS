@@ -19,8 +19,8 @@ import { Select } from '../common/Select';
 import { Button } from '../common/Button';
 import { useToast } from '../common/Toast';
 import { ScopeInput } from './ScopeInput';
-import { createDiscoveryRun, parseScopeInput } from '../../../api/discovery.api';
-import type { SnmpProtocol, DiscoveryRunResponse, DiscoveryFilter } from '../../../api/discovery.api';
+import { createDiscoveryRun, parseScopeInput, fetchDiscoveryFilterFields } from '../../../api/discovery.api';
+import type { SnmpProtocol, DiscoveryRunResponse, DiscoveryFilter, DiscoveryFilterField } from '../../../api/discovery.api';
 import { listCredentials } from '../../../api/credentials.api';
 import type { CredentialSummary } from '../../../api/credentials.api';
 import { logger } from '../../utils/logger';
@@ -186,32 +186,29 @@ function isFormValid(state: FormState, errors: FormErrors, usingFallback: boolea
   return Object.keys(errors).length === 0;
 }
 
-// ── WO-050: Filter field definitions ─────────────────────────────────────────
+// ── REQ-02: dynamic MIB-II filter rows ───────────────────────────────────────
+// The first row of the scope is always the IP / CIDR input above; up to MAX_FILTER_ROWS further rows are built here from
+// the server's field catalogue (config-driven: new fields appear without a UI change). Rows are ANDed and applied
+// after the SNMP walk, so they remove devices from the RESULTS, not from the scan.
 
-type FilterFieldType = 'string' | 'integer' | 'enum';
+export const MAX_FILTER_ROWS = 10;
 
-const FILTER_FIELDS: { value: string; label: string; type: FilterFieldType }[] = [
-  { value: 'ip_cidr',           label: 'IP / CIDR',          type: 'string'  },
-  { value: 'device_type',       label: 'Device Type',        type: 'enum'    },
-  { value: 'sys_descr',         label: 'sysDescr',           type: 'string'  },
-  { value: 'sys_name',          label: 'sysName',            type: 'string'  },
-  { value: 'sys_location',      label: 'sysLocation',        type: 'string'  },
-  { value: 'interface_count',   label: 'Interface Count',    type: 'integer' },
-  { value: 'ssid',              label: 'SSID',               type: 'string'  },
-  { value: 'firmware_version',  label: 'Firmware Version',   type: 'string'  },
+const FALLBACK_FIELDS: DiscoveryFilterField[] = [
+  { field_key: 'device_type',      display_name: 'Device type',                value_type: 'enum',    operators: ['equals', 'not_equals'], oid: null, enum_values: ['CPE', 'BTS', 'IDU', 'Switch', 'Router', 'AOS'] },
+  { field_key: 'community_string', display_name: 'Community string',           value_type: 'string',  operators: ['equals'],               oid: null },
+  { field_key: 'sys_descr',        display_name: 'sysDescr contains',          value_type: 'string',  operators: ['contains', 'starts_with'], oid: null },
+  { field_key: 'sys_name',         display_name: 'sysName contains',           value_type: 'string',  operators: ['contains', 'starts_with'], oid: null },
+  { field_key: 'sys_location',     display_name: 'sysLocation contains',       value_type: 'string',  operators: ['contains', 'starts_with'], oid: null },
+  { field_key: 'interface_count',  display_name: 'Interface count (ifNumber)', value_type: 'integer', operators: ['gt', 'lt', 'eq'],       oid: null },
+  { field_key: 'ssid',             display_name: 'SSID',                       value_type: 'string',  operators: ['equals', 'contains'],   oid: null },
+  { field_key: 'firmware_version', display_name: 'Firmware version',           value_type: 'string',  operators: ['contains', 'starts_with'], oid: null },
 ];
 
-const STRING_OPERATORS   = ['contains', 'starts_with', 'equals'];
-const INTEGER_OPERATORS  = ['gt', 'lt', 'eq'];
-const ENUM_OPERATORS     = ['equals', 'not_equals'];
+const OPERATOR_LABEL: Record<string, string> = {
+  equals: 'equals', not_equals: 'not equals', contains: 'contains', starts_with: 'starts with', in_range: 'in range',
+  gt: '>', lt: '<', eq: '=',
+};
 
-function getOperators(fieldType: FilterFieldType): string[] {
-  if (fieldType === 'integer') return INTEGER_OPERATORS;
-  if (fieldType === 'enum')    return ENUM_OPERATORS;
-  return STRING_OPERATORS;
-}
-
-// WO-050: Filter section sub-component
 function FilterSection({
   filters,
   onChange,
@@ -219,52 +216,86 @@ function FilterSection({
   filters: DiscoveryFilter[];
   onChange: (next: DiscoveryFilter[]) => void;
 }) {
-  const addRow = () => onChange([...filters, { field: 'ip_cidr', operator: 'contains', value: '' }]);
+  const [fields, setFields] = useState<DiscoveryFilterField[]>(FALLBACK_FIELDS);
+  useEffect(() => {
+    let live = true;
+    fetchDiscoveryFilterFields().then((r) => { if (live && r.fields?.length) setFields(r.fields); }).catch(() => { /* keep the built-in list */ });
+    return () => { live = false; };
+  }, []);
+
+  const defOf = (key: string) => fields.find((f) => f.field_key === key) ?? fields[0];
+  const atLimit = filters.length >= MAX_FILTER_ROWS;
+  const addRow = () => {
+    if (atLimit) return;
+    const d = fields[0];
+    onChange([...filters, { field: d.field_key, operator: d.operators[0], value: '' }]);
+  };
   const removeRow = (idx: number) => onChange(filters.filter((_, i) => i !== idx));
+  const move = (idx: number, dir: -1 | 1) => {
+    const j = idx + dir;
+    if (j < 0 || j >= filters.length) return;
+    const next = [...filters];
+    [next[idx], next[j]] = [next[j], next[idx]];
+    onChange(next);
+  };
   const updateRow = (idx: number, patch: Partial<DiscoveryFilter>) => {
-    const next = filters.map((f, i) => i === idx ? { ...f, ...patch } : f);
-    // Reset operator when field changes (operators depend on field type)
-    if (patch.field) {
-      const ft = FILTER_FIELDS.find((ff) => ff.value === patch.field)?.type ?? 'string';
-      next[idx].operator = getOperators(ft)[0];
+    const next = filters.map((f, i) => (i === idx ? { ...f, ...patch } : f));
+    if (patch.field) {   // operators and the value input depend on the field's type
+      const d = defOf(patch.field);
+      next[idx].operator = d.operators[0];
+      next[idx].value = '';
     }
     onChange(next);
   };
 
   const selectStyle: React.CSSProperties = { padding: '6px 8px', borderRadius: 5, border: '1px solid var(--vf-border-subtle)', background: 'var(--vf-surface)', color: 'var(--vf-text-primary)', fontSize: 12 };
+  const iconBtn: React.CSSProperties = { background: 'none', border: 'none', color: 'var(--vf-text-muted)', cursor: 'pointer', fontSize: 13, padding: '2px 4px', lineHeight: 1 };
 
   return (
-    <div>
+    <div data-testid="filter-section">
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
         <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--vf-text-muted)' }}>
           Filters
         </span>
-        <button type="button" onClick={addRow} style={{ fontSize: 11, padding: '3px 10px', borderRadius: 5, background: 'var(--vf-accent-subtle)', color: 'var(--vf-accent)', border: '1px solid var(--vf-border-subtle)', cursor: 'pointer', fontWeight: 600 }}>
+        <button type="button" onClick={addRow} disabled={atLimit} style={{ fontSize: 11, padding: '3px 10px', borderRadius: 5, background: 'var(--vf-accent-subtle)', color: 'var(--vf-accent)', border: '1px solid var(--vf-border-subtle)', cursor: atLimit ? 'not-allowed' : 'pointer', fontWeight: 600, opacity: atLimit ? 0.5 : 1 }}>
           + Add Filter
         </button>
+        <span style={{ fontSize: 11, color: 'var(--vf-text-muted)' }}>{filters.length}/{MAX_FILTER_ROWS}</span>
+      </div>
+      <div style={{ fontSize: 11, color: 'var(--vf-text-muted)', marginBottom: 6 }}>
+        Row 1 is the IP / CIDR scope above. Each extra row narrows the results (all rows must match); filtering happens after the SNMP walk.
       </div>
       {filters.length === 0 && (
-        <span style={{ fontSize: 11, color: 'var(--vf-text-muted)' }}>No filters — discovery will scan all hosts in the scope.</span>
+        <span style={{ fontSize: 11, color: 'var(--vf-text-muted)' }}>No additional filters — all responding hosts in the scope are kept.</span>
       )}
       {filters.map((f, idx) => {
-        const fieldDef = FILTER_FIELDS.find((ff) => ff.value === f.field) ?? FILTER_FIELDS[0];
-        const ops = getOperators(fieldDef.type);
+        const d = defOf(f.field);
         return (
-          <div key={idx} style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6, flexWrap: 'wrap' }}>
-            <select value={f.field} onChange={(e) => updateRow(idx, { field: e.target.value })} style={selectStyle}>
-              {FILTER_FIELDS.map((ff) => <option key={ff.value} value={ff.value}>{ff.label}</option>)}
+          <div key={idx} data-testid="filter-row" style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6, flexWrap: 'wrap' }}>
+            <select aria-label="Filter field" value={d.field_key} onChange={(e) => updateRow(idx, { field: e.target.value })} style={selectStyle}>
+              {fields.map((ff) => <option key={ff.field_key} value={ff.field_key}>{ff.display_name}</option>)}
             </select>
-            <select value={f.operator} onChange={(e) => updateRow(idx, { operator: e.target.value })} style={selectStyle}>
-              {ops.map((op) => <option key={op} value={op}>{op}</option>)}
+            <select aria-label="Filter operator" value={f.operator} onChange={(e) => updateRow(idx, { operator: e.target.value })} style={selectStyle}>
+              {d.operators.map((op) => <option key={op} value={op}>{OPERATOR_LABEL[op] ?? op}</option>)}
             </select>
-            <input
-              type={fieldDef.type === 'integer' ? 'number' : 'text'}
-              value={f.value}
-              placeholder="value"
-              onChange={(e) => updateRow(idx, { value: e.target.value })}
-              style={{ ...selectStyle, flex: 1, minWidth: 80 }}
-            />
-            <button type="button" onClick={() => removeRow(idx)} style={{ background: 'none', border: 'none', color: 'var(--vf-danger)', cursor: 'pointer', fontSize: 14, padding: '2px 4px', lineHeight: 1 }} title="Remove filter">×</button>
+            {d.value_type === 'enum' && d.enum_values ? (
+              <select aria-label="Filter value" value={f.value} onChange={(e) => updateRow(idx, { value: e.target.value })} style={{ ...selectStyle, flex: 1, minWidth: 80 }}>
+                <option value="">Select…</option>
+                {d.enum_values.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            ) : (
+              <input
+                aria-label="Filter value"
+                type={d.value_type === 'integer' ? 'number' : 'text'}
+                value={f.value}
+                placeholder="value"
+                onChange={(e) => updateRow(idx, { value: e.target.value })}
+                style={{ ...selectStyle, flex: 1, minWidth: 80 }}
+              />
+            )}
+            <button type="button" aria-label="Move filter up" title="Move up" onClick={() => move(idx, -1)} disabled={idx === 0} style={{ ...iconBtn, opacity: idx === 0 ? 0.3 : 1 }}>↑</button>
+            <button type="button" aria-label="Move filter down" title="Move down" onClick={() => move(idx, 1)} disabled={idx === filters.length - 1} style={{ ...iconBtn, opacity: idx === filters.length - 1 ? 0.3 : 1 }}>↓</button>
+            <button type="button" aria-label="Remove filter" onClick={() => removeRow(idx)} style={{ ...iconBtn, color: 'var(--vf-danger)', fontSize: 14 }} title="Remove filter">×</button>
           </div>
         );
       })}
@@ -381,7 +412,7 @@ export function DiscoveryTriggerForm({ onRunCreated, initialScope }: DiscoveryTr
           // Node View renders the published Screen Builder layout.
           ...(selectedDescriptorId ? { productDefinitionId: selectedDescriptorId } : {}),
           // WO-050: Include dynamic filter rows in the discovery run request
-          ...(filterRows.length > 0 ? { filters: filterRows } : {}),
+          ...(filterRows.some((f) => f.value.trim()) ? { filters: filterRows.filter((f) => f.value.trim()) } : {}),
           // ICMP bypass is auto-detected by the gateway based on scope type:
           // hostname/host:port targets → SNMP-only (ICMP auto-bypassed)
           // IP/CIDR targets → full ICMP sweep + SNMP fingerprint (ICMP mandatory)
@@ -404,7 +435,7 @@ export function DiscoveryTriggerForm({ onRunCreated, initialScope }: DiscoveryTr
         setSubmitting(false);
       }
     },
-    [form, usingFallback, credentials.length, onRunCreated, addToast, selectedDescriptorId],
+    [form, usingFallback, credentials.length, onRunCreated, addToast, selectedDescriptorId, filterRows],
   );
 
   // ── Build credential select options ─────────────────────────────────────────

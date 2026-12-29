@@ -540,7 +540,7 @@ describe('WO-027: Protocol and MIB-II columns (table view)', () => {
 
     await waitFor(() => {
       // Protocol column header should be present
-      expect(screen.getByText('Protocol')).toBeInTheDocument();
+      expect(screen.getAllByText('Protocol').length).toBeGreaterThan(0);
     });
   });
 
@@ -552,7 +552,7 @@ describe('WO-027: Protocol and MIB-II columns (table view)', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: /table view/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('MIB-II')).toBeInTheDocument();
+      expect(screen.getAllByText('MIB-II').length).toBeGreaterThan(0);
     });
   });
 

@@ -11,6 +11,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { apiClient } from '../../api/client';
+import { TagCategorySelect } from '../components/dashboard/TagCategorySelect';
 import { computeDashboardStats, type DeviceLike, type AlarmLike } from '../utils/dashboardStats';
 import { WidgetStudioPanel } from '../components/dashboard/WidgetStudioPanel';
 
@@ -551,33 +552,11 @@ function DashboardDialog({ initial, existingNames, onSave, onClose }: {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
               {tagFilters.map((tf, idx) => (
                 <div key={idx} style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
-                  {(() => {
-                    const KNOWN = ['city', 'circle', 'site', 'state', 'country', 'type', 'network'];
-                    const isCustom = tf.category !== '' && !KNOWN.includes(tf.category.toLowerCase());
-                    const set = (category: string) => setTagFilters(tagFilters.map((f, i) => i === idx ? { ...f, category } : f));
-                    return (
-                      <>
-                        <select
-                          aria-label="Tag category"
-                          value={isCustom ? '__custom' : tf.category.toLowerCase()}
-                          onChange={(e) => set(e.target.value === '__custom' ? 'custom' : e.target.value)}
-                          style={{ flex: 1, ...inp, padding: '6px 8px', fontSize: 12 }}
-                        >
-                          <option value="">Select category…</option>
-                          <optgroup label="Location (primary)">
-                            {['city', 'circle', 'site', 'state', 'country'].map((k) => <option key={k} value={k}>{k}</option>)}
-                          </optgroup>
-                          <optgroup label="Device type"><option value="type">type</option></optgroup>
-                          <optgroup label="Network"><option value="network">network</option></optgroup>
-                          <optgroup label="Custom"><option value="__custom">custom key…</option></optgroup>
-                        </select>
-                        {isCustom && (
-                          <input type="text" aria-label="Custom tag key" placeholder="key" value={tf.category === 'custom' ? '' : tf.category}
-                            onChange={(e) => set(e.target.value.trim() || 'custom')} style={{ width: 90, ...inp, padding: '6px 8px', fontSize: 12 }} />
-                        )}
-                      </>
-                    );
-                  })()}
+                  <TagCategorySelect
+                    value={tf.category}
+                    onChange={(category) => setTagFilters(tagFilters.map((f, i) => i === idx ? { ...f, category } : f))}
+                    style={{ flex: 1, ...inp, padding: '6px 8px', fontSize: 12 }}
+                  />
                   <input
                     type="text"
                     placeholder="value (e.g. Mumbai)"
@@ -715,27 +694,6 @@ function DashboardView({ dash, stats, excludedCount, onBack, onUpdate, onSave }:
             ))}
           </div>
         )}
-        {/* Live scope switcher — clicking immediately updates all widget values */}
-        <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginLeft: 8 }}>
-          <span style={{ color: 'var(--vf-text-dim)', fontSize: 11 }}>Scope:</span>
-          {(['BTS', 'CPE', 'BOTH'] as DashboardScope[]).map((s) => {
-            const c = SCOPE_COLOR[s];
-            const active = dash.scope === s;
-            return (
-              <button key={s} onClick={() => handleScopeChange(s)}
-                title={s === 'BTS' ? 'Show BTS device data' : s === 'CPE' ? 'Show CPE device data' : 'Show all devices'}
-                style={{
-                  background: active ? `${c}33` : 'var(--vf-elevated)',
-                  border: `1px solid ${active ? c : 'var(--vf-border-subtle)'}`,
-                  color: active ? c : 'var(--vf-text-secondary)',
-                  padding: '3px 10px', borderRadius: 12, cursor: 'pointer',
-                  fontSize: 11, fontWeight: 700, transition: 'all 0.15s',
-                }}>
-                {s}
-              </button>
-            );
-          })}
-        </div>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
           <button onClick={handleSaveClick}
             style={{
@@ -772,20 +730,15 @@ function DashboardView({ dash, stats, excludedCount, onBack, onUpdate, onSave }:
         <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--vf-text-muted)', marginBottom: 6 }}>
           Tag Filters
           <span style={{ marginLeft: 8, fontWeight: 400, textTransform: 'none', fontSize: 10, color: 'var(--vf-text-dim)' }}>
-            e.g. category: type, value: BTS
+            Location tags first · type is free-form (BTS, CPE, Switch, AOS, Router…)
           </span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {(dash.tagFilters ?? []).map((tf, idx) => (
             <div key={idx} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              <input
-                type="text"
-                placeholder="category (e.g. type)"
+              <TagCategorySelect
                 value={tf.category}
-                onChange={(e) => {
-                  const next = dash.tagFilters.map((f, i) => i === idx ? { ...f, category: e.target.value } : f);
-                  onUpdate({ ...dash, tagFilters: next });
-                }}
+                onChange={(category) => onUpdate({ ...dash, tagFilters: dash.tagFilters.map((f, i) => i === idx ? { ...f, category } : f) })}
                 style={{ flex: 1, padding: '5px 8px', borderRadius: 5, border: '1px solid var(--vf-border-subtle)', background: 'var(--vf-surface)', color: 'var(--vf-text-primary)', fontSize: 12 }}
               />
               <input

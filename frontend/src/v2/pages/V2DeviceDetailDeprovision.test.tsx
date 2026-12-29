@@ -24,6 +24,7 @@ vi.mock('../../api/devices.api', () => ({
   downloadDeviceExport: vi.fn(),
 }));
 
+vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ user: { role: 'Admin', username: 'admin' }, isAuthenticated: true }) }));
 vi.mock('../../api/kpi.api', () => ({
   fetchDeviceKpi:                  vi.fn().mockResolvedValue([]),
   fetchDeviceAvailabilitySummary:  vi.fn().mockResolvedValue({ devices: [] }),

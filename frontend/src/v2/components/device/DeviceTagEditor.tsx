@@ -5,7 +5,7 @@
  *   • saving calls PUT /devices/:id/tags; the server recomputes taggingIncomplete
  */
 import React, { useEffect, useState } from 'react';
-import { fetchTagSuggestions, updateDeviceTags } from '../../../api/devices.api';
+import { fetchDevice, fetchTagSuggestions, updateDeviceTags } from '../../../api/devices.api';
 import type { Device, DeviceTag } from '../../../api/devices.types';
 import { Button } from '../common/Button';
 
@@ -23,7 +23,8 @@ const same = (a: DeviceTag, b: DeviceTag) => a.key === b.key && a.value.toLowerC
 const field: React.CSSProperties = { background: 'var(--vf-input-bg)', border: '1px solid var(--vf-border-default)', borderRadius: 'var(--vf-radius-md)', color: 'var(--vf-text-primary)', fontSize: 12, padding: '6px 8px' };
 
 export interface DeviceTagEditorProps {
-  device: Pick<Device, 'id' | 'tags'>;
+  /** `tags` undefined = unknown: the editor loads the device's current tags first so saving never drops any. */
+  device: Pick<Device, 'id'> & { tags?: Device['tags'] };
   /** Called with the saved device (server state). */
   onSaved?: (d: Device) => void;
   /** Load and offer GPS-derived suggestions (default true). */
@@ -42,6 +43,12 @@ export const DeviceTagEditor: React.FC<DeviceTagEditorProps> = ({ device, onSave
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => { setTags((device.tags ?? []).filter((t) => t && typeof t === 'object')); }, [device.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (device.tags !== undefined || !device.id) return;
+    let live = true;
+    fetchDevice(device.id).then((d) => { if (live) setTags((d.tags ?? []).filter((t) => t && typeof t === 'object')); }).catch(() => { /* start empty */ });
+    return () => { live = false; };
+  }, [device.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!suggest || !device.id) return;

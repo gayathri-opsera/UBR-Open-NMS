@@ -289,3 +289,18 @@ describe('REQ-03 uploaded-MIB context', () => {
     expect(r.every((s) => s.totalScore === 0)).toBe(true);
   });
 });
+
+describe('REQ-03 sysDescr keywords from the template name', () => {
+  const t = (id: string, screenName: string, updatedAt = '2026-01-01T00:00:00Z') =>
+    ({ descriptorId: id, screenName, status: 'published', updatedAt, vendor: 'engenius', productFamily: 'SENAO MIB 1021', sectionCount: 1, objectCount: 1 }) as never;
+  it('a UBR655 device finds the UBR655 template, not the UBR660 one', () => {
+    const r = scoreTemplates({ sysDescr: 'UBR655 1.0.0-149 (Radio 1: CPE, 5 GHz PTMP)' },
+      [t('660', 'UBR660_default_UI (backup 2026-11-26)'), t('655', 'UBR655 default UI (backup 2026-11-26)')]);
+    expect(r[0].descriptorId).toBe('655');
+    expect(r[0].totalScore).toBe(20);
+    expect(r[1].totalScore).toBe(0);
+  });
+  it('generic words alone never match', () => {
+    expect(scoreTemplates({ sysDescr: 'Single Radio default template' }, [t('x', 'Single Radio Template')])[0].totalScore).toBe(0);
+  });
+});

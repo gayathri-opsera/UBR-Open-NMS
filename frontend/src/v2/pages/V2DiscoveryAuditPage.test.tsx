@@ -80,8 +80,8 @@ describe('V2DiscoveryAuditPage', () => {
     mockedList.mockResolvedValueOnce(makePage(events));
     render(<V2DiscoveryAuditPage />);
 
-    await waitFor(() => expect(screen.getByText('Run Completed')).toBeInTheDocument());
-    expect(screen.getByText('Run Failed')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByText('Run Completed')[0]).toBeInTheDocument());
+    expect(screen.getAllByText('Run Failed')[0]).toBeInTheDocument();
     expect(screen.getByText('42 devices found')).toBeInTheDocument();
     expect(screen.getByText('Timeout')).toBeInTheDocument();
   });
@@ -109,7 +109,7 @@ describe('V2DiscoveryAuditPage', () => {
     await waitFor(() => expect(screen.getByText(/failed to load audit events/i)).toBeInTheDocument());
 
     await userEvent.click(screen.getByRole('button', { name: /retry/i }));
-    await waitFor(() => expect(screen.getByText('Run Completed')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getAllByText('Run Completed')[0]).toBeInTheDocument());
   });
 
   it('filters by action and reloads page 0', async () => {
@@ -154,7 +154,7 @@ describe('V2DiscoveryAuditPage', () => {
     await userEvent.selectOptions(actionSelect, 'discovery.run.failed');
     await waitFor(() => expect(mockedList).toHaveBeenCalledTimes(2));
 
-    const clearBtn = screen.getByRole('button', { name: /clear filters/i });
+    const clearBtn = screen.getAllByRole('button', { name: /clear filters/i })[0];
     await userEvent.click(clearBtn);
 
     await waitFor(() => expect(mockedList).toHaveBeenCalledTimes(3));

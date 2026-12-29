@@ -1410,7 +1410,7 @@ function KpiSettingsTab() {
           style={{ ...inputStyle, width: 220 }}
         >
           <option value="warn">Warn — missing tags show a warning banner</option>
-          <option value="block">Block — missing tags prevent device creation</option>
+          <option value="block">Block — a device is not activated (left out of dashboards) until it has a location tag</option>
         </select>
       </div>
 
@@ -1634,7 +1634,7 @@ function PlatformSettingsTab() {
               style={inputStyle}
             >
               <option value="warning">Warning — missing tags show a warning banner</option>
-              <option value="block">Block — missing tags prevent device creation</option>
+              <option value="block">Block — a device is not activated (left out of dashboards) until it has a location tag</option>
             </select>
             <div style={{ fontSize: 11, color: 'var(--vf-text-muted)', marginTop: 4 }}>
               Controls how the system handles devices with incomplete location tags (city, circle, site, state, country).

@@ -233,7 +233,7 @@ function SuccessView({
           <div style={{ fontSize: 11, color: 'var(--vf-text-muted)', marginBottom: 10 }}>
             Add at least one location tag so the device is counted in dashboards. You can also do this later from its page.
           </div>
-          <DeviceTagEditor device={{ id: deviceId, tags: [] }} />
+          <DeviceTagEditor device={{ id: deviceId }} />
         </div>
       )}
 
