@@ -125,6 +125,7 @@ function CredentialsStep() {
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -174,13 +175,22 @@ function CredentialsStep() {
         <label htmlFor="nms-password" style={{ display: 'block', color: '#4a5568', fontSize: 13, fontWeight: 500, marginBottom: 6 }}>
           Password
         </label>
-        <input
-          id="nms-password" name="password" type="password" value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password" required
-          style={{ ...inputStyle, marginBottom: error ? 8 : 20 }}
-          onFocus={focusBorder} onBlur={blurBorder}
-        />
+        <div style={{ position: 'relative', marginBottom: error ? 8 : 20 }}>
+          <input
+            id="nms-password" name="password" type={showPassword ? 'text' : 'password'} value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password" required
+            style={{ ...inputStyle, marginBottom: 0, paddingRight: 64 }}
+            onFocus={focusBorder} onBlur={blurBorder}
+          />
+          <button
+            type="button" onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}
+            style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#4a5568', fontSize: 12, fontWeight: 500, cursor: 'pointer', padding: '4px 6px' }}
+          >
+            {showPassword ? 'Hide' : 'Show'}
+          </button>
+        </div>
 
         {error && (
           <p role="alert" style={{ color: '#dc2626', fontSize: 13, marginBottom: 16 }}>
