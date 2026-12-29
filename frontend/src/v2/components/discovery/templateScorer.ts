@@ -33,6 +33,10 @@ export interface TemplateScorerInput {
   deviceProfile?: string;
   /** List of MIB module names known to be loaded on the device. */
   mibModules?: string[];
+  /** Vendor / product line / MIB enterprise OID learned from MIBs uploaded on the Discovery page. */
+  vendor?: string;
+  productFamily?: string;
+  mibEnterprises?: { moduleName: string; enterpriseOid: string }[];
 }
 
 /**
@@ -144,7 +148,10 @@ export function scoreTemplates(
   descriptors: ScoredTemplateDescriptor[],
 ): ScoredTemplate[] {
   const scored: ScoredTemplate[] = descriptors.map((descriptor) => {
-    const sysObjectIdMatch = isPrefixMatch(device.sysObjectID, descriptor.sysObjectId);
+    // A descriptor built from an uploaded MIB has no sysObjectId of its own: use that MIB's enterprise OID.
+    const descriptorOid = descriptor.sysObjectId
+      ?? device.mibEnterprises?.find((m) => m.moduleName === descriptor.mibModule)?.enterpriseOid;
+    const sysObjectIdMatch = isPrefixMatch(device.sysObjectID, descriptorOid);
     const deviceProfileMatch =
       !!device.deviceProfile &&
       !!descriptor.deviceProfile &&
@@ -156,7 +163,8 @@ export function scoreTemplates(
     // A dedicated sysDescrKeyword field may be added to ScoredTemplateDescriptor
     // in future; fall back to screenName when absent.
     const sysDescrKeyword = descriptor.sysDescrKeyword ?? descriptor.screenName;
-    const sysDescrMatch = isSubstringMatch(device.sysDescr, sysDescrKeyword);
+    const sysDescrMatch = isSubstringMatch(device.sysDescr, sysDescrKeyword)
+      || (!descriptor.sysDescrKeyword && (isSubstringMatch(device.sysDescr, descriptor.vendor) || isSubstringMatch(device.sysDescr, descriptor.productFamily)));
     const mibModuleMatch =
       !!descriptor.mibModule &&
       Array.isArray(device.mibModules) &&

@@ -271,3 +271,21 @@ describe('scoreTemplates', () => {
     expect(results[0].matchDetails.sysDescrMatch).toBe(true);
   });
 });
+
+describe('REQ-03 uploaded-MIB context', () => {
+  const tpl = (id: string, mibModule: string, vendor: string) =>
+    ({ descriptorId: id, screenName: id, status: 'published', updatedAt: '2026-01-01T00:00:00Z', mibModule, vendor, sectionCount: 1, objectCount: 1 }) as never;
+  it('matches a template through the uploaded MIB (oid prefix + module)', () => {
+    const r = scoreTemplates(
+      { sysObjectID: '.1.3.6.1.4.1.14125.100.1', mibModules: ['engenius'], mibEnterprises: [{ moduleName: 'engenius', enterpriseOid: '1.3.6.1.4.1.14125' }] },
+      [tpl('other', 'acme', 'acme'), tpl('eng', 'engenius', 'engenius')],
+    );
+    expect(r[0].descriptorId).toBe('eng');
+    expect(r[0].totalScore).toBe(50);
+    expect(r[0].matchDetails.sysObjectIdMatch).toBe(true);
+  });
+  it('scores zero for every template when nothing matches', () => {
+    const r = scoreTemplates({ sysObjectID: '.1.3.6.1.4.1.9.1' }, [tpl('a', 'x', 'x'), tpl('b', 'y', 'y')]);
+    expect(r.every((s) => s.totalScore === 0)).toBe(true);
+  });
+});

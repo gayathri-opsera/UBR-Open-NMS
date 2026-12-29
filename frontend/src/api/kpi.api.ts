@@ -1,6 +1,6 @@
 import { apiClient } from './client';
 import type {
-  KpiParam, KpiSeries, KpiThreshold, Granularity,
+  KpiParam, KpiSeries, KpiThreshold, Granularity, TimeRange,
   KpiOperationsSummaryRequest, KpiOperationsSummaryResponse,
   KpiDrilldownRequest, KpiDrilldownResponse,
   AvailabilitySummaryRequest, AvailabilitySummaryResponse,

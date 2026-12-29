@@ -25,6 +25,8 @@ import type { DiscoveryResult, ProvisionHostRequest, NmsDeviceType } from '../..
 import { mapGenericTypeToDeviceType, buildProvisionRequest } from '../../../api/discovery.api';
 import { listModels, listRolesForModel } from '../../../api/deviceTypeCombinations.api';
 import { listDescriptors } from '../../../api/uiBuilder.api';
+import { DeviceTagEditor } from '../device/DeviceTagEditor';
+import { loadDiscoveryMibs, mibsForSysObjectId } from './discoveryMibs';
 import { assessRadioFit, describeRadios, type TemplateRadios } from './radioFit';
 import { scoreTemplates, type ScoredTemplate, type ScoredTemplateDescriptor } from './templateScorer';
 
@@ -224,6 +226,17 @@ function SuccessView({
         )}
       </div>
 
+      {/* REQ-04: location tag step — GPS-derived suggestions when the device has coordinates */}
+      {deviceId && (
+        <div data-testid="provision-tagging" style={{ width: '100%', background: 'var(--vf-surface-raised)', border: '1px solid var(--vf-border-subtle)', borderRadius: 8, padding: '12px 14px' }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--vf-text-primary)', marginBottom: 2 }}>Tag this device</div>
+          <div style={{ fontSize: 11, color: 'var(--vf-text-muted)', marginBottom: 10 }}>
+            Add at least one location tag so the device is counted in dashboards. You can also do this later from its page.
+          </div>
+          <DeviceTagEditor device={{ id: deviceId, tags: [] }} />
+        </div>
+      )}
+
       {/* Navigation cards */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, width: '100%' }}>
         <button
@@ -307,51 +320,52 @@ export function ProvisionDeviceModal({
   // ── Template ↔ radio count check ────────────────────────────────────────────
   // A template for two radios on a one-radio unit (or the reverse) is flagged, and the templates that fit are offered.
   const [templates, setTemplates] = useState<TemplateRadios[]>([]);
-  const [templateOverrideId, setTemplateOverrideId] = useState('');
-  // WO-028: Scored templates for auto-selection and Recommended badge
+  // REQ-03: a template is always selected. The scorer picks the default, the operator may override it.
+  const [selectedTemplateId, setSelectedTemplateId] = useState('');
+  const [userPickedTemplate, setUserPickedTemplate] = useState(false);
   const [scoredTemplates, setScoredTemplates] = useState<ScoredTemplate[]>([]);
+  const [templatesLoaded, setTemplatesLoaded] = useState(false);
   useEffect(() => {
     listDescriptors()
       .then((all) => setTemplates(all.filter((d) => d.status === 'published')))
-      .catch(() => setTemplates([]));   // non-fatal: no suggestion is shown
+      .catch(() => setTemplates([]))   // no templates -> the blocking message below is shown
+      .finally(() => setTemplatesLoaded(true));
   }, []);
-  useEffect(() => { setTemplateOverrideId(''); }, [result]);
+  useEffect(() => { setSelectedTemplateId(''); setUserPickedTemplate(false); }, [result]);
+
+  // REQ-03 step 1: score every published template against the discovered device (MIB-II data plus any MIBs
+  // uploaded on the Discovery page) and select the highest-scoring one.
+  useEffect(() => {
+    if (!result || !open || templates.length === 0) { setScoredTemplates([]); return; }
+    const r = result as unknown as Record<string, unknown>;
+    const mib2 = r.mib2 as { sysObjectID?: string; sysDescr?: string; deviceProfile?: string; mibModules?: string[] } | undefined;
+    const sysObjectID = mib2?.sysObjectID ?? result.sysObjectID;
+    const known = mibsForSysObjectId(sysObjectID);
+    const scored = scoreTemplates({
+      sysObjectID,
+      sysDescr:      mib2?.sysDescr ?? result.sysDescr,
+      deviceProfile: mib2?.deviceProfile ?? (known[0] ? `${known[0].vendor} - ${known[0].productLine}` : undefined),
+      mibModules:    [...(mib2?.mibModules ?? []), ...known.map((m) => m.moduleName)],
+      mibEnterprises: loadDiscoveryMibs().map((m) => ({ moduleName: m.moduleName, enterpriseOid: m.enterpriseOid })),
+    }, templates as unknown as ScoredTemplateDescriptor[]);
+    setScoredTemplates(scored);
+    if (!userPickedTemplate) {
+      // Highest score wins; if nothing scores above zero the first template is selected and the operator is asked to confirm.
+      setSelectedTemplateId(scored[0]?.descriptorId ?? templates[0].descriptorId);
+    }
+  }, [result, open, templates, userPickedTemplate]);
+
+  const topScored = scoredTemplates[0];
+  const hasStrongMatch = !!topScored && topScored.totalScore > 0;
+  /** The "Recommended" label belongs to the top-scoring template only while the operator has not changed it. */
+  const isRecommendedSelected = hasStrongMatch && !userPickedTemplate && selectedTemplateId === topScored.descriptorId;
   const radioFit = useMemo(
-    () => assessRadioFit(result?.radioCount, result?.productDefinitionId, templates),
-    [result, templates],
+    () => assessRadioFit(result?.radioCount, selectedTemplateId, templates),
+    [result, templates, selectedTemplateId],
   );
 
-  // WO-028: Auto-score and auto-select the best-matching template when modal opens
-  useEffect(() => {
-    if (!result || !open) return;
-    const r = result as unknown as Record<string, unknown>;
-    const mib2Capable = Boolean(r.mib2Capable);
-
-    // WO-049: Skip scoring when mib2Capable is false — show all descriptors without scores
-    if (!mib2Capable || templates.length === 0) {
-      setScoredTemplates([]);
-      return;
-    }
-
-    const mib2 = r.mib2 as { sysObjectID?: string; sysDescr?: string; deviceProfile?: string; mibModules?: string[] } | undefined;
-    const deviceContext = {
-      sysObjectID:   mib2?.sysObjectID   ?? result.sysObjectID,
-      sysDescr:      mib2?.sysDescr      ?? result.sysDescr,
-      deviceProfile: mib2?.deviceProfile,
-      mibModules:    mib2?.mibModules    ?? [],
-    };
-
-    const scored = scoreTemplates(deviceContext, templates as unknown as ScoredTemplateDescriptor[]);
-    setScoredTemplates(scored);
-
-    // Auto-select the highest-scoring descriptor if it has a meaningful score
-    if (scored.length > 0 && scored[0].totalScore >= 30) {
-      setTemplateOverrideId(scored[0].descriptorId);
-    }
-  }, [result, open, templates]);
-
-  // The Custom UI Builder v2 template this device will be provisioned with: the one picked above, else the one chosen at discovery
-  const chosenTemplateId = (radioFit.status === 'mismatch' && templateOverrideId) ? templateOverrideId : (result?.productDefinitionId ?? '');
+  // The Custom UI Builder v2 template this device will be provisioned with
+  const chosenTemplateId = selectedTemplateId;
   const chosenTemplateName = chosenTemplateId ? (templates.find((t) => t.descriptorId === chosenTemplateId)?.screenName ?? `${chosenTemplateId.slice(0, 8)}…`) : '';
 
   // Load available models once
@@ -419,12 +433,14 @@ export function ProvisionDeviceModal({
   const serialValid = serialNumber.trim().length >= 4;
   const latValid    = latStr === '' || (!isNaN(parseFloat(latStr)) && Math.abs(parseFloat(latStr)) <= 90);
   const lngValid    = lngStr === '' || (!isNaN(parseFloat(lngStr)) && Math.abs(parseFloat(lngStr)) <= 180);
-  const canSubmit   = serialValid && latValid && lngValid && !saving && !provisioned;
+  const templateSelected = !!selectedTemplateId && templates.some((t) => t.descriptorId === selectedTemplateId);
+  const canSubmit   = serialValid && latValid && lngValid && templateSelected && !saving && !provisioned;
 
   const errors: string[] = [];
   if (!serialValid) errors.push('Serial number must be at least 4 characters.');
   if (!latValid)    errors.push('Latitude must be between -90 and 90.');
   if (!lngValid)    errors.push('Longitude must be between -180 and 180.');
+  if (!templateSelected) errors.push('Select a Node View template — provisioning without one is not allowed.');
 
   function handleConfirm() {
     if (!canSubmit) return;
@@ -433,7 +449,9 @@ export function ProvisionDeviceModal({
       serialNumber: serialNumber.trim(),
       latitude:     latStr ? parseFloat(latStr) : undefined,
       longitude:    lngStr ? parseFloat(lngStr) : undefined,
-      templateOverrideId: radioFit.status === 'mismatch' && templateOverrideId ? templateOverrideId : undefined,
+      // REQ-03: the selected descriptor is the device's product definition (mandatory).
+      productDefinitionId: selectedTemplateId,
+      templateOverrideId: selectedTemplateId !== result!.productDefinitionId ? selectedTemplateId : undefined,
     });
     onConfirm(req);
   }
@@ -469,14 +487,16 @@ export function ProvisionDeviceModal({
             <Button variant="ghost" size="sm" onClick={onClose} disabled={saving}>
               Cancel
             </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleConfirm}
-              disabled={!canSubmit}
-            >
-              {saving ? '⏳ Provisioning…' : '🔧 Provision Device'}
-            </Button>
+            <span title={!templateSelected ? 'Select a Node View template to provision' : !canSubmit && errors.length ? errors[0] : undefined}>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleConfirm}
+                disabled={!canSubmit}
+              >
+                {saving ? '⏳ Provisioning…' : '🔧 Provision Device'}
+              </Button>
+            </span>
           </div>
         )
       }
@@ -495,49 +515,53 @@ export function ProvisionDeviceModal({
       /* ── Form state ────────────────────────────────────────────────────── */
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
-        {/* WO-049: No templates available empty state */}
-        {templates.length === 0 && (
-          <div style={{ padding: '12px 14px', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 8, fontSize: 12, color: 'var(--vf-text-muted)' }}>
-            📋 No templates available. Please create a MIB Screen Builder template first.
+        {/* ── REQ-03: Node View template (mandatory) ─────────────────────── */}
+        <div data-testid="template-picker" style={{ background: 'var(--vf-surface-raised)', border: '1px solid var(--vf-border-subtle)', borderRadius: 8, padding: '12px 14px' }}>
+          <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--vf-text-muted)', marginBottom: 8 }}>
+            Node View template <span style={{ color: '#ef4444' }}>*</span>
           </div>
-        )}
 
-        {/* WO-028: Template recommendation panel */}
-        {templates.length > 0 && scoredTemplates.length > 0 && (
-          <div style={{ background: 'var(--vf-surface-raised)', border: '1px solid var(--vf-border-subtle)', borderRadius: 8, padding: '12px 14px' }}>
-            <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--vf-text-muted)', marginBottom: 8 }}>
-              Template Recommendations (AI-scored)
+          {templatesLoaded && templates.length === 0 ? (
+            <div role="alert" style={{ padding: '8px 10px', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 6, fontSize: 12, color: 'var(--vf-text-primary)' }}>
+              No published Node View template exists, so this device cannot be provisioned. Build and publish one in the{' '}
+              <a href="/v2/mib-builder-v2" style={{ color: 'var(--vf-accent)', fontWeight: 600 }}>MIB Builder</a>, then reopen this dialog.
             </div>
-            {/* No strong match warning */}
-            {scoredTemplates[0]?.totalScore < 30 && (
-              <div style={{ marginBottom: 8, padding: '6px 10px', background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 6, fontSize: 11, color: '#f59e0b' }}>
-                ⚠ No strong template match found. Consider reviewing templates manually.
-              </div>
-            )}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {scoredTemplates.slice(0, 5).map((st) => {
-                const tpl = templates.find((t) => t.descriptorId === st.descriptorId);
-                if (!tpl) return null;
-                const isSelected = templateOverrideId === st.descriptorId;
-                const pct = Math.round(st.totalScore);
-                const isRecommended = st.descriptorId === scoredTemplates[0]?.descriptorId && st.totalScore >= 30;
-                return (
-                  <div key={st.descriptorId}
-                    onClick={() => setTemplateOverrideId(st.descriptorId)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 6, cursor: 'pointer', border: `1px solid ${isSelected ? 'var(--vf-accent)' : 'var(--vf-border-subtle)'}`, background: isSelected ? 'rgba(99,102,241,0.08)' : 'transparent' }}>
-                    <span style={{ flex: 1, fontSize: 12, color: 'var(--vf-text-primary)', fontWeight: isSelected ? 600 : 400 }}>{tpl.screenName}</span>
-                    {isRecommended && (
-                      <span style={{ fontSize: 9, fontWeight: 700, background: 'rgba(34,197,94,0.15)', color: '#22c55e', borderRadius: 4, padding: '1px 6px', flexShrink: 0 }}>
-                        Recommended
-                      </span>
-                    )}
-                    <span style={{ fontSize: 11, color: 'var(--vf-text-muted)', flexShrink: 0, fontFamily: 'var(--vf-font-mono)' }}>{pct}%</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+          ) : (
+            <>
+              {isRecommendedSelected && (
+                <div data-testid="template-recommended" style={{ marginBottom: 8, fontSize: 11, fontWeight: 700, color: '#22c55e' }}>
+                  ✓ Recommended for {result.deviceRole || deviceType}
+                </div>
+              )}
+              {templates.length > 0 && !hasStrongMatch && !userPickedTemplate && (
+                <div data-testid="template-no-match" style={{ marginBottom: 8, padding: '6px 10px', background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 6, fontSize: 11, color: '#f59e0b' }}>
+                  ⚠ No strong match — please confirm the template below.
+                </div>
+              )}
+              <select
+                aria-label="Node View template"
+                value={selectedTemplateId}
+                onChange={(e) => { setSelectedTemplateId(e.target.value); setUserPickedTemplate(true); }}
+                style={{ width: '100%', background: 'var(--vf-input-bg)', border: '1px solid var(--vf-border-default)', borderRadius: 'var(--vf-radius-md)', color: 'var(--vf-text-primary)', fontSize: 12, padding: '6px 8px' }}
+              >
+                {(scoredTemplates.length ? scoredTemplates.map((st) => templates.find((t) => t.descriptorId === st.descriptorId)!).filter(Boolean) : templates).map((t) => {
+                  const sc = scoredTemplates.find((x) => x.descriptorId === t.descriptorId);
+                  return (
+                    <option key={t.descriptorId} value={t.descriptorId}>
+                      {t.screenName}{t.radios ? ` (${describeRadios(t.radios)})` : ''}{sc && sc.totalScore > 0 ? ` — match ${sc.totalScore}` : ''}
+                      {hasStrongMatch && t.descriptorId === topScored.descriptorId ? ' — Recommended' : ''}
+                    </option>
+                  );
+                })}
+              </select>
+              {scoredTemplates.length > 0 && selectedTemplateId && (() => {
+                const m = scoredTemplates.find((x) => x.descriptorId === selectedTemplateId)?.matchDetails;
+                const why = m ? [m.sysObjectIdMatch && 'sysObjectID', m.deviceProfileMatch && 'device profile', m.sysDescrMatch && 'sysDescr', m.mibModuleMatch && 'MIB module'].filter(Boolean) : [];
+                return <div style={{ marginTop: 6, fontSize: 11, color: 'var(--vf-text-muted)' }}>{why.length ? `Matched on: ${why.join(', ')}` : 'No discovery attribute matched this template.'}</div>;
+              })()}
+            </>
+          )}
+        </div>
 
         {/* ── Template does not match the device's radio count ───────────── */}
         {radioFit.status === 'mismatch' && radioFit.templateRadios && (
@@ -548,29 +572,13 @@ export function ProvisionDeviceModal({
             <div style={{ fontWeight: 700, marginBottom: 4 }}>
               ⚠️ This device has {radioFit.deviceRadios} radio{radioFit.deviceRadios === 1 ? '' : 's'}
             </div>
-            <div style={{ color: 'var(--vf-text-secondary)', marginBottom: 8 }}>
-              The template chosen at discovery is built for {describeRadios(radioFit.templateRadios)}, so its Node View
+            <div style={{ color: 'var(--vf-text-secondary)' }}>
+              The selected template is built for {describeRadios(radioFit.templateRadios)}, so its Node View
               would {radioFit.deviceRadios! < radioFit.templateRadios.min ? 'show a radio this unit does not have' : 'leave out a radio this unit has'}.
-              {radioFit.suggestions.length > 0 ? ' Consider provisioning it with a template that fits:' : ' No published template fits — build one in the MIB Builder, or provision with the chosen template.'}
+              {radioFit.suggestions.length > 0
+                ? ` Templates that fit: ${radioFit.suggestions.map((t) => t.screenName).join(', ')}.`
+                : ' No published template fits — build one in the MIB Builder, or provision with the selected template.'}
             </div>
-            {radioFit.suggestions.length > 0 && (
-              <select
-                aria-label="Template to provision with"
-                value={templateOverrideId}
-                onChange={(e) => setTemplateOverrideId(e.target.value)}
-                style={{
-                  width: '100%', background: 'var(--vf-input-bg)', border: '1px solid var(--vf-border-default)',
-                  borderRadius: 'var(--vf-radius-md)', color: 'var(--vf-text-primary)', fontSize: 12, padding: '6px 8px',
-                }}
-              >
-                <option value="">Keep the template chosen at discovery</option>
-                {radioFit.suggestions.map((t) => (
-                  <option key={t.descriptorId} value={t.descriptorId}>
-                    {t.screenName} ({describeRadios(t.radios!)})
-                  </option>
-                ))}
-              </select>
-            )}
           </div>
         )}
 

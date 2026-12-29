@@ -25,6 +25,7 @@ import { LoadingState, EmptyState } from '../components/common/States';
 import { useToast } from '../components/common/Toast';
 import { logger } from '../utils/logger';
 import { apiClient } from '../../api/client';
+import { DiscoveryMibUpload } from '../components/discovery/DiscoveryMibUpload';
 import { DiscoveryTriggerForm } from '../components/discovery/DiscoveryTriggerForm';
 import { DiscoveryRunStatusView } from '../components/discovery/DiscoveryRunStatusView';
 import { DiscoveryResultsTable } from '../components/discovery/DiscoveryResultsTable';
@@ -1064,6 +1065,7 @@ function SnmpDiscoveryTab({ initialScope }: SnmpDiscoveryTabProps) {
       {/* Workflow: Form → Status → Results */}
       {view === 'form' && (
         <div style={{ maxWidth: 640 }}>
+          <DiscoveryMibUpload />
           <DiscoveryTriggerForm onRunCreated={handleRunCreated} initialScope={initialScope} />
         </div>
       )}

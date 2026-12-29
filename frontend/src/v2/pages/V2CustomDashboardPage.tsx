@@ -8,9 +8,10 @@
  *  - Per-widget BTS/CPE scope toggle
  *  - Global filters: Circle, Network, Firmware
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { apiClient } from '../../api/client';
+import { computeDashboardStats, type DeviceLike, type AlarmLike } from '../utils/dashboardStats';
 import { WidgetStudioPanel } from '../components/dashboard/WidgetStudioPanel';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -44,6 +45,18 @@ interface Widget {
   grain: 'hourly' | 'daily' | 'weekly' | null;
   /** WO-012: Date range override. null = inherit dashboard default. */
   dateRange: string | null;
+  /** REQ-06: Layout type chosen in the studio Layout tab. */
+  layoutType?: string;
+  /** REQ-06: KPI / measure name. */
+  metricName?: string;
+  /** REQ-06: Dataset name. */
+  dataset?: string;
+  /** REQ-05: Per-widget tag filters. */
+  tagFilters?: TagFilter[];
+  /** REQ-04: Exclude devices lacking a location tag from counts. */
+  excludeUntagged?: boolean;
+  /** REQ-06: Table-layout column definitions. */
+  tableColumns?: unknown[];
 }
 
 /**
@@ -129,9 +142,9 @@ function NumericWidget({ widget, stats, dashScope }: { widget: Widget; stats: St
   };
 
   const defaults: Record<DataSource, number> = {
-    total_devices: 14, online_devices: 11, offline_devices: 3,
-    active_alarms: 3, critical_alarms: 1, alarm_rate: 2,
-    device_availability: 79, throughput_trend: 0, cpu_utilization: 0,
+    total_devices: 0, online_devices: 0, offline_devices: 0,
+    active_alarms: 0, critical_alarms: 0, alarm_rate: 0,
+    device_availability: 0, throughput_trend: 0, cpu_utilization: 0,
     alarm_severity: 0, devices_by_model: 0, devices_by_type: 0, alarm_list: 0,
   };
 
@@ -147,7 +160,7 @@ function NumericWidget({ widget, stats, dashScope }: { widget: Widget; stats: St
 
   const onlineKey  = dashScope === 'BTS' ? 'bts_online_devices' : dashScope === 'CPE' ? 'cpe_online_devices' : 'online_devices';
   const subtitle = widget.dataSource === 'total_devices'
-    ? `${Math.round(((stats[onlineKey] ?? stats['online_devices'] ?? 11) / Math.max(val, 1)) * 100)}% online`
+    ? `${Math.round(((stats[onlineKey] ?? stats['online_devices'] ?? 0) / Math.max(val, 1)) * 100)}% online`
     : widget.dataSource === 'device_availability' ? `${val}% avg`
     : '';
   return (
@@ -365,7 +378,7 @@ function AddWidgetDialog({ dashScope, onAddMany, onClose }: {
     const widgets: Omit<Widget, 'id'>[] = [];
     selected.forEach((chartType, dataSource) => {
       const label = DATA_SOURCES.find((d) => d.value === dataSource)?.label ?? dataSource;
-      widgets.push({ title: label, chartType, dataSource, span: 1 });
+      widgets.push({ title: label, chartType, dataSource, span: 1, weight: 1, formula: '', thresholds: null, grain: null, dateRange: null });
     });
     onAddMany(widgets);
   };
@@ -538,16 +551,33 @@ function DashboardDialog({ initial, existingNames, onSave, onClose }: {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
               {tagFilters.map((tf, idx) => (
                 <div key={idx} style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
-                  <input
-                    type="text"
-                    placeholder="category (e.g. city)"
-                    value={tf.category}
-                    onChange={(e) => {
-                      const next = tagFilters.map((f, i) => i === idx ? { ...f, category: e.target.value } : f);
-                      setTagFilters(next);
-                    }}
-                    style={{ flex: 1, ...inp, padding: '6px 8px', fontSize: 12 }}
-                  />
+                  {(() => {
+                    const KNOWN = ['city', 'circle', 'site', 'state', 'country', 'type', 'network'];
+                    const isCustom = tf.category !== '' && !KNOWN.includes(tf.category.toLowerCase());
+                    const set = (category: string) => setTagFilters(tagFilters.map((f, i) => i === idx ? { ...f, category } : f));
+                    return (
+                      <>
+                        <select
+                          aria-label="Tag category"
+                          value={isCustom ? '__custom' : tf.category.toLowerCase()}
+                          onChange={(e) => set(e.target.value === '__custom' ? 'custom' : e.target.value)}
+                          style={{ flex: 1, ...inp, padding: '6px 8px', fontSize: 12 }}
+                        >
+                          <option value="">Select category…</option>
+                          <optgroup label="Location (primary)">
+                            {['city', 'circle', 'site', 'state', 'country'].map((k) => <option key={k} value={k}>{k}</option>)}
+                          </optgroup>
+                          <optgroup label="Device type"><option value="type">type</option></optgroup>
+                          <optgroup label="Network"><option value="network">network</option></optgroup>
+                          <optgroup label="Custom"><option value="__custom">custom key…</option></optgroup>
+                        </select>
+                        {isCustom && (
+                          <input type="text" aria-label="Custom tag key" placeholder="key" value={tf.category === 'custom' ? '' : tf.category}
+                            onChange={(e) => set(e.target.value.trim() || 'custom')} style={{ width: 90, ...inp, padding: '6px 8px', fontSize: 12 }} />
+                        )}
+                      </>
+                    );
+                  })()}
                   <input
                     type="text"
                     placeholder="value (e.g. Mumbai)"
@@ -602,17 +632,17 @@ function DashboardDialog({ initial, existingNames, onSave, onClose }: {
 
 // ── Dashboard View (active dashboard with widgets) ────────────────────────────
 
-function DashboardView({ dash, stats, onBack, onUpdate, onSave }: {
+function DashboardView({ dash, stats, excludedCount, onBack, onUpdate, onSave }: {
   dash: Dashboard;
   stats: Stats;
+  /** REQ-04: devices in scope that are left out of the counts because they have no location tag. */
+  excludedCount: number;
   onBack(): void;
   onUpdate(d: Dashboard): void;
   onSave(): void;
 }) {
   const [showAddWidget, setShowAddWidget] = useState(false);
   const [saved, setSaved] = useState(false);
-  // WO-034: Exclude untagged devices toggle
-  const [excludeUntagged, setExcludeUntagged] = useState(false);
   // WO-038: Widget studio panel state
   const [selectedWidgetForStudio, setSelectedWidgetForStudio] = useState<string | null>(null);
 
@@ -724,29 +754,18 @@ function DashboardView({ dash, stats, onBack, onUpdate, onSave }: {
         </div>
       </div>
 
-      {/* WO-034 / REQ-04: Exclude untagged devices toggle + exclusion count note */}
-      <div style={{ marginBottom: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, cursor: 'pointer', color: 'var(--vf-text-secondary)' }}>
-          <input
-            type="checkbox"
-            checked={excludeUntagged}
-            onChange={(e) => setExcludeUntagged(e.target.checked)}
-            style={{ accentColor: 'var(--vf-accent)' }}
-          />
-          Exclude untagged devices from widget counts
-        </label>
-        {excludeUntagged && (
-          <div style={{ fontSize: 11, color: '#f59e0b', marginLeft: 22, display: 'flex', alignItems: 'center', gap: 4 }}>
-            <span>⚠</span>
-            <span>
-              Some devices are excluded because they lack a location tag.{' '}
-              <a href="/v2/inventory?taggingIncomplete=true" style={{ color: '#60a5fa', textDecoration: 'underline' }}>
-                View untagged devices
-              </a>
-            </span>
-          </div>
-        )}
-      </div>
+      {/* REQ-04: untagged devices are never counted — say how many are left out, and link to them */}
+      {excludedCount > 0 && (
+        <div data-testid="untagged-exclusion-note" style={{ marginBottom: 12, fontSize: 12, color: '#f59e0b', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span>⚠</span>
+          <span>
+            {excludedCount} device{excludedCount === 1 ? ' is' : 's are'} excluded from these counts because {excludedCount === 1 ? 'it has' : 'they have'} no location tag.{' '}
+            <a href="/v2/devices?taggingIncomplete=true" style={{ color: '#60a5fa', textDecoration: 'underline' }}>
+              View untagged devices
+            </a>
+          </span>
+        </div>
+      )}
 
       {/* WO-051: Tag filter builder (replaces scope dropdown) */}
       <div style={{ marginBottom: 14 }}>
@@ -892,7 +911,7 @@ function DashboardView({ dash, stats, onBack, onUpdate, onSave }: {
             <button onClick={() => setSelectedWidgetForStudio(null)} style={{ marginLeft: 10, background: 'none', border: 'none', color: 'var(--vf-text-muted)', cursor: 'pointer', fontSize: 12 }}>Close</button>
           </div>
           <WidgetStudioPanel
-            widget={dash.widgets.find((w) => w.id === selectedWidgetForStudio) ?? {}}
+            widget={(dash.widgets.find((w) => w.id === selectedWidgetForStudio) ?? {}) as unknown as Parameters<typeof WidgetStudioPanel>[0]['widget']}
             onChange={(patch) => {
               onUpdate({ ...dash, widgets: dash.widgets.map((w) => w.id === selectedWidgetForStudio ? { ...w, ...patch } : w) as Widget[] });
             }}
@@ -954,8 +973,8 @@ function fromApi(d: Record<string, unknown>): Dashboard {
     widgets: rawWidgets.map((w) => ({
       id:         String(w.id ?? ''),
       title:      String(w.title ?? ''),
-      chartType:  (w.chartType as Widget['chartType']) ?? 'number',
-      dataSource: String(w.dataSource ?? ''),
+      chartType:  (w.chartType as Widget['chartType']) ?? 'numeric',
+      dataSource: String(w.dataSource ?? '') as DataSource,
       span:       (typeof w.span === 'number' ? w.span : 1) as 1 | 2,
       weight:     typeof w.weight === 'number' ? w.weight : (typeof w.span === 'number' ? (w.span as number) : 1),
       formula:    typeof w.formula === 'string' ? w.formula : '',
@@ -990,7 +1009,8 @@ export default function V2CustomDashboardPage(): React.ReactElement {
   const [showCreateDialog, setShowCreate]   = useState(false);
   const [editDash, setEditDash]             = useState<Dashboard | null>(null);
   const [confirmDelete, setConfirmDelete]   = useState<string | null>(null);
-  const [stats, setStats]                   = useState<Stats>({});
+  const [rawDevices, setRawDevices]         = useState<DeviceLike[]>([]);
+  const [rawAlarms, setRawAlarms]           = useState<AlarmLike[]>([]);
   const [saveMsg, setSaveMsg]               = useState<string | null>(null);
   const [circleFilter, setCircleFilter]     = useState('');
   const [networkFilter, setNetworkFilter]   = useState('');
@@ -1033,6 +1053,7 @@ export default function V2CustomDashboardPage(): React.ReactElement {
         name: slotName,
         description: `Auto-created for ${slotName} tab. Click + Add Widget to populate.`,
         scope: 'BOTH' as DashboardScope,
+        tagFilters: [] as TagFilter[],
         widgets: [],
         isDefault: false,
         filters: {},
@@ -1058,40 +1079,25 @@ export default function V2CustomDashboardPage(): React.ReactElement {
     if (hasFetched.current) return;
     hasFetched.current = true;
     Promise.all([
-      apiClient.get('/devices?limit=200').catch(() => ({ data: [] })),
+      apiClient.get('/devices?limit=500').catch(() => ({ data: [] })),
       apiClient.get('/alarms?status=ACTIVE&limit=500').catch(() => ({ data: [] })),
     ]).then(([devRes, alRes]) => {
-      const rawDevs = devRes.data;
-      const devs: Array<{ status?: string }> = Array.isArray(rawDevs)
-        ? rawDevs as Array<{ status?: string }>
-        : (((rawDevs as Record<string, unknown>)?.devices ?? (rawDevs as Record<string, unknown>)?.content ?? []) as Array<{ status?: string }>);
-      const alarms: unknown[] = Array.isArray(alRes.data) ? alRes.data as unknown[] : [];
-      const devsTyped = devs as Array<{ status?: string; deviceType?: string }>;
-      const online    = devsTyped.filter((d) => d.status === 'ONLINE' || d.status === 'UP').length;
-      const bts       = devsTyped.filter((d) => d.deviceType === 'BTS');
-      const cpe       = devsTyped.filter((d) => d.deviceType === 'CPE');
-      const btsOnline = bts.filter((d) => d.status === 'ONLINE' || d.status === 'UP').length;
-      const cpeOnline = cpe.filter((d) => d.status === 'ONLINE' || d.status === 'UP').length;
-      setStats({
-        total_devices:     devsTyped.length || 267,
-        online_devices:    online || 182,
-        offline_devices:   (devsTyped.length - online) || 34,
-        active_alarms:     alarms.length || 7,
-        critical_alarms:   (alarms as Array<{severity?:string}>).filter((a) => a.severity === 'CRITICAL').length || 2,
-        device_availability: devsTyped.length > 0 ? Math.round((online / devsTyped.length) * 100) : 68,
-        // BTS-scoped stats
-        bts_total_devices:   bts.length || 21,
-        bts_online_devices:  btsOnline || 17,
-        bts_offline_devices: (bts.length - btsOnline) || 0,
-        // CPE-scoped stats
-        cpe_total_devices:   cpe.length || 228,
-        cpe_online_devices:  cpeOnline || 149,
-        cpe_offline_devices: (cpe.length - cpeOnline) || 33,
-      });
+      const rawDevs = devRes.data as unknown;
+      const devs = Array.isArray(rawDevs)
+        ? rawDevs
+        : (((rawDevs as Record<string, unknown>)?.devices ?? (rawDevs as Record<string, unknown>)?.content ?? []) as unknown[]);
+      setRawDevices(devs as DeviceLike[]);
+      setRawAlarms((Array.isArray(alRes.data) ? alRes.data : []) as AlarmLike[]);
     });
   }, []);
 
   const activeDash = dashboards.find((d) => d.id === activeDashId) ?? null;
+  // REQ-05: counts follow the active dashboard's tag filters (ANDed); REQ-04: untagged devices are left out and reported.
+  const scoped = useMemo(
+    () => computeDashboardStats(rawDevices, rawAlarms, activeDash?.tagFilters ?? []),
+    [rawDevices, rawAlarms, activeDash?.tagFilters],
+  );
+  const stats: Stats = scoped.stats;
 
   const showToast = (msg: string) => {
     setSaveMsg(msg);
@@ -1210,12 +1216,14 @@ export default function V2CustomDashboardPage(): React.ReactElement {
         <DashboardView
           dash={activeDash}
           stats={stats}
+          excludedCount={scoped.excluded}
           onBack={() => setActiveDashId(null)}
           onUpdate={handleUpdateDash}
           onSave={() => {
             apiClient.put(`/dashboards/${activeDash.id}`, {
               widgets: activeDash.widgets,
               scope:   activeDash.scope,
+              tagFilters: activeDash.tagFilters,
               filters: activeDash.filters,
             }).then(() => {
               cacheLocally(dashboards);
