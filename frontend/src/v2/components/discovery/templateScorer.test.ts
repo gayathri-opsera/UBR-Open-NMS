@@ -304,3 +304,25 @@ describe('REQ-03 sysDescr keywords from the template name', () => {
     expect(scoreTemplates({ sysDescr: 'Single Radio default template' }, [t('x', 'Single Radio Template')])[0].totalScore).toBe(0);
   });
 });
+
+// Lab UBR655: two radios, objects under enterprise 14125
+describe('scoreTemplates - radio count, OID tree and backups', () => {
+  const device = { sysObjectID: '1.3.6.1.4.1.14125.123', sysDescr: 'Linux UBR655 4.4.60', radioCount: 2 };
+  const t = (descriptorId: string, screenName: string, min: number, max: number, oid = '1.3.6.1.4.1.14125') =>
+    makeDescriptor({ descriptorId, screenName, radios: { min, max }, oidEnterprise: oid });
+  const all = [
+    t('backup', 'UBR655 default UI (backup 2026-11-26)', 1, 2),
+    t('old-tree', 'Dual Radio Template (52619)', 1, 2, '1.3.6.1.4.1.52619'),
+    t('single', 'Single Radio', 1, 1),
+    t('dual', 'Dual Radio Template', 1, 2),
+  ];
+
+  it('recommends the dual radio template of the device OID tree', () => {
+    expect(scoreTemplates(device, all)[0].descriptorId).toBe('dual');
+  });
+
+  it('does not recommend a template from radio count alone', () => {
+    const other = scoreTemplates({ sysObjectID: '1.3.6.1.4.1.9999', radioCount: 2 }, all);
+    expect(other.every((s) => s.totalScore === 0)).toBe(true);
+  });
+});

@@ -346,6 +346,7 @@ export function ProvisionDeviceModal({
       sysDescr:      mib2?.sysDescr ?? result.sysDescr,
       deviceProfile: mib2?.deviceProfile ?? (known[0] ? `${known[0].vendor} - ${known[0].productLine}` : undefined),
       mibModules:    [...(mib2?.mibModules ?? []), ...known.map((m) => m.moduleName)],
+      radioCount:    result.radioCount,
       mibEnterprises: loadDiscoveryMibs().map((m) => ({ moduleName: m.moduleName, enterpriseOid: m.enterpriseOid })),
     }, templates as unknown as ScoredTemplateDescriptor[]);
     setScoredTemplates(scored);
@@ -530,7 +531,7 @@ export function ProvisionDeviceModal({
             <>
               {isRecommendedSelected && (
                 <div data-testid="template-recommended" style={{ marginBottom: 8, fontSize: 11, fontWeight: 700, color: '#22c55e' }}>
-                  ✓ Recommended for {result.deviceRole || deviceType}
+                  ✓ Recommended for this {result.radioCount ? `${result.radioCount}-radio ` : ''}{result.deviceRole || deviceType}
                 </div>
               )}
               {templates.length > 0 && !hasStrongMatch && !userPickedTemplate && (
@@ -556,7 +557,7 @@ export function ProvisionDeviceModal({
               </select>
               {scoredTemplates.length > 0 && selectedTemplateId && (() => {
                 const m = scoredTemplates.find((x) => x.descriptorId === selectedTemplateId)?.matchDetails;
-                const why = m ? [m.sysObjectIdMatch && 'sysObjectID', m.deviceProfileMatch && 'device profile', m.sysDescrMatch && 'sysDescr', m.mibModuleMatch && 'MIB module'].filter(Boolean) : [];
+                const why = m ? [m.sysObjectIdMatch && 'sysObjectID', m.deviceProfileMatch && 'device profile', m.sysDescrMatch && 'sysDescr', m.mibModuleMatch && 'MIB module', m.radioCountMatch && `${result.radioCount} radio${result.radioCount === 1 ? '' : 's'}`, m.oidTreeMatch && 'device OID tree'].filter(Boolean) : [];
                 return <div style={{ marginTop: 6, fontSize: 11, color: 'var(--vf-text-muted)' }}>{why.length ? `Matched on: ${why.join(', ')}` : 'No discovery attribute matched this template.'}</div>;
               })()}
             </>

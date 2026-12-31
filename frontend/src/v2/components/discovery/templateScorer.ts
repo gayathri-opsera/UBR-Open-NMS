@@ -10,6 +10,12 @@
  *   +20  sysDescr substring match  — case-insensitive includes()
  *   +10  mibModule name match      — device mibModules list includes descriptor.mibModule
  *
+ *   +25  radio count: the template's highest radio equals the device's radio count (-40 when it cannot show it)
+ *   +15  name declares that radio count ("Dual Radio", "2 Radio")
+ *   +10  the template's OIDs are under the device's own enterprise tree
+ *   -30  backup / copy of a template, when an original also matches
+ * Radio points are only added when something else already identifies the device.
+ *
  * Tie-breaking: more recently published (updatedAt descending) wins.
  * Stable: when scores AND updatedAt are equal, original array order is preserved.
  */
@@ -37,6 +43,8 @@ export interface TemplateScorerInput {
   vendor?: string;
   productFamily?: string;
   mibEnterprises?: { moduleName: string; enterpriseOid: string }[];
+  /** Number of radios the device reports. */
+  radioCount?: number | null;
 }
 
 /**
@@ -47,6 +55,10 @@ export interface TemplateMatchDetails {
   deviceProfileMatch: boolean;
   sysDescrMatch: boolean;
   mibModuleMatch: boolean;
+  /** Present only when true. */
+  radioCountMatch?: boolean;
+  oidTreeMatch?: boolean;
+  isBackup?: boolean;
 }
 
 /**
@@ -73,6 +85,9 @@ export interface ScoredTemplateDescriptor extends UiDescriptorSummary {
    * changing the screenName (e.g. "airMAX AC" vs "airMAX AC Base Station Template").
    */
   sysDescrKeyword?: string;
+  /** Radios the template shows, and the enterprise tree its OIDs use (both from the descriptor summary). */
+  radios?: { min: number; max: number } | null;
+  oidEnterprise?: string | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -83,6 +98,16 @@ const WEIGHT_SYS_OBJECT_ID: number = 40;
 const WEIGHT_DEVICE_PROFILE: number = 30;
 const WEIGHT_SYS_DESCR: number = 20;
 const WEIGHT_MIB_MODULE: number = 10;
+const WEIGHT_RADIO_COUNT: number = 25;
+const WEIGHT_RADIO_NAME: number = 15;
+const WEIGHT_OID_TREE: number = 10;
+const PENALTY_RADIO_MISFIT: number = 40;
+const PENALTY_BACKUP: number = 30;
+
+const RADIO_WORDS: Record<number, RegExp> = {
+  1: /\b(single|1)[ _-]*radio\b/i,
+  2: /\b(dual|two|2)[ _-]*radio\b/i,
+};
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -187,11 +212,25 @@ export function scoreTemplates(
       Array.isArray(device.mibModules) &&
       device.mibModules.includes(descriptor.mibModule);
 
-    const totalScore =
+    const oidTreeMatch = isPrefixMatch(device.sysObjectID, descriptor.oidEnterprise ?? undefined);
+    const identified = sysObjectIdMatch || deviceProfileMatch || sysDescrMatch || mibModuleMatch || oidTreeMatch;
+    const n = device.radioCount;
+    const radios = descriptor.radios;
+    const radioMisfit = !!n && !!radios && (n < radios.min || n > radios.max);
+    const radioCountMatch = identified && !!n && !!radios && radios.max === n;
+    const radioNameMatch = identified && !!n && !!RADIO_WORDS[n]?.test(descriptor.screenName ?? '');
+    const isBackup = /\b(backup|copy|before)\b/i.test(descriptor.screenName ?? '');
+
+    const rawScore =
+      (radioCountMatch ? WEIGHT_RADIO_COUNT : 0) +
+      (radioNameMatch ? WEIGHT_RADIO_NAME : 0) +
+      (oidTreeMatch ? WEIGHT_OID_TREE : 0) -
+      (radioMisfit ? PENALTY_RADIO_MISFIT : 0) +
       (sysObjectIdMatch ? WEIGHT_SYS_OBJECT_ID : 0) +
       (deviceProfileMatch ? WEIGHT_DEVICE_PROFILE : 0) +
       (sysDescrMatch ? WEIGHT_SYS_DESCR : 0) +
       (mibModuleMatch ? WEIGHT_MIB_MODULE : 0);
+    const totalScore = Math.max(0, rawScore);
 
     return {
       descriptorId: descriptor.descriptorId,
@@ -201,9 +240,17 @@ export function scoreTemplates(
         deviceProfileMatch,
         sysDescrMatch,
         mibModuleMatch,
+        ...(radioCountMatch && { radioCountMatch }),
+        ...(oidTreeMatch && { oidTreeMatch }),
+        ...(isBackup && { isBackup }),
       },
     };
   });
+
+  // A backup / copy is only marked down when an original also matches; if backups are all there is, they stand.
+  if (scored.some((s) => !s.matchDetails.isBackup && s.totalScore > 0)) {
+    for (const s of scored) if (s.matchDetails.isBackup) s.totalScore = Math.max(0, s.totalScore - PENALTY_BACKUP);
+  }
 
   // Sort: totalScore descending, then updatedAt descending for tie-breaking.
   // Array.prototype.sort is stable in V8 (ES2019+) so equal score + equal date

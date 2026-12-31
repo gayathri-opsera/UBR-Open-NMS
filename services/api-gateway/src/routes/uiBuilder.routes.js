@@ -88,6 +88,13 @@ function radioRange(sections) {
   return { min: required, max: total };
 }
 
+/** Enterprise root most of the template's OIDs live under (e.g. '1.3.6.1.4.1.14125'), or null. */
+function oidEnterprise(sections) {
+  const count = new Map();
+  for (const m of JSON.stringify(sections || []).matchAll(/1\.3\.6\.1\.4\.1\.(\d+)/g)) count.set(m[0], (count.get(m[0]) || 0) + 1);
+  return [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+
 function toSummary(doc) {
   const full = toDescriptor(doc);
   if (!full) return null;
@@ -97,6 +104,7 @@ function toSummary(doc) {
     sectionCount:  Array.isArray(sections)        ? sections.length        : 0,
     objectCount:   Array.isArray(selectedObjects)  ? selectedObjects.length : 0,
     radios:        radioRange(sections),
+    oidEnterprise: oidEnterprise(sections),
   };
 }
 
